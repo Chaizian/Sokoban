@@ -1,0 +1,13 @@
+{
+  "schema_version": 2, "ruleset": "sokoban", "rules_version": 1,
+  "id": "c1_03", "revision": 1, "title": "留一步退路",
+  "required_features": [], "root_map_id": "main",
+  "maps": [{"id": "main", "width": 7, "height": 6, "terrain": ["#######", "#.....#", "#.....#", "#.....#", "#.....#", "#######"]}],
+  "actors": [{"id": "actor_1", "map_id": "main", "position": [3, 2], "base_strength": 1, "abilities": []}],
+  "active_actor_id": "actor_1",
+  "boxes": [{"id": "box_1", "map_id": "main", "position": [2, 2], "tag": "neutral", "weight": 1, "handles": []}],
+  "goals": [{"id": "goal_1", "map_id": "main", "position": [4, 2], "accept_tag": "neutral"}],
+  "features": [], "gates": [], "pickups": [], "containers": [],
+  "initial_inventory": {"actor_1": {"wall_bomb": 0, "power_charge": 0}},
+  "metadata": {"author": "项目原创", "description": "先保留箱子背后的站位；推错后可用Z撤销。", "hints": ["别把箱子挤到没有站位的墙边。", "从上方绕到箱子的左侧。", "向上、左、左、下，再连续向右推动两次。"]}
+}

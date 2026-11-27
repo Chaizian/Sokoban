@@ -1,0 +1,485 @@
+{
+  "active_actor_id": "actor_1",
+  "actors": [
+    {
+      "abilities": [],
+      "base_strength": 1.0,
+      "id": "actor_1",
+      "map_id": "main",
+      "position": [
+        3,
+        2,
+        0
+      ]
+    }
+  ],
+  "boxes": [
+    {
+      "handles": [],
+      "id": "box_1",
+      "map_id": "main",
+      "position": [
+        2,
+        2,
+        0
+      ],
+      "tag": "neutral",
+      "weight": 1
+    },
+    {
+      "handles": [],
+      "id": "box_2",
+      "map_id": "main",
+      "position": [
+        3,
+        4,
+        0
+      ],
+      "tag": "neutral",
+      "weight": 1
+    }
+  ],
+  "containers": [],
+  "features": [],
+  "gates": [],
+  "goals": [
+    {
+      "accept_tag": "neutral",
+      "id": "goal_1",
+      "map_id": "main",
+      "position": [
+        1,
+        2,
+        0
+      ]
+    },
+    {
+      "accept_tag": "neutral",
+      "id": "goal_2",
+      "map_id": "main",
+      "position": [
+        4,
+        4,
+        0
+      ]
+    }
+  ],
+  "id": "jets_demo",
+  "initial_inventory": {
+    "actor_1": {
+      "power_charge": 0.0,
+      "wall_bomb": 1
+    }
+  },
+  "maps": [
+    {
+      "bounds": {
+        "depth": 6,
+        "height": 6,
+        "min_h": -1,
+        "width": 7
+      },
+      "id": "main",
+      "voxels": [
+        {
+          "kind": "stone",
+          "position": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            1,
+            0,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            2,
+            0,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            3,
+            0,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            4,
+            0,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            5,
+            0,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            6,
+            0,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            0,
+            1,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            1,
+            1,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            2,
+            1,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            3,
+            1,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            4,
+            1,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            5,
+            1,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            6,
+            1,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            0,
+            2,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            1,
+            2,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            2,
+            2,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            3,
+            2,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            4,
+            2,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            5,
+            2,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            6,
+            2,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            0,
+            3,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            1,
+            3,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            2,
+            3,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            3,
+            3,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            4,
+            3,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            5,
+            3,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            6,
+            3,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            0,
+            4,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            1,
+            4,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            2,
+            4,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            3,
+            4,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            4,
+            4,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            5,
+            4,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            6,
+            4,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            0,
+            5,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            1,
+            5,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            2,
+            5,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            3,
+            5,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            4,
+            5,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            5,
+            5,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            6,
+            5,
+            -1
+          ]
+        },
+        {
+          "position": [
+            0,
+            2,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            0,
+            2,
+            1
+          ],
+          "kind": "wall"
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "lesson": "黄色箭头为喷口，红色十字为同高度危险格。耐热箱挡住喷流，移走后立即刷新。先保留挡板向左归位，再运输下方货箱。危险动作自动预览，E执行、Esc取消，失败后Z撤销。",
+    "hints": [
+      "喷流被第一只耐热箱挡住，箱后是安全区。",
+      "从下方把挡板箱推离射线，会使搬运员触险。",
+      "先向左推动挡板箱归位，再下移两格，向右推下方箱子。"
+    ]
+  },
+  "pickups": [],
+  "required_features": [
+    "voxel_grid",
+    "voxel_height",
+    "voxel_collapse",
+    "falling_rocks",
+    "hazard_jets"
+  ],
+  "revision": 1.0,
+  "root_map_id": "main",
+  "rules_version": 2.0,
+  "ruleset": "sokoban",
+  "schema_version": 3.0,
+  "title": "保留挡板 · 喷流演示",
+  "rocks": [
+    {
+      "id": "rock_1",
+      "map_id": "main",
+      "position": [
+        5,
+        1,
+        0
+      ]
+    }
+  ],
+  "hazards": [
+    {
+      "id": "jet_1",
+      "map_id": "main",
+      "position": [
+        0,
+        2,
+        0
+      ],
+      "direction": "R",
+      "range": 6
+    }
+  ]
+}

@@ -1,0 +1,429 @@
+{
+  "active_actor_id": "actor_1",
+  "actors": [
+    {
+      "abilities": [],
+      "base_strength": 1.0,
+      "id": "actor_1",
+      "map_id": "main",
+      "position": [
+        1,
+        2,
+        0
+      ]
+    }
+  ],
+  "boxes": [
+    {
+      "handles": [],
+      "id": "box_1",
+      "map_id": "main",
+      "position": [
+        2,
+        2,
+        1
+      ],
+      "tag": "neutral",
+      "weight": 1
+    }
+  ],
+  "containers": [],
+  "features": [],
+  "gates": [],
+  "goals": [
+    {
+      "accept_tag": "neutral",
+      "id": "goal_1",
+      "map_id": "main",
+      "position": [
+        4,
+        2,
+        0
+      ]
+    }
+  ],
+  "id": "collapse_demo",
+  "initial_inventory": {
+    "actor_1": {
+      "power_charge": 0.0,
+      "wall_bomb": 1
+    }
+  },
+  "maps": [
+    {
+      "bounds": {
+        "depth": 6,
+        "height": 6,
+        "min_h": -1,
+        "width": 7
+      },
+      "id": "main",
+      "voxels": [
+        {
+          "kind": "stone",
+          "position": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            1,
+            0,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            2,
+            0,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            3,
+            0,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            4,
+            0,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            5,
+            0,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            6,
+            0,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            0,
+            1,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            1,
+            1,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            2,
+            1,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            3,
+            1,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            4,
+            1,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            5,
+            1,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            6,
+            1,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            0,
+            2,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            1,
+            2,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            2,
+            2,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            3,
+            2,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            4,
+            2,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            5,
+            2,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            6,
+            2,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            0,
+            3,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            1,
+            3,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            2,
+            3,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            3,
+            3,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            4,
+            3,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            5,
+            3,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            6,
+            3,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            0,
+            4,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            1,
+            4,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            2,
+            4,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            3,
+            4,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            4,
+            4,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            5,
+            4,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            6,
+            4,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            0,
+            5,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            1,
+            5,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            2,
+            5,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            3,
+            5,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            4,
+            5,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            5,
+            5,
+            -1
+          ]
+        },
+        {
+          "kind": "stone",
+          "position": [
+            6,
+            5,
+            -1
+          ]
+        },
+        {
+          "position": [
+            2,
+            2,
+            0
+          ],
+          "kind": "breakable"
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "lesson": "橙色支撑可破坏。按E选择支撑并预览，再按E确认消耗一枚炸墙道具；高箱落地后再运输。Z撤销同时恢复支撑、箱子和道具。",
+    "hints": [
+      "先观察高箱下方的橙色支撑。",
+      "E选择右侧支撑：破坏同高相邻支撑，箱子自动落下。",
+      "向右推动两次，将落下的箱子送到目标。"
+    ]
+  },
+  "pickups": [],
+  "required_features": [
+    "voxel_grid",
+    "voxel_height",
+    "voxel_collapse"
+  ],
+  "revision": 1.0,
+  "root_map_id": "main",
+  "rules_version": 2.0,
+  "ruleset": "sokoban",
+  "schema_version": 3.0,
+  "title": "撤去支撑 · 破坏演示"
+}

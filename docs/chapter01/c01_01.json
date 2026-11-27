@@ -1,0 +1,124 @@
+{
+  "schema_version": 2,
+  "ruleset": "sokoban",
+  "rules_version": 1,
+  "id": "c01_01",
+  "revision": 1,
+  "title": "站到另一边",
+  "required_features": [],
+  "root_map_id": "main",
+  "maps": [
+    {
+      "id": "main",
+      "width": 11,
+      "height": 9,
+      "terrain": [
+        "###########",
+        "#.........#",
+        "#...#.....#",
+        "#...#.....#",
+        "#.........#",
+        "#.....##..#",
+        "#.........#",
+        "#.........#",
+        "###########"
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "id": "actor_1",
+      "map_id": "main",
+      "position": [
+        2,
+        6
+      ],
+      "base_strength": 1,
+      "abilities": []
+    }
+  ],
+  "active_actor_id": "actor_1",
+  "boxes": [
+    {
+      "id": "box_1",
+      "map_id": "main",
+      "position": [
+        3,
+        6
+      ],
+      "tag": "neutral",
+      "weight": 1,
+      "handles": []
+    },
+    {
+      "id": "box_2",
+      "map_id": "main",
+      "position": [
+        6,
+        4
+      ],
+      "tag": "neutral",
+      "weight": 1,
+      "handles": []
+    },
+    {
+      "id": "box_3",
+      "map_id": "main",
+      "position": [
+        7,
+        2
+      ],
+      "tag": "neutral",
+      "weight": 1,
+      "handles": []
+    }
+  ],
+  "goals": [
+    {
+      "id": "goal_1",
+      "map_id": "main",
+      "position": [
+        3,
+        3
+      ],
+      "accept_tag": "neutral"
+    },
+    {
+      "id": "goal_2",
+      "map_id": "main",
+      "position": [
+        7,
+        4
+      ],
+      "accept_tag": "neutral"
+    },
+    {
+      "id": "goal_3",
+      "map_id": "main",
+      "position": [
+        8,
+        6
+      ],
+      "accept_tag": "neutral"
+    }
+  ],
+  "features": [],
+  "gates": [],
+  "pickups": [],
+  "containers": [],
+  "initial_inventory": {
+    "actor_1": {
+      "wall_bomb": 0,
+      "power_charge": 0
+    }
+  },
+  "metadata": {
+    "author": "项目原创",
+    "description": "第一章设计审核候选，未接入正式关卡目录。",
+    "hints": [
+      "先看箱子要去的方向，再找你需要站的那一侧。",
+      "墙挡住直线时，先绕到箱子的另一边；目标上的箱子也可以再推。",
+      "一条可行路线：左箱向上送，中央箱向右送，右上箱先向下让出转向空间，再送到右下。"
+    ]
+  }
+}

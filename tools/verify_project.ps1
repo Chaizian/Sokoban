@@ -1,0 +1,109 @@
+param(
+    [Parameter(Mandatory = $true)][string]$Godot,
+    [switch]$Graphics,
+    [ValidateRange(10, 300)][int]$TimeoutSeconds = 120
+)
+$ErrorActionPreference = 'Stop'
+$projectDirectory = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$enginePath = (Resolve-Path -LiteralPath $Godot).Path
+$version = (& $enginePath --version | Out-String).Trim()
+if ($LASTEXITCODE -ne 0 -or $version -ne '4.7.2.stable.official.ed1daf0bf') {
+    throw "Expected Godot 4.7.2.stable.official.ed1daf0bf; found: $version"
+}
+$runDirectory = Join-Path (Split-Path $projectDirectory -Parent) ('.dev-logs/verify_' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $runDirectory -Force | Out-Null
+$checks = @(
+    'tools/check_scripts_compile.gd',
+    'tests/run_all.gd',
+    'tests/test_voxel_core.gd',
+    'tests/test_chapter01_voxel.gd',
+    'tests/test_campaign_store.gd',
+    'tests/test_height_rules.gd',
+    'tests/test_wall_climb.gd',
+    'tests/test_spring_rules.gd',
+    'tests/test_spring_data.gd',
+    'tests/test_spring_editor.gd',
+    'tests/test_ice_rules.gd',
+    'tests/test_ice_data.gd',
+    'tests/test_ice_editor.gd',
+    'tests/test_portal_rules.gd',
+    'tests/test_portal_data.gd',
+    'tests/test_portal_editor.gd',
+    'tests/test_glue_rules.gd',
+    'tests/test_glue_data.gd',
+    'tests/test_glue_editor.gd',
+    'tests/test_group_ice.gd',
+    'tests/test_group_portals.gd',
+    'tests/test_glue_timer.gd',
+    'tests/test_group_materials_data.gd',
+    'tests/test_impact_rules.gd',
+    'tests/test_impact_falls.gd',
+    'tests/test_impact_editor.gd',
+    'tests/test_water_rules.gd',
+    'tests/test_water_data.gd',
+    'tests/test_water_editor.gd',
+    'tests/test_fire_rules.gd',
+    'tests/test_fire_data.gd',
+    'tests/test_fire_editor.gd',
+    'tests/test_freeze_rules.gd',
+    'tests/test_freeze_data.gd',
+    'tests/test_freeze_editor.gd',
+    'tests/test_magnet_rules.gd',
+    'tests/test_magnet_data.gd',
+    'tests/test_magnet_editor.gd',
+    'tests/test_chapter03.gd',
+    'tests/test_chapter04_first.gd',
+    'tests/test_chapter04_second.gd',
+    'tests/test_chapter04_third.gd',
+    'tests/test_chapter04_editor.gd',
+    'tests/test_chapter04_campaign.gd',
+    'tests/test_tagged_goals.gd',
+    'tests/test_tagged_editor.gd',
+    'tests/test_weighted_boxes.gd',
+    'tests/test_weighted_editor.gd',
+    'tests/test_solution_witness.gd',
+    'tests/test_action_feedback.gd',
+    'tests/test_collapse_rules.gd',
+    'tests/test_falling_rocks.gd',
+    'tests/test_hazard_jets.gd',
+    'tests/test_chapter02.gd',
+    'tests/test_editor_document.gd',
+    'tests/test_build_mode.gd',
+    'tests/editor_data_safety.gd',
+    'tests/test_level_solver.gd',
+    'tests/test_custom_scores.gd'
+)
+if ($Graphics) {
+    $checks += @('tests/app_smoke.gd', 'tests/chapter02_ui_smoke.gd', 'tests/editor_ui_smoke.gd', 'tests/jets_ui_smoke.gd', 'tests/simplified_controls.gd', 'tests/spring_ui_smoke.gd', 'tests/ice_ui_smoke.gd', 'tests/portal_ui_smoke.gd', 'tests/witness_ui_smoke.gd', 'tests/glue_ui_smoke.gd', 'tests/chapter03_ui_smoke.gd', 'tests/group_materials_ui_smoke.gd', 'tests/impact_ui_smoke.gd', 'tests/water_ui_smoke.gd', 'tests/fire_ui_smoke.gd', 'tests/freeze_ui_smoke.gd', 'tests/magnet_ui_smoke.gd', 'tests/chapter04_first_ui_smoke.gd', 'tests/chapter04_second_ui_smoke.gd', 'tests/chapter04_third_ui_smoke.gd')
+}
+$graphicsOnly = @('tests/chapter04_campaign_ui.gd', 'tests/tagged_goals_ui.gd', 'tests/weighted_boxes_ui.gd')
+if ($Graphics) { $checks += $graphicsOnly }
+$results = @()
+foreach ($script in $checks) {
+    $name = [IO.Path]::GetFileNameWithoutExtension($script)
+    $log = Join-Path $runDirectory ($name + '.log')
+    $arguments = @('--path', ('"' + $projectDirectory + '"'), '--log-file', ('"' + $log + '"'), '-s', ('"res://' + $script + '"'))
+    if ($script -in @('tests/test_tagged_editor.gd', 'tests/test_weighted_editor.gd')) { $arguments += @('--', '--playable') }
+    if ($script -notin $graphicsOnly -and $script -notin @('tests/app_smoke.gd', 'tests/chapter02_ui_smoke.gd', 'tests/editor_ui_smoke.gd', 'tests/jets_ui_smoke.gd', 'tests/simplified_controls.gd', 'tests/spring_ui_smoke.gd', 'tests/ice_ui_smoke.gd', 'tests/portal_ui_smoke.gd', 'tests/witness_ui_smoke.gd', 'tests/glue_ui_smoke.gd', 'tests/chapter03_ui_smoke.gd', 'tests/group_materials_ui_smoke.gd', 'tests/impact_ui_smoke.gd', 'tests/water_ui_smoke.gd', 'tests/fire_ui_smoke.gd', 'tests/freeze_ui_smoke.gd', 'tests/magnet_ui_smoke.gd', 'tests/chapter04_first_ui_smoke.gd', 'tests/chapter04_second_ui_smoke.gd', 'tests/chapter04_third_ui_smoke.gd')) {
+        $arguments = @('--headless') + $arguments
+    }
+    $watch = [Diagnostics.Stopwatch]::StartNew()
+    $process = Start-Process -FilePath $enginePath -ArgumentList $arguments -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $runDirectory ($name + '.stdout')) -RedirectStandardError (Join-Path $runDirectory ($name + '.stderr'))
+    $finished = $process.WaitForExit($TimeoutSeconds * 1000)
+    if (-not $finished) { $process.Kill(); $process.WaitForExit() }
+    $watch.Stop()
+    $process.Refresh()
+    $code = if ($finished) { $process.ExitCode } else { -1 }
+    $issues = @()
+    foreach ($path in @($log, (Join-Path $runDirectory ($name + '.stderr')))) {
+        if (Test-Path -LiteralPath $path) {
+            $issues += @(Select-String -LiteralPath $path -Pattern '^SCRIPT ERROR|^ERROR:|^BROKEN |FAIL:')
+        }
+    }
+    $passed = $finished -and $code -eq 0 -and $issues.Count -eq 0
+    $results += [pscustomobject]@{ script = $script; passed = $passed; exit_code = $code; timeout = -not $finished; elapsed_ms = $watch.ElapsedMilliseconds; log = $log }
+    $results | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $runDirectory 'summary.json') -Encoding UTF8
+    Write-Output ("{0}: {1}" -f $name, $(if ($passed) { 'PASS' } else { 'FAIL' }))
+    if (-not $passed) { throw "Check failed; inspect $runDirectory" }
+}
+Write-Output ("Verified {0} entries. Evidence: {1}" -f $results.Count, $runDirectory)

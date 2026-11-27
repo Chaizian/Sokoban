@@ -1,0 +1,111 @@
+{
+  "schema_version": 2,
+  "chapters": [
+    {
+      "id": "c01",
+      "title": "第一章 · 仓库作业",
+      "levels": [
+        {
+          "id": "c01_01",
+          "path": "res://data/levels/c01_01.json",
+          "requires": []
+        },
+        {
+          "id": "c01_02",
+          "path": "res://data/levels/c01_02.json",
+          "requires": [
+            "c01_01"
+          ]
+        },
+        {
+          "id": "c01_03",
+          "path": "res://data/levels/c01_03.json",
+          "requires": [
+            "c01_02"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c02",
+      "title": "第二章 · 层叠遗迹",
+      "levels": [
+        {
+          "id": "c02_01",
+          "path": "res://data/levels/c02_01.json",
+          "requires": [
+            "c01_03"
+          ]
+        },
+        {
+          "id": "c02_02",
+          "path": "res://data/levels/c02_02.json",
+          "requires": [
+            "c02_01"
+          ]
+        },
+        {
+          "id": "c02_03",
+          "path": "res://data/levels/c02_03.json",
+          "requires": [
+            "c02_02"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c03",
+      "title": "第三章 · 机关工坊",
+      "levels": [
+        {
+          "id": "c03_01",
+          "path": "res://data/levels/c03_01.json",
+          "requires": [
+            "c02_03"
+          ]
+        },
+        {
+          "id": "c03_02",
+          "path": "res://data/levels/c03_02.json",
+          "requires": [
+            "c03_01"
+          ]
+        },
+        {
+          "id": "c03_03",
+          "path": "res://data/levels/c03_03.json",
+          "requires": [
+            "c03_02"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c04",
+      "title": "第四章 · 元素回廊",
+      "levels": [
+        {
+          "id": "c04_01",
+          "path": "res://data/levels/c04_01.json",
+          "requires": [
+            "c03_03"
+          ]
+        },
+        {
+          "id": "c04_02",
+          "path": "res://data/levels/c04_02.json",
+          "requires": [
+            "c04_01"
+          ]
+        },
+        {
+          "id": "c04_03",
+          "path": "res://data/levels/c04_03.json",
+          "requires": [
+            "c04_02"
+          ]
+        }
+      ]
+    }
+  ]
+}

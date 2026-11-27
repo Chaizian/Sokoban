@@ -1,3 +1,13 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Generated outputs and local machine state
+/build/
+/dist/
+/logs/
+*.log
+/test-results/
+
+# Local verification screenshots and isolated test saves
+/.dev-logs/

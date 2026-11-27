@@ -1,0 +1,399 @@
+{
+  "c02_01": {
+    "commands": [
+      {
+        "type": "climb",
+        "direction": "L"
+      },
+      {
+        "type": "climb",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      }
+    ],
+    "moves": 24,
+    "pushes": 11,
+    "actions": 24
+  },
+  "c02_02": {
+    "commands": [
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "wall_bomb",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "climb",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "climb",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      }
+    ],
+    "moves": 42,
+    "pushes": 14,
+    "actions": 43
+  },
+  "c02_03": {
+    "commands": [
+      {
+        "type": "climb",
+        "direction": "L"
+      },
+      {
+        "type": "climb",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      }
+    ],
+    "moves": 27,
+    "pushes": 12,
+    "actions": 27
+  }
+}

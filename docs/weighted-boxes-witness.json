@@ -1,0 +1,31 @@
+{
+  "status": "public_rule_replayed",
+  "commands": [
+    {
+      "type": "move",
+      "direction": "L"
+    },
+    {
+      "type": "move",
+      "direction": "L"
+    },
+    {
+      "type": "magnet",
+      "direction": "U"
+    }
+  ],
+  "checkpoint_commands": [
+    {
+      "type": "move",
+      "direction": "L"
+    }
+  ],
+  "blocked_command": {
+    "type": "move",
+    "direction": "U"
+  },
+  "actions": 3,
+  "moves": 2,
+  "pushes": 0,
+  "note": "3动作/2移动/0推动；前置U推重箱应被拒绝，不进入见证。"
+}

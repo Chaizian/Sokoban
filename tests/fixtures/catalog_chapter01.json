@@ -1,0 +1,30 @@
+{
+  "schema_version": 2,
+  "chapters": [
+    {
+      "id": "c01",
+      "title": "第一章 · 仓库作业",
+      "levels": [
+        {
+          "id": "c01_01",
+          "path": "res://data/levels/c01_01.json",
+          "requires": []
+        },
+        {
+          "id": "c01_02",
+          "path": "res://data/levels/c01_02.json",
+          "requires": [
+            "c01_01"
+          ]
+        },
+        {
+          "id": "c01_03",
+          "path": "res://data/levels/c01_03.json",
+          "requires": [
+            "c01_02"
+          ]
+        }
+      ]
+    }
+  ]
+}

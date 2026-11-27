@@ -1,0 +1,131 @@
+{
+  "status": "public_rule_replayed",
+  "commands": [
+    {
+      "type": "move",
+      "direction": "U"
+    },
+    {
+      "type": "move",
+      "direction": "U"
+    },
+    {
+      "type": "move",
+      "direction": "U"
+    },
+    {
+      "type": "move",
+      "direction": "L"
+    },
+    {
+      "type": "move",
+      "direction": "D"
+    },
+    {
+      "type": "move",
+      "direction": "L"
+    },
+    {
+      "type": "move",
+      "direction": "D"
+    },
+    {
+      "type": "move",
+      "direction": "R"
+    },
+    {
+      "type": "move",
+      "direction": "R"
+    },
+    {
+      "type": "move",
+      "direction": "U"
+    },
+    {
+      "type": "move",
+      "direction": "U"
+    },
+    {
+      "type": "move",
+      "direction": "R"
+    },
+    {
+      "type": "move",
+      "direction": "R"
+    },
+    {
+      "type": "move",
+      "direction": "D"
+    },
+    {
+      "type": "move",
+      "direction": "L"
+    },
+    {
+      "type": "move",
+      "direction": "L"
+    },
+    {
+      "type": "move",
+      "direction": "U"
+    },
+    {
+      "type": "move",
+      "direction": "L"
+    },
+    {
+      "type": "move",
+      "direction": "D"
+    }
+  ],
+  "actions": 19,
+  "moves": 19,
+  "pushes": 6,
+  "wrong_fill_commands": [
+    {
+      "type": "move",
+      "direction": "L"
+    },
+    {
+      "type": "move",
+      "direction": "L"
+    },
+    {
+      "type": "move",
+      "direction": "U"
+    },
+    {
+      "type": "move",
+      "direction": "U"
+    },
+    {
+      "type": "move",
+      "direction": "U"
+    },
+    {
+      "type": "move",
+      "direction": "R"
+    },
+    {
+      "type": "move",
+      "direction": "D"
+    },
+    {
+      "type": "move",
+      "direction": "U"
+    },
+    {
+      "type": "move",
+      "direction": "R"
+    },
+    {
+      "type": "move",
+      "direction": "R"
+    },
+    {
+      "type": "move",
+      "direction": "D"
+    }
+  ],
+  "note": "19动作/19移动/6推由公共Session与真实GUI重放验证；不宣称全局最优或唯一。"
+}

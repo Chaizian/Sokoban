@@ -1,0 +1,13 @@
+{
+  "schema_version": 2, "ruleset": "sokoban", "rules_version": 1,
+  "id": "c1_02", "revision": 1, "title": "换个方向",
+  "required_features": [], "root_map_id": "main",
+  "maps": [{"id": "main", "width": 7, "height": 6, "terrain": ["#######", "#.....#", "#.....#", "#.....#", "#.....#", "#######"]}],
+  "actors": [{"id": "actor_1", "map_id": "main", "position": [2, 3], "base_strength": 1, "abilities": []}],
+  "active_actor_id": "actor_1",
+  "boxes": [{"id": "box_1", "map_id": "main", "position": [3, 2], "tag": "neutral", "weight": 1, "handles": []}],
+  "goals": [{"id": "goal_1", "map_id": "main", "position": [4, 3], "accept_tag": "neutral"}],
+  "features": [], "gates": [], "pickups": [], "containers": [],
+  "initial_inventory": {"actor_1": {"wall_bomb": 0, "power_charge": 0}},
+  "metadata": {"author": "项目原创", "description": "箱子转弯前，你也要换到另一侧。", "hints": ["目标在箱子的右下方。", "先向右推，再绕到箱子上方。", "向上、右、上、右、下。"]}
+}

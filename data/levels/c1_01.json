@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "ruleset": "sokoban",
+  "rules_version": 1,
+  "id": "c1_01",
+  "revision": 1,
+  "title": "第一份货",
+  "required_features": [],
+  "root_map_id": "main",
+  "maps": [{"id": "main", "width": 7, "height": 6, "terrain": ["#######", "#.....#", "#.....#", "#.....#", "#.....#", "#######"]}],
+  "actors": [{"id": "actor_1", "map_id": "main", "position": [2, 3], "base_strength": 1, "abilities": []}],
+  "active_actor_id": "actor_1",
+  "boxes": [{"id": "box_1", "map_id": "main", "position": [3, 2], "tag": "neutral", "weight": 1, "handles": []}],
+  "goals": [{"id": "goal_1", "map_id": "main", "position": [4, 2], "accept_tag": "neutral"}],
+  "features": [],
+  "gates": [],
+  "pickups": [],
+  "containers": [],
+  "initial_inventory": {"actor_1": {"wall_bomb": 0, "power_charge": 0}},
+  "metadata": {"author": "项目原创", "description": "先绕到箱子左侧，再把货箱推入标记区。", "hints": ["找到地面的目标框。", "推动时，你必须站在箱子的另一侧。", "先向上走一格，再向右推动。"]}
+}

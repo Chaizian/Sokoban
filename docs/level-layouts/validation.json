@@ -1,0 +1,59 @@
+{
+  "errors": [],
+  "reports": {
+    "L01": {
+      "status": "solvable",
+      "pushes": 9,
+      "moves": 21,
+      "witness": "drUUUrrRuuurDldRurDDD",
+      "states": 9616
+    },
+    "L02": {
+      "status": "solvable_by_replay",
+      "witness": "RRRRllluuulDDldRRRRdrUUluRddllldddllUUluRRRRRdrUluR",
+      "moves": 51,
+      "pushes": 22,
+      "optimality": "not_proven"
+    },
+    "L03": {
+      "status": "geometry_checked_only",
+      "reason": "特殊机制未建模，不能以忽略机制的求解冒充验证"
+    },
+    "L04": {
+      "status": "geometry_checked_only",
+      "reason": "特殊机制未建模，不能以忽略机制的求解冒充验证"
+    },
+    "L05": {
+      "status": "geometry_checked_only",
+      "reason": "特殊机制未建模，不能以忽略机制的求解冒充验证"
+    },
+    "L06": {
+      "status": "geometry_checked_only",
+      "reason": "特殊机制未建模，不能以忽略机制的求解冒充验证"
+    },
+    "L07": {
+      "status": "geometry_checked_only",
+      "reason": "特殊机制未建模，不能以忽略机制的求解冒充验证"
+    },
+    "L08": {
+      "status": "geometry_checked_only",
+      "reason": "特殊机制未建模，不能以忽略机制的求解冒充验证"
+    },
+    "L09": {
+      "status": "geometry_checked_only",
+      "reason": "特殊机制未建模，不能以忽略机制的求解冒充验证"
+    },
+    "L10": {
+      "status": "geometry_checked_only",
+      "reason": "特殊机制未建模，不能以忽略机制的求解冒充验证"
+    },
+    "L11": {
+      "status": "geometry_checked_only",
+      "reason": "特殊机制未建模，不能以忽略机制的求解冒充验证"
+    },
+    "L12": {
+      "status": "geometry_checked_only",
+      "reason": "特殊机制未建模，不能以忽略机制的求解冒充验证"
+    }
+  }
+}
