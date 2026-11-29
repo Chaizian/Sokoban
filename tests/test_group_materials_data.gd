@@ -47,7 +47,7 @@ func _run() -> void:
 		if issued.status == "verified": check((await Witness.new().verify(loaded.definition, issued.witness)).status == "verified", "solution proof verifies by same clock and group rules")
 		for index: int in range(hashes.size() - 2, -1, -1): check(session.undo() and Rules.fingerprint(session.state) == hashes[index], "whole state undo " + str(index))
 	var doc := Document.new()
-	doc.new_level()
+	doc.new_level(9, 7, false, false, false)
 	check(doc.place(Vector3i(4, 3, 0), "glue", "R", 3, 1, "pair_a", "bond", 3).ok and doc.definition.features[0].turns == 3, "brush creates timed glue")
 	var saved: Dictionary = doc.export_definition()
 	var copy := Document.new()
@@ -66,6 +66,9 @@ func _run() -> void:
 	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if OS.get_cmdline_user_args().has("--minimum"): root.size = Vector2i(960, 540)
 	await process_frame
+	# 旧限回合胶样本必须显式采用旧规则，不继承自动胶默认值。
+	page.document.new_level(9, 7, false, false, false)
+	page._refresh()
 	page._palette_buttons[12].pressed.emit()
 	page._glue_turns.value = 4
 	page._grid.painted.emit(Vector3i(4, 3, 0), false)

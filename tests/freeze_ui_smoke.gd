@@ -26,8 +26,8 @@ func _run() -> void:
 	var page: Control = app._game
 	await capture("initial")
 	var initial: String = Rules.fingerprint(page._session.state)
-	check(page._board._entities["boxes:ice"].get_node("Ice").visible, "freeze icon distinct")
-	check(not page._board._entities["boxes:cargo"].get_node("Ice").visible, "ordinary crate no freeze badge")
+	check(page._board._entities["boxes:ice"].get_node("Art").get_meta("family")=="ice", "freeze icon distinct")
+	check(page._board._entities["boxes:cargo"].get_node("Art").get_meta("family")!="ice", "ordinary crate no freeze badge")
 	await Harness.command(self, page, {"type":"move", "direction":"D"})
 	check(page._session.state.cell_overrides.main.get(Vector3i(4,3,-1)) == "glacier", "contact freezes water voxel")
 	check(page._session.state.boxes.ice == Vector3i(3,3,-1), "source freeze box preserved")
@@ -79,7 +79,7 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	var editor: Control = app._editor
-	check(editor != null and editor._palette_buttons.size() == 24, "graphical editor opens with freeze tools")
+	check(editor != null and editor._palette_buttons.size() == 33, "graphical editor opens with freeze tools")
 	editor._palette_buttons[18].pressed.emit()
 	editor._grid.painted.emit(Vector3i(4, 3, 0), false)
 	check(editor.document.definition.boxes.back().get("element") == "ice", "freeze card binds real painting")

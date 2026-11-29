@@ -1,0 +1,79 @@
+{
+  "commands": [
+    {
+      "type": "move",
+      "direction": "R"
+    },
+    {
+      "type": "move",
+      "direction": "L"
+    },
+    {
+      "type": "move",
+      "direction": "D"
+    },
+    {
+      "type": "move",
+      "direction": "U"
+    },
+    {
+      "type": "move",
+      "direction": "L"
+    },
+    {
+      "type": "move",
+      "direction": "D"
+    },
+    {
+      "type": "move",
+      "direction": "D"
+    },
+    {
+      "type": "move",
+      "direction": "L"
+    },
+    {
+      "type": "move",
+      "direction": "L"
+    },
+    {
+      "type": "move",
+      "direction": "U"
+    },
+    {
+      "type": "move",
+      "direction": "R"
+    },
+    {
+      "type": "move",
+      "direction": "L"
+    },
+    {
+      "type": "move",
+      "direction": "U"
+    },
+    {
+      "type": "move",
+      "direction": "U"
+    },
+    {
+      "type": "move",
+      "direction": "R"
+    },
+    {
+      "type": "move",
+      "direction": "R"
+    },
+    {
+      "type": "move",
+      "direction": "D"
+    },
+    {
+      "type": "move",
+      "direction": "D"
+    }
+  ],
+  "actions": 18,
+  "moves": 18,
+  "pushes": 5
+}

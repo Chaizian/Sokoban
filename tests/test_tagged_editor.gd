@@ -20,7 +20,7 @@ func _initialize() -> void:
 	call_deferred("run")
 func run() -> void:
 	var doc: Document = Document.new()
-	doc.new_level()
+	doc.new_level(9, 7, false, false, false)
 	var base: Dictionary = doc.export_definition()
 	check(not base.required_features.has("tagged_goals"), "普通新建neutral无新能力")
 	var data: Dictionary = base.duplicate(true)
@@ -34,7 +34,7 @@ func run() -> void:
 	check(brush(doc, Vector3i(3, 2, 0), "box", "neutral").ok, "恢复neutral")
 	check(not doc.export_definition().required_features.has("tagged_goals"), "全部neutral移除能力")
 	for tool: String in ["water_box", "fire_box", "ice_box", "metal_box"]:
-		doc.new_level()
+		doc.new_level(9, 7, false, false, false)
 		check(doc.place(Vector3i(3, 2, 0), tool).ok, "配置箱种 " + tool)
 		var original: Dictionary = doc.export_definition().boxes[0].duplicate(true)
 		check(brush(doc, Vector3i(3, 2, 0), "box", "triangle").ok, "跨箱笔刷仅改tag " + tool)
@@ -43,7 +43,7 @@ func run() -> void:
 		check(doc.export_definition().boxes[0] == expected, "保ID/元素/材质 " + tool)
 		check(brush(doc, Vector3i(3, 2, 0), "box", "circle", true).ok, "paint改tag不toggle删除")
 		check(doc.export_definition().boxes[0].id == original.id, "paint保ID")
-	doc.new_level()
+	doc.new_level(9, 7, false, false, false)
 	var before: Dictionary = doc.export_definition()
 	doc.begin_stroke()
 	brush(doc, Vector3i(3, 2, 0), "box", "circle")

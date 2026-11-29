@@ -18,6 +18,7 @@ func _run() -> void:
 	create_timer(90).timeout.connect(func() -> void: quit(2))
 	directory = ProjectSettings.globalize_path("res://../.dev-logs/tagged_ui_%d" % Time.get_ticks_usec())
 	app = App.instantiate()
+	app.developer_tools = true
 	app.save_directory = directory
 	root.add_child(app)
 	await process_frame
@@ -68,6 +69,8 @@ func _run() -> void:
 	editor._import_path("res://data/demos/tagged_goals_demo.json")
 	await process_frame
 	check(editor.document.validate().ok and editor._tag.item_count == 4, "graphical tag selector and import")
+	editor._palette_tabs.current_tab = 1
+	await process_frame
 	await _click("货箱")
 	check(not editor._tag.disabled, "box palette enables tag selection")
 	editor._tag.select(2)
@@ -82,7 +85,8 @@ func _run() -> void:
 	editor._tag.select(3)
 	var draft: String = Codec.canonical(editor.document.export_definition())
 	await _click("保存草稿")
-	await _click("保存可玩关卡")
+	await _click("文件 / 高级")
+	await _click("加入自定义关卡")
 	check(editor.repository.load_draft().ok and editor.repository.list_levels().entries.size() == 1, "tagged draft and playable file saved")
 	editor._export_path(directory.path_join("tagged-export.json"))
 	check(FileAccess.file_exists(directory.path_join("tagged-export.json")), "tagged JSON export")

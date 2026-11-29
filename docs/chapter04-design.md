@@ -1,5 +1,32 @@
 # 第四章：元素与磁力组合
 
+2026-11-28当前正式版本revision3：三关均采用automatic_mechanisms，取消机关操作位；4-2已重做为持续磁吸、遮挡与侧向取货，详见chapter04/c04_02.md及c04_02-auto-design.md。4-1/4-3原元素布局继续使用，见证仍27/27/11与18/18/5。4-2为44动作/44移动/11推的新完整公共见证。下方revision2记录为历史，不再描述当前4-2。
+
+## Revision2 新输入迁移（2026-11-28）
+
+状态：三关正式内容迁移及专项公共规则验证 verified；UI、恢复服务、旧身份、打包由主Agent验证，needs validation。
+三关revision=2，required_features末尾追加 contextual_climbing、explicit_controls，ladders=[]；C04-01/03 stations=[]。
+C04-02新增固定站 dispatch_station：main [6,2,0]，action=magnet，target_id=dispatch（[6,3,0]）。第5/26步以operate操作同一磁体，不引入新动作模式。
+C04-01第3步、C04-02第2/23步改为move自动登stone台。静态几何、实体/目标初态和机关参数零改动。原组合运输/元素主题和计数保持；提示、命令表同步。
+公开见证只含move/operate，拒绝旧climb与机关直接命令。preview独立数据不改，旧preview测试读tests/fixtures/chapter04_revision1；不把新正式见证套给旧preview。
+
+专项实际命令（外层进程55秒超时；APPDATA=D:/库洛笔试/.dev-logs/c04-new-appdata）：
+
+    & D:/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path D:/库洛笔试/库洛推箱子 --script res://tests/test_chapter04_new_controls.gd
+
+实际引擎4.7.2.stable.official.ed1daf0bf。迁移前预期红灯：15 checks / 12 failures（缺revision2/能力/字段）。
+最终退出码0：CHAPTER04_NEW_CONTROLS: 794 checks, 0 failures。stdout D:/库洛笔试/.dev-logs/c04-new-green.out；stderr同目录c04-new-green.err为空，无SCRIPT ERROR或ERROR:。
+覆盖严格Loader、能力顺序、公共见证、逐步合法/无失败、终态完成、精确计数、每步全态指纹undo、历史清空、确定性再重放、旧命令绕过拒绝零副作用、固定站ID/目标/坐标、离站操作及未知站拒绝。
+计数（动作/移动/推动）：C04-01 27/27/11（自动登台1）；C04-02 30/28/5（自动登台2、operate2）；C04-03 18/18/5。
+终态指纹依次：
+
+- c04_01: 58092320b233d3fc3820df1a9aab369d6a30714f4cb2ba35a9b5a009ae9c271f
+- c04_02: 909e03dfcc6984b487d44472985828c270da9cb99be96181f6d7e08b0e04b328
+- c04_03: e4eda4dab38c0203d29c8d41c4a6bd5d37c5e7645d1ef436633aadf9a71426e8
+
+未做全空间搜索；已找到合法完整解，不宣称最优、唯一或趣味通过。无Git提交/推送。本切片仅修改获分配文件。
+以下与逐关文档保留revision1历史证据，不能替代新版GUI/打包验收。
+
 更新2026-11-27。状态：三关先行灰盒已验证（74入口与后补图形编辑52项，见verification/chapter04-all.md）；现按继续开发授权接入正式第四章“元素回廊”，目录已四章十二关，跨章/进度兼容验收中。正式接入边界见chapter04-campaign.md。真人体验与完整产品未完成。
 
 本章从“认识机制”转向“安排工具、路线和货物的使用顺序”。不引入电路，不把三个单机制演示简单并排；每关有共享运输资源和交付顺序。旧细粒度教学关方案不恢复。

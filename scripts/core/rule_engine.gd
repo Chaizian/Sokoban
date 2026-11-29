@@ -11,7 +11,11 @@ static func build_initial_state(definition: Dictionary) -> Dictionary:
 	var state: Dictionary = {"actors": {}, "boxes": {}, "action_count": 0, "move_count": 0, "push_count": 0, "pull_count": 0, "item_use_count": 0, "completed": false, "failed": false, "status": "playing", "active_actor_id": definition.active_actor_id, "active_map_id": definition.root_map_id, "cell_overrides": {}, "level_hash": Codec.content_hash(definition)}
 	if definition.required_features.has("glue_boxes"):
 		state["glue_groups"] = {}
-	if definition.required_features.has("voxel_collapse"):
+	if definition.required_features.has("power_resources"):
+		state["power_boost"] = {}
+		state["collected_pickups"] = []
+		for actor: Dictionary in definition.actors: state.power_boost[actor.id] = false
+	if definition.required_features.has("voxel_collapse") or definition.required_features.has("power_resources"):
 		state["inventory"] = definition.initial_inventory.duplicate(true)
 	for map: Dictionary in definition.maps:
 		state.cell_overrides[map.id] = {}
@@ -23,13 +27,34 @@ static func build_initial_state(definition: Dictionary) -> Dictionary:
 		state["rocks"] = {}
 		for rock: Dictionary in definition.rocks:
 			state.rocks[rock.id] = Space.from_array(rock.position)
+	if definition.required_features.has("automatic_mechanisms"):
+		state["automatic_consumed"] = []
+		state["spring_contacts"] = {}
+		var normalized: Dictionary = load("res://scripts/core/automatic_rules.gd").resolve(definition, state)
+		if not normalized.ok: state["initial_error"] = normalized.reason
+		else: state = normalized.state
 	return state
 
 static func apply_command(definition: Dictionary, state: Dictionary, command: Dictionary) -> Dictionary:
 	if state.completed or state.get("failed", false):
 		return _rejected(state, "completed" if state.completed else "failed")
+	if definition.required_features.has("automatic_mechanisms"):
+		return load("res://scripts/core/automatic_rules.gd").apply_command(definition, state, command)
+	if definition.required_features.has("explicit_controls"):
+		if command.get("type") in ["spring", "glue", "magnet", "wall_bomb", "power_push"]:
+			return _rejected(state, "station_required")
+		if command.get("type") is String and command.get("type") == "operate":
+			var translated: Dictionary = load("res://scripts/core/station_rules.gd").translate(definition, state, command)
+			if not translated.ok: return _rejected(state, translated.reason)
+			var result: Dictionary = HeightRules.apply_command(definition, state, translated.command)
+			if result.accepted: load("res://scripts/core/power_rules.gd").collect(definition, state, result.state, result.events)
+			return result
+	if command.get("type") == "power_push" and not definition.required_features.has("voxel_height"):
+		return load("res://scripts/core/power_rules.gd").activate(definition, state, command)
 	if definition.required_features.has("voxel_height"):
-		return HeightRules.apply_command(definition, state, command)
+		var result: Dictionary = HeightRules.apply_command(definition, state, command)
+		if result.accepted: load("res://scripts/core/power_rules.gd").collect(definition, state, result.state, result.events)
+		return result
 	if command.size() != 2 or command.get("type") != "move" or not Space.DIRECTIONS.has(command.get("direction")):
 		return _rejected(state, "unsupported_command")
 	var world := World.new(definition, state)
@@ -43,7 +68,7 @@ static func apply_command(definition: Dictionary, state: Dictionary, command: Di
 	var box_id: String = world.box_at(map_id, destination)
 	var beyond: Vector3i = destination + direction
 	if not box_id.is_empty():
-		if not can_hand_push(definition, actor_id, box_id):
+		if not can_hand_push(definition, actor_id, box_id, state):
 			return _rejected(state, "insufficient_strength")
 		if not world.occupant_at(map_id, destination + Space.UP_HEIGHT).is_empty():
 			return _rejected(state, "loaded_box")
@@ -65,6 +90,10 @@ static func apply_command(definition: Dictionary, state: Dictionary, command: Di
 		next.boxes[box_id] = beyond
 		next.push_count += 1
 		events.append({"type": "box_pushed", "id": box_id, "map_id": map_id, "from": destination, "to": beyond})
+	if next.has("power_boost") and not box_id.is_empty():
+		for box: Dictionary in definition.boxes:
+			if box.id == box_id and box.weight == 2: next.power_boost[actor_id] = false
+	load("res://scripts/core/power_rules.gd").collect(definition, state, next, events)
 	next.completed = _solved(definition, next)
 	next.status = "completed" if next.completed else "playing"
 	if next.completed:
@@ -81,11 +110,11 @@ static func _rejected(state: Dictionary, reason: String) -> Dictionary:
 	return {"accepted": false, "reason": reason, "state": state, "events": [], "completed": state.completed, "is_push": false, "key_action": false}
 
 ## 静态质量与力量只读定义，不复制进运行态；其他运输机制不调用此判定。
-static func can_hand_push(definition: Dictionary, actor_id: String, box_id: String) -> bool:
+static func can_hand_push(definition: Dictionary, actor_id: String, box_id: String, state: Dictionary = {}) -> bool:
 	var strength: int = 1
 	var weight: int = 1
 	for actor: Dictionary in definition.actors:
 		if actor.id == actor_id: strength = int(actor.base_strength); break
 	for box: Dictionary in definition.boxes:
 		if box.id == box_id: weight = int(box.weight); break
-	return weight <= strength
+	return weight <= strength + (1 if state.get("power_boost", {}).get(actor_id, false) else 0)

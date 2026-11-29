@@ -1,5 +1,40 @@
 # 测试与验收计划
 
+后台保存最终收尾：113回归入口分批覆盖PASS（保留一次编辑器拖动失败及串行复测记录），175脚本0损坏/334引用0错0警告；线程故障206/0、实际失败重试UI26/0、Windows/PCK最终各662/0。独立审查MED已实测修复复核；无运行中任务/子Agent。源码与最终导出运行资源一致，下一入口为实际长局体验反馈；准确帧样本及边界见[verification/background-save.md](verification/background-save.md)。未Git提交推送。
+
+
+2026-11-29后台存档切片：自动保存转后台单线程，快照任务有界，读写/切关/退出有同步屏障。600步实际GPU窗口提交由同步40～148ms降至约0.6～0.9ms，完整保存窗口最大帧约1.7～1.9ms；不外推全游戏FPS。线程故障206/0、存档290/0、独立Windows QA662/0，完整回归最终结果见[verification/background-save.md](verification/background-save.md)。保留原始失败/修复证据，协议和撤销不变，未提交Git。
+
+
+2026-11-29长局卡顿切片：定位自动保存同步从头重放全命令历史，改为公共前缀增量验证，并减少原子写盘中递归序列化；热缓存600步保存由约170ms降到约30～40ms，冷后缀仍较慢，不声称60FPS达标。长局篡改/分叉恢复专项通过、存档290/0、第五章1017/0、171脚本0损坏。精确证据与未测边界见[verification/save-stutter.md](verification/save-stutter.md)。无协议升级或进度清理，无Git提交推送。
+
+
+第五章最终收尾：109回归入口全部PASS、最终170脚本0损坏；新章规则1017/0、默认/最低窗口图形各1017/0，Windows/PCK独立QA各59/0，普通EXE启动exit0。独立审查3项MED均修复复核关闭。五章17关已集成，无运行中子任务/未集成代码。当前准确验证与后续入口见[verification/chapter05.md](verification/chapter05.md)，真人难度/趣味未验；无Git提交推送。
+
+
+2026-11-29第五章已接入：五章17关，C05-01～05分别45/70/56/67/78动作见证；五关开场规则、正常跨章/章内/最终结算及终关编辑器文件往返已验证。最低窗口图形1017/0，独立Windows QA59/0，完整回归最终结果见[verification/chapter05.md](verification/chapter05.md)。草案已按真实规则调整并附精确逐层图；真人首解/趣味和全空间绕解未验证。下方“仍四章12关/第五章待做”均为历史状态。未Git提交推送。
+
+
+2026-11-29逐关教学核查：正式四章12关补齐开场规则清单，无新增规则关也明确告知；首个成功移动后收起，略过/重看与操作图例支持回看。规则单测60/0，最低窗口实际GPU逐关96/0；证书环境错误及未重导出边界如实记录。详见[tutorial-audit.md](tutorial-audit.md)。真人理解待验，未Git提交推送。
+
+
+2026-11-29 ART-TOP-ICONS追加：主Agent，未提交工作树；Godot4.7.2/Windows/Mobile D3D12/RTX3050Ti。166脚本0损坏、325引用0错0警告、32图形入口PASS，两档资产样张各45/0，最低窗口clarity27/0。执行命令/原始日志/独立Windows构建边界见verification/top-icons-assets.md。箱体图标、复合属性/重量/目标及机关旧交互回归通过不代表真人首次理解或最终艺术质量通过。未重跑整套纯规则；无新增PCK证据。
+
+
+本轮UI-CLARITY追加：主Agent集成，Epicurus教学、Linnaeus编辑区、Copernicus纯预测、Laplace只读审查；未提交工作树，Godot4.7.2/Windows/Mobile D3D12/RTX3050Ti。104入口分批全部覆盖通过（保留中间态/布局/旧文案/教程触发失败及修复记录），164脚本0损坏、323引用0错0警告。真实720/540/1080画面/按键，首关短教学、完整3-2/4-2一步预测、笔划取消/名称及保存保护；最后空角色草稿保护另跑专项。最终普通EXE主入口exit0，Windows独立QA/PCK48/0，版本与路径由verification/ui-clarity.md记录。没有真人首次理解/趣味/所有鼠标命中、Windows系统缩放或其他硬件/性能结论，不标全产品完成。
+
+2026-11-28自动机关追加：主Agent/James/Plato实现、Bacon只读核心审查；Godot4.7.2/Windows/Mobile D3D12/RTX3050Ti，未提交工作树。正式2～4章revision3；专项65/0、动作连锁1015/0、第三章4939/0、第四章1017/0、逐前缀campaign2532/0；最终99入口分批覆盖PASS、157脚本0损坏、315引用0错0警告。最低窗口第三章91/0、第四章469/0；Windows最终QA39/0与普通主入口exit0，PCK39/0保留版本边界。修复两项独立审查问题并真实red65/2→green65/0。完整命令、失败与版本证据verification/automatic-mechanisms.md；389个运行源码/资源等与冻结副本相同。未把合成键盘、静稳截图当真人首次体验或飞行动画通过；完整预测路径/竞争标记/默认镜头全部关审计和最终资源性能待测。
+
+2026-11-28第三/四章+体验打磨追加：主Agent/Confucius/Nietzsche实现，Gauss只读审查；未提交工作树，Godot4.7.2/Windows/Mobile D3D12/RTX3050Ti。第三章4014/0（含1000动作undo）、第四章794/0；旧档迁移各0失败；默认GPU由整合入口验证、最低窗口第三章111/0、第四章484/0，UI打磨默认/最低通过。96入口分批最终覆盖PASS、非一次连续全绿；153脚本0损坏、301引用0错0警告，356源文件与最终尾批hash一致。最新原生QA35/0、普通主入口启动退出0；PCK35/0为最后摘要化/分类细节前版本。失败日志及preview历史见证/图形测试适配、所有版本路径见verification/later-chapters-polish.md。真人首次理解/全部鼠标命中/最终资源与性能未验，第五章暂缓。
+
+2026-11-28第二章新版迁移追加：主Agent，未提交工作树，Godot4.7.2/Windows/Mobile D3D12/RTX3050Ti。3关311/0及新版623/0、旧档迁移0失败、默认/最低GPU118/0；91入口按相同运行源码分批最终覆盖PASS，148脚本0损坏；独立审查无confirmed HIGH/MED；原生/PCK QA29/0。首批仅1项JSON数组数值类型测试断言失败，修正为格坐标比较后续跑通过，失败保留，不声称一次连续全绿。版本/命令/summary/源码SHA详见verification/chapter02-new-controls.md。真人理解、所有鼠标命中、正式三四章迁移和全产品仍未验。
+
+2026-11-28 EXPLICIT-CONTROLS最终记录：Codex主Agent，未提交工作树冻结副本station_verified_bedc27f2bb104d2aad43748d39cd7549；Godot4.7.2/Windows/Mobile D3D12/RTX3050Ti。一次连续89入口全PASS、146脚本0损坏，summary见verification/explicit-controls.md；恢复三个独立进程5/11/5全0失败，修复后原生QA26/0、普通主入口启动退出0，294资源引用0错误0警告。独立HIGH非法action校验绕过及Witness整数type脚本错误均修复并验证，历史失败保留。合成按键/按钮信号不代表真人理解与鼠标命中，正式旧关未迁移、全产品未完成。
+
+2026-11-28 CLIMB-UNIFIED最终追加：Codex主Agent，未提交工作树，Godot4.7.2/Windows/Mobile D3D12/RTX3050Ti。新专项82/0、默认及960×540 GPU通过、143脚本0损坏、288引用0错0警告；87入口按相同运行源码分两批最终覆盖通过（78先通过，修正magnet UI遗漏的工具数断言，含该入口续跑9通过），不记作一次连续87全绿。三进程恢复7/19/5项全0失败；新PCK22/0及原生QA22/0，普通EXE主入口GPU启动退出0。独立MED非法梯面导入脚本异常已复现、修复并82/0复核；历史失败保留。证据与版本/hash/命令见verification/contextual-climbing.md。自动键盘与按钮不代表真人理解/鼠标命中；正式旧关未迁移、唯一E操作位尚未实现，完整首次体验及产品完成不标通过。
+
+2026-11-28新增起始基线执行：Codex主Agent，未提交工作树冻结副本climb_baseline_166df5bf7b0e4ea1b4112ace9d108322，Godot4.7.2/Windows/Mobile D3D12/RTX3050Ti。首次import退出0；verify_project.ps1 -Graphics完整85入口全PASS，summary为`.dev-checks/.dev-logs/verify_af9d7b79bff64adb975657234dd6da51/summary.json`。覆盖POWER最后危险预览修复，不覆盖此后攀登实现。首轮默认user://导致spring editor文件往返3失败，保留verify_f34fb03d78bc4cc480d8089030e3cef1，隔离APPDATA后通过；runner已修复对子进程独立数据目录，不访问真实玩家存档。正式旧关旧交互按基线通过；新版交互、人工首次理解、墙梯可读性和最新原生构建待验。
+
 2026-11-27最终执行记录：执行者Codex主Agent（环境未暴露精确模型标识），未提交工作树，冻结副本integration_f7410df3e4bd4db197a260058ba0805d；Godot4.7.2/Windows/Mobile D3D12/RTX3050Ti Laptop。2026-11-27最终集成：独立无缓存源码副本首次import退出0，82入口全部PASS、134脚本0损坏，资源引用272文件0错误0警告。证据`.dev-checks/integration_f7410df3e4bd4db197a260058ba0805d/.dev-logs/verify_ec859d4e4ea0407281e75250f916e668/summary.json`。源工程313个脚本/测试/场景/数据/工具/配置/图标与验证副本逐文件SHA256一致（.dev-logs/final-source-manifest.json）；git diff --check退出0，仅提示现有CRLF归一化，未改用户既有设置。 真实GPU默认/最低标签最终87/0（带截图），重量组合24/0；全量无截图入口统计不同，见日志。PCK16/0、独立进程恢复通过。按钮采用pressed信号，键盘采用InputEventKey，不代表真人鼠标命中/趣味；字体/音画/性能/完整五章/独立EXE仍待验。独立只读审查的具体MED修复并复核，历史失败未删除。
 
 2026-11-27追加第四章正式接入记录：主Agent在独立无缓存源码副本导入退出0、76入口全PASS、125脚本0损坏；规则服务1956/0、UI默认和最低窗口各482/0，Goodall独立静态审查无具体问题。执行版本为未提交工作树冻结副本，设备/命令/日志和GUI按钮信号、App重建边界见verification/chapter04-campaign.md；未检验真人趣味/所有鼠标命中/独立导出。随后标签新功能不在本次通过结论。

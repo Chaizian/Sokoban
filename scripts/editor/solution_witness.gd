@@ -84,6 +84,8 @@ func _stop(start: int, budget_ms: int) -> String:
 	return ""
 
 static func _command_valid(value: Variant) -> bool:
+	if value is Dictionary and value.size() == 2 and value.get("type") is String and value.get("type") == "operate" and value.get("station_id") is String: return true
+	if value is Dictionary and value == {"type": "power_push"}: return true
 	return value is Dictionary and _exact_keys(value, ["type", "direction"]) and value.type is String and value.direction is String and value.type in ["move", "climb", "wall_bomb", "spring", "glue", "magnet"] and value.direction in ["U", "D", "L", "R"]
 
 static func _exact_keys(value: Dictionary, keys: Array) -> bool:

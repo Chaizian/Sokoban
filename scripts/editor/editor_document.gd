@@ -14,7 +14,7 @@ var _stroke_active: bool = false
 var _stroke_before: Dictionary = {}
 static var _last_id: int = 0
 
-func new_level(width: int = 9, depth: int = 7) -> void:
+func new_level(width: int = 9, depth: int = 7, enable_contextual: bool = true, enable_explicit: bool = true, enable_auto: bool = true) -> void:
 	width = clampi(width, 4, 24)
 	depth = clampi(depth, 4, 24)
 	_last_id = maxi(_last_id + 1, Time.get_ticks_usec())
@@ -34,6 +34,15 @@ func new_level(width: int = 9, depth: int = 7) -> void:
 		"goals": [{"id": "goal_1", "map_id": "main", "position": [width - 2, depth - 2, 0], "accept_tag": "neutral"}],
 		"features": [], "gates": [], "pickups": [], "containers": [],
 		"initial_inventory": {"actor_1": {"wall_bomb": 0, "power_charge": 0}}}
+	if enable_contextual:
+		_definition.required_features.append("contextual_climbing")
+		_definition["ladders"] = []
+	if enable_contextual and enable_auto:
+		_definition.required_features.append("automatic_mechanisms")
+		_definition["stations"] = []
+	elif enable_contextual and enable_explicit:
+		_definition.required_features.append("explicit_controls")
+		_definition["stations"] = []
 	# 窄图也不能新建即完成。
 	if _definition.boxes[0].position == _definition.goals[0].position:
 		_definition.boxes[0].position = [2, 1, 0]
@@ -92,7 +101,7 @@ func load_draft(data: Dictionary) -> Dictionary:
 	for key: String in Loader.REQUIRED_KEYS:
 		if not data.has(key): return _result(false, "草稿缺少字段：" + key)
 	for key: Variant in data:
-		if key not in Loader.ROOT_KEYS and key not in ["rocks", "hazards"]: return _result(false, "草稿含未知字段")
+		if key not in Loader.ROOT_KEYS and key not in ["rocks", "hazards", "ladders", "stations"]: return _result(false, "草稿含未知字段")
 	if data.schema_version != 3 or data.rules_version != 2 or data.ruleset != "sokoban" or not _draft_integer(data.revision, 1, 2147483647) or not data.title is String or data.title.strip_edges().is_empty() or data.title.length() > 40:
 		return _result(false, "草稿版本或标题无效")
 	for key: String in ["id", "root_map_id", "active_actor_id"]:
@@ -101,6 +110,23 @@ func load_draft(data: Dictionary) -> Dictionary:
 		return _result(false, "草稿地图结构无效")
 	var allowed_features: Array = ["voxel_grid", "voxel_height", "voxel_collapse", "falling_rocks", "hazard_jets"]
 	var prefix: Array = data.required_features.duplicate()
+	var automatic: bool = prefix.has("automatic_mechanisms")
+	if automatic:
+		if prefix.back() != "automatic_mechanisms" or prefix.has("explicit_controls") or not prefix.has("contextual_climbing"): return _result(false, "自动能力顺序无效")
+		prefix.pop_back()
+	var explicit: bool = prefix.has("explicit_controls")
+	if explicit:
+		if prefix.back() != "explicit_controls" or not prefix.has("contextual_climbing"): return _result(false, "操作位能力顺序无效")
+		prefix.pop_back()
+	var contextual: bool = prefix.has("contextual_climbing")
+	if contextual:
+		if prefix.back() != "contextual_climbing": return _result(false, "草稿攀登能力顺序无效")
+		prefix.pop_back()
+		if not prefix.has("voxel_height"): return _result(false, "攀登需要高度能力")
+	var power: bool = prefix.has("power_resources")
+	if power:
+		if prefix.back() != "power_resources": return _result(false, "草稿强化能力顺序无效")
+		prefix.pop_back()
 	var tagged: bool = prefix.has("tagged_goals")
 	if tagged:
 		if prefix.back() != "tagged_goals": return _result(false, "草稿标签能力顺序无效")
@@ -171,7 +197,7 @@ func load_draft(data: Dictionary) -> Dictionary:
 			if not entry is Dictionary or not entry.has("position"): return _result(false, "草稿机关结构无效")
 	for group: String in ["actors", "boxes", "goals", "rocks", "hazards", "features"]:
 		var entries: Variant = data.get(group, [])
-		var maximum: int = {"actors": 1, "boxes": 12, "goals": 12, "rocks": 64, "hazards": 16, "features": 304}[group]
+		var maximum: int = {"actors": 1, "boxes": 12, "goals": 12, "rocks": 64, "hazards": 16, "features": 304, "pickups": 18, "ladders": 64, "stations": 64}[group]
 		if not entries is Array or entries.size() > maximum: return _result(false, "草稿实体列表无效")
 		for entity: Variant in entries:
 			if not entity is Dictionary or not _draft_id(entity.get("id")) or ids.has(entity.get("id")) or entity.get("map_id") != data.root_map_id or not _draft_position(entity.get("position"), bounds): return _result(false, "草稿实体无效")
@@ -180,7 +206,7 @@ func load_draft(data: Dictionary) -> Dictionary:
 			var fields: Array = ["id", "map_id", "position"]
 			if group == "actors":
 				fields.append_array(["base_strength", "abilities"])
-				if entity.id != data.active_actor_id or not _draft_integer(entity.get("base_strength"), 1, 2 if weighted else 1) or entity.get("abilities") != []: return _result(false, "草稿角色属性无效")
+				if entity.id != data.active_actor_id or not _draft_integer(entity.get("base_strength"), 1, 2 if weighted else 1) or entity.get("abilities") not in ([[], ["power_push"]] if power else [[]]): return _result(false, "草稿角色属性无效")
 			elif group == "boxes":
 				fields.append_array(["tag", "weight", "handles"])
 				if entity.has("material"):
@@ -195,16 +221,21 @@ func load_draft(data: Dictionary) -> Dictionary:
 				if (entity.get("accept_tag") not in TAGS or (not tagged and entity.get("accept_tag") != "neutral")): return _result(false, "草稿目标属性无效")
 			elif group == "features":
 				fields.append("kind")
+				if not entity.get("kind") is String: return _result(false,"机关kind须字符串")
+				if entity.kind in ["magnet","glue"] and not entity.get("mode") is String: return _result(false,"机关mode须字符串")
 				if entity.get("kind") == "magnet":
 					fields.append_array(["direction", "mode"])
-					if entity.get("direction") not in ["U", "D", "L", "R"] or entity.get("mode") not in ["attract", "repel"]: return _result(false, "草稿磁体属性无效")
+					if automatic and entity.has("range"):
+						fields.append("range")
+						if not _draft_integer(entity.range,1,12): return _result(false,"磁体射程须1～12整数")
+					if entity.get("direction") not in ["U", "D", "L", "R"] or entity.get("mode") not in (["attract"] if automatic else ["attract", "repel"]): return _result(false, "草稿磁体属性无效")
 					if not map.voxels.any(func(v: Dictionary) -> bool: return v.position == entity.position and v.kind in ["wall", "stone"]): return _result(false, "草稿磁体缺少锚点")
 				elif entity.get("kind") == "glue":
 					fields.append_array(["direction", "mode"])
 					if entity.has("turns"):
 						fields.append("turns")
 						if not _draft_integer(entity.turns, 0, 9): return _result(false, "草稿胶回合无效")
-					if entity.get("direction") not in ["U", "D", "L", "R"] or entity.get("mode") not in ["bond", "anchor"]: return _result(false, "草稿胶属性无效")
+					if entity.get("direction") not in ["U", "D", "L", "R"] or entity.get("mode") not in (["bond", "split"] if automatic else ["bond", "anchor"]): return _result(false, "草稿胶属性无效")
 					if not map.voxels.any(func(v: Dictionary) -> bool: return v.position == entity.position and v.kind in ["wall", "stone"]): return _result(false, "草稿胶缺少锚点")
 				elif entity.get("kind") == "spring":
 					fields.append_array(["direction", "range", "capacity"])
@@ -234,6 +265,10 @@ func load_draft(data: Dictionary) -> Dictionary:
 	if fire != has_fire: return _result(false, "草稿火能力与内容不一致")
 	if water != has_water: return _result(false, "草稿水元素能力与内容不一致")
 	if weighted != (data.boxes.any(func(e: Dictionary) -> bool: return e.weight == 2) or data.actors.any(func(e: Dictionary) -> bool: return e.base_strength == 2)): return _result(false, "草稿重量能力不一致")
+	var ladder_errors: Array[String] = []
+	Loader._validate_ladders(data, ids, ladder_errors)
+	Loader._validate_stations(data, ids, ladder_errors, true)
+	if not ladder_errors.is_empty(): return _result(false, "；".join(ladder_errors))
 	var magnet_count: int = data.features.filter(func(e: Dictionary) -> bool: return e.kind == "magnet").size()
 	if magnet_count > 16 or magnetic != (magnet_count > 0 or data.boxes.any(func(e: Dictionary) -> bool: return e.get("material") == "metal")): return _result(false, "草稿磁力能力不一致")
 	var glue_count: int = data.features.filter(func(e: Dictionary) -> bool: return e.kind == "glue").size()
@@ -241,12 +276,21 @@ func load_draft(data: Dictionary) -> Dictionary:
 	var ice_count: int = data.features.filter(func(e: Dictionary) -> bool: return e.kind == "ice").size()
 	var portal_count: int = data.features.filter(func(e: Dictionary) -> bool: return e.kind == "portal").size()
 	if glue_count > 16 or glue != (glue_count > 0) or portal_count > 16 or portals != (portal_count > 0) or spring_count > 16 or ice_count > 256 or springs != (spring_count > 0) or ice != (ice_count > 0): return _result(false, "草稿机关数量或能力不一致")
-	for key: String in ["gates", "pickups", "containers"]:
+	for key: String in (["gates", "containers"] if power else ["gates", "pickups", "containers"]):
 		if data[key] != []: return _result(false, "草稿含未实现机制")
 	var inventory: Variant = data.initial_inventory
 	if not inventory is Dictionary or inventory.keys() != [data.active_actor_id] or not inventory[data.active_actor_id] is Dictionary: return _result(false, "草稿库存无效")
 	var items: Dictionary = inventory[data.active_actor_id]
-	if items.size() != 2 or not _draft_integer(items.get("wall_bomb"), 0, 9) or items.get("power_charge") != 0: return _result(false, "草稿库存无效")
+	if items.size() != 2 or not _draft_integer(items.get("wall_bomb"), 0, 9) or not _draft_integer(items.get("power_charge"), 0, 9 if power else 0): return _result(false, "草稿库存无效")
+	if not data.pickups is Array or data.pickups.size() > 18: return _result(false, "草稿拾取数组无效")
+	var totals: Dictionary = {"power_charge": int(items.power_charge), "wall_bomb": int(items.wall_bomb)}
+	for pickup: Variant in data.pickups:
+		if not pickup is Dictionary or pickup.size() != 5 or not _draft_id(pickup.get("id")) or ids.has(pickup.get("id")) or pickup.get("map_id") != data.root_map_id or not _draft_position(pickup.get("position"), bounds) or pickup.get("item") not in ["power_charge", "wall_bomb"] or not _draft_integer(pickup.get("amount"), 1, 9): return _result(false, "草稿拾取字段无效")
+		ids[pickup.id] = true
+		if pickup.item == "wall_bomb" and not prefix.has("voxel_collapse"): return _result(false, "炸弹拾取需要坍塌能力")
+		totals[pickup.item] += int(pickup.amount)
+	for total: int in totals.values():
+		if total > 9: return _result(false, "库存与拾取超过9")
 	_definition = _normalize(data.duplicate(true))
 	_stroke_active = false
 	_stroke_before = {}
@@ -272,6 +316,13 @@ func begin_stroke() -> void:
 	_stroke_active = true
 	_stroke_before = _definition.duplicate(true)
 
+func cancel_stroke() -> bool:
+	if not _stroke_active: return false
+	_definition = _stroke_before
+	_stroke_active = false
+	_stroke_before = {}
+	return true
+
 func end_stroke() -> void:
 	if not _stroke_active: return
 	_stroke_active = false
@@ -288,19 +339,43 @@ func paint(position: Vector3i, tool: String, direction: String = "R", spring_ran
 	return _paint_cell(position, tool, direction, true, spring_range, capacity, pair_id, glue_mode, turns, tag)
 
 func _paint_cell(position: Vector3i, tool: String, direction: String, toggle: bool, spring_range: int, capacity: int, pair_id: String, glue_mode: String, turns: int, tag: String = "neutral") -> Dictionary:
-	if _definition.is_empty() or tool not in ["air", "stone", "wall", "breakable", "actor", "box", "goal", "rock", "jet", "spring", "ice", "portal", "glue", "lava", "water_box", "frost", "fire_box", "pond", "ice_box", "metal_box", "magnet_attract", "magnet_repel", "heavy_box", "strong_actor"]:
+	if _definition.get("required_features",[]).has("automatic_mechanisms"):
+		if tool == "magnet_repel": return _result(false,"自动关只支持吸引磁体")
+		turns = 0
+	if tool == "glue_split":
+		tool = "glue"
+		glue_mode = "split"
+	if tool.begins_with("station_"): return place_station(position, tool.trim_prefix("station_"))
+	if _definition.is_empty() or tool not in ["air", "stone", "wall", "breakable", "actor", "box", "goal", "rock", "jet", "spring", "ice", "portal", "glue", "lava", "water_box", "frost", "fire_box", "pond", "ice_box", "metal_box", "magnet_attract", "magnet_repel", "heavy_box", "strong_actor", "power_charge", "wall_bomb", "ladder"]:
 		return _result(false, "未知工具或尚未新建")
 	if tag not in TAGS: return _result(false, "标签无效")
 	var bounds: Dictionary = _definition.maps[0].bounds
 	if position.x < 0 or position.y < 0 or position.x >= int(bounds.width) or position.y >= int(bounds.depth) or position.z < maxi(-2, int(bounds.min_h)) or position.z >= mini(5, int(bounds.min_h) + int(bounds.height)):
 		return _result(false, "坐标越界")
 	if tool == "glue" and (turns < 0 or turns > 9): return _result(false, "胶回合须为0～9")
-	if tool == "glue" and glue_mode not in ["bond", "anchor"]: return _result(false, "胶模式无效")
+	if tool == "glue" and glue_mode not in (["bond", "split"] if _definition.required_features.has("automatic_mechanisms") else ["bond", "anchor"]): return _result(false, "胶模式无效")
+	if tool == "magnet_attract" and _definition.required_features.has("automatic_mechanisms") and (spring_range < 1 or spring_range > 12): return _result(false,"磁体射程须1～12")
 	if tool == "spring" and (spring_range < 1 or spring_range > 12 or capacity < 1 or capacity > 12): return _result(false, "弹簧射程/承载须为1～12")
 	if direction not in ["U", "D", "L", "R"]: return _result(false, "方向无效")
 	if tool == "breakable" and (position.x == 0 or position.y == 0 or position.x == int(bounds.width) - 1 or position.y == int(bounds.depth) - 1):
 		return _result(false, "边框不能使用可破坏体素")
 	var next: Dictionary = export_definition()
+	if tool == "ladder":
+		if not next.required_features.has("contextual_climbing"): return _result(false, "旧关请保留原规则；新建关卡可用梯面")
+		var point: Array = [position.x, position.y, position.z]
+		var candidate: Dictionary = next.duplicate(true)
+		_remove_at(candidate.ladders, point)
+		candidate.ladders.append({"id": _entity_id(next, "ladder"), "map_id": next.root_map_id, "position": point, "direction": direction})
+		var errors: Array[String] = []
+		Loader._validate_ladders(candidate, {}, errors)
+		if not errors.is_empty(): return _result(false, "；".join(errors))
+		return _commit(candidate)
+	if tool in ["power_charge", "wall_bomb"]:
+		var point: Array = [position.x, position.y, position.z]
+		_remove_at(next.pickups, point)
+		next.pickups.append({"id": _entity_id(next, "pickup"), "map_id": next.root_map_id, "position": point, "item": tool, "amount": 1})
+		if tool == "wall_bomb" and not next.required_features.has("voxel_collapse"): next.required_features.append("voxel_collapse")
+		return _commit(_normalize(next))
 	var cell: Array = [position.x, position.y, position.z]
 	var voxels: Array = next.maps[0].voxels
 	if tool in ["ice", "portal"]: return _paint_floor_feature(next, cell, toggle, tool, pair_id)
@@ -318,16 +393,16 @@ func _paint_cell(position: Vector3i, tool: String, direction: String, toggle: bo
 	var group: String = {"actor": "actors", "box": "boxes", "goal": "goals", "rock": "rocks", "jet": "hazards", "spring": "features", "glue": "features", "magnet": "features"}.get(tool, "")
 	if tool == "air":
 		_remove_at(voxels, cell)
-		for key: String in ["actors", "boxes", "goals", "rocks", "hazards", "features"]: _remove_at(next.get(key, []), cell)
+		for key: String in ["actors", "boxes", "goals", "rocks", "hazards", "features", "pickups", "ladders", "stations"]: _remove_at(next.get(key, []), cell)
 	elif group.is_empty():
 		var same: bool = voxels.any(func(v: Dictionary) -> bool: return v.position == cell and v.kind == tool)
 		if same and not toggle:
 			var occupied: bool = false
-			for key: String in ["actors", "boxes", "goals", "rocks", "hazards", "features"]:
+			for key: String in ["actors", "boxes", "goals", "rocks", "hazards", "features", "pickups", "ladders", "stations"]:
 				if next.get(key, []).any(func(e: Dictionary) -> bool: return e.position == cell): occupied = true
 			if not occupied: return _result(true)
 		_remove_at(voxels, cell)
-		for key: String in ["actors", "boxes", "goals", "rocks", "hazards", "features"]: _remove_at(next.get(key, []), cell)
+		for key: String in ["actors", "boxes", "goals", "rocks", "hazards", "features", "pickups", "ladders", "stations"]: _remove_at(next.get(key, []), cell)
 		if not same or not toggle: voxels.append({"position": cell, "kind": tool})
 	else:
 		if not next.has(group): next[group] = []
@@ -375,7 +450,10 @@ func _paint_cell(position: Vector3i, tool: String, direction: String, toggle: bo
 		if same and (not toggle or tool in ["glue", "magnet"]):
 			if tool == "magnet":
 				for entity: Dictionary in next[group]:
-					if entity.position == cell: entity.direction = direction; entity.mode = magnet_mode
+					if entity.position == cell:
+						entity.direction = direction
+						entity.mode = magnet_mode
+						if next.required_features.has("automatic_mechanisms"): entity["range"] = spring_range
 			if tool == "glue":
 				for entity: Dictionary in next[group]:
 					if entity.position == cell:
@@ -405,7 +483,7 @@ func _paint_cell(position: Vector3i, tool: String, direction: String, toggle: bo
 					_remove_at(voxels, cell)
 					voxels.append({"position": cell, "kind": "wall"})
 			else: _remove_at(voxels, cell)
-			for key: String in ["actors", "boxes", "goals", "rocks", "hazards", "features"]:
+			for key: String in ["actors", "boxes", "goals", "rocks", "hazards", "features", "pickups", "ladders", "stations"]:
 				if (tool == "goal" and key in ["actors", "boxes"]) or (tool in ["actor", "box"] and key == "goals"): continue
 				if key == "features" and tool in ["actor", "box", "goal"]:
 					next.features = next.features.filter(func(e: Dictionary) -> bool: return e.position != cell or e.kind in ["ice", "portal"])
@@ -413,13 +491,16 @@ func _paint_cell(position: Vector3i, tool: String, direction: String, toggle: bo
 			var entity: Dictionary = {"id": _entity_id(next, tool), "map_id": next.root_map_id, "position": cell}
 			if tool == "actor":
 				entity.id = next.active_actor_id
+				var abilities: Array = next.actors[0].abilities.duplicate() if not next.actors.is_empty() else []
 				next.actors.clear()
-				entity.merge({"base_strength": strength, "abilities": []})
+				entity.merge({"base_strength": strength, "abilities": abilities})
 			elif tool == "box":
 				entity.merge({"tag": tag, "weight": box_weight, "handles": []})
 				if box_element != "none": entity.element = box_element
 				if box_material == "metal": entity.material = "metal"
-			elif tool == "magnet": entity.merge({"kind": "magnet", "direction": direction, "mode": magnet_mode})
+			elif tool == "magnet":
+				entity.merge({"kind": "magnet", "direction": direction, "mode": magnet_mode})
+				if next.required_features.has("automatic_mechanisms"): entity["range"] = spring_range
 			elif tool == "goal": entity.accept_tag = tag
 			elif tool == "glue":
 				entity.merge({"kind": "glue", "direction": direction, "mode": glue_mode})
@@ -447,7 +528,7 @@ func _paint_floor_feature(next: Dictionary, cell: Array, toggle: bool, kind: Str
 	var below: Array = [cell[0], cell[1], cell[2] - 1]
 	if below[2] < int(next.maps[0].bounds.min_h): return _result(false, "地面机关下格超出地图")
 	# 补支撑不能静默覆盖下层实体、机关或墙体。
-	for group: String in ["actors", "boxes", "goals", "rocks", "hazards", "features"]:
+	for group: String in ["actors", "boxes", "goals", "rocks", "hazards", "features", "pickups", "ladders", "stations"]:
 		if next.get(group, []).any(func(e: Dictionary) -> bool: return e.position == below): return _result(false, "地面机关下格已被占用")
 	var voxels: Array = next.maps[0].voxels
 	if voxels.any(func(v: Dictionary) -> bool: return v.position == below and v.kind not in ["stone", "breakable"]): return _result(false, "地面机关需要石块或可破坏支撑")
@@ -487,9 +568,14 @@ func mark_saved() -> void:
 	_saved = _definition.duplicate(true)
 
 func _commit(next: Dictionary) -> Dictionary:
+	for item: String in ["power_charge", "wall_bomb"]:
+		var total: int = int(next.initial_inventory.get(next.active_actor_id, {}).get(item, 0))
+		for pickup: Dictionary in next.pickups:
+			if pickup.item == item: total += int(pickup.amount)
+		if total > 9: return _result(false, "初始库存加拾取总量不能超过9")
 	if next.features.filter(func(e: Dictionary) -> bool: return e.kind == "glue").size() > 16 or next.features.filter(func(e: Dictionary) -> bool: return e.kind == "portal").size() > 16 or next.features.filter(func(e: Dictionary) -> bool: return e.kind == "spring").size() > 16 or next.features.filter(func(e: Dictionary) -> bool: return e.kind == "ice").size() > 256: return _result(false, "机关数量已达上限")
-	for group: String in ["actors", "boxes", "goals", "rocks", "hazards", "features"]:
-		if next.get(group, []).size() > {"actors": 1, "boxes": 12, "goals": 12, "rocks": 64, "hazards": 16, "features": 304}[group]:
+	for group: String in ["actors", "boxes", "goals", "rocks", "hazards", "features", "pickups", "ladders", "stations"]:
+		if next.get(group, []).size() > {"actors": 1, "boxes": 12, "goals": 12, "rocks": 64, "hazards": 16, "features": 304, "pickups": 18, "ladders": 64, "stations": 64}[group]:
 			return _result(false, "实体数量已达上限：" + group)
 	if next == _definition: return {"ok": true, "changed": false, "errors": []}
 	if not _stroke_active:
@@ -505,7 +591,7 @@ static func _remove_at(items: Array, cell: Array) -> void:
 
 static func _entity_id(data: Dictionary, prefix: String) -> String:
 	var ids: Array = [data.root_map_id, data.active_actor_id]
-	for key: String in ["actors", "boxes", "goals", "rocks", "hazards", "features"]:
+	for key: String in ["actors", "boxes", "goals", "rocks", "hazards", "features", "pickups", "ladders", "stations"]:
 		for entity: Dictionary in data.get(key, []): ids.append(entity.id)
 	var index: int = 1
 	while "%s_%d" % [prefix, index] in ids: index += 1
@@ -515,16 +601,21 @@ static func _normalize(data: Dictionary) -> Dictionary:
 	# JSON解析出的整数可能由float承载；数组比较区分数值类型，先统一坐标以保证导入后擦除/命中一致。
 	for voxel: Dictionary in data.maps[0].voxels:
 		voxel.position = [int(voxel.position[0]), int(voxel.position[1]), int(voxel.position[2])]
-	for group: String in ["actors", "boxes", "goals", "rocks", "hazards", "features"]:
+	for group: String in ["actors", "boxes", "goals", "rocks", "hazards", "features", "pickups", "ladders", "stations"]:
 		for entity: Dictionary in data.get(group, []):
 			entity.position = [int(entity.position[0]), int(entity.position[1]), int(entity.position[2])]
 			if group == "boxes": entity.weight = int(entity.weight)
 			if group == "actors": entity.base_strength = int(entity.base_strength)
+	for station: Dictionary in data.get("stations", []):
+		if station.has("target_position"):
+			station.target_position = [int(station.target_position[0]),int(station.target_position[1]),int(station.target_position[2])]
 	for spring: Dictionary in data.get("features", []):
 		if spring.kind == "glue" and spring.has("turns"): spring.turns = int(spring.turns)
 		if spring.kind == "spring":
 			spring.range = int(spring.range)
 			spring.capacity = int(spring.capacity)
+	if data.has("ladders"):
+		data.ladders = data.ladders.filter(func(l: Dictionary) -> bool: return data.maps[0].voxels.any(func(v: Dictionary) -> bool: return v.position == l.position and v.kind == "wall"))
 	var springs: bool = data.features.any(func(e: Dictionary) -> bool: return e.kind == "spring")
 	var ice: bool = data.features.any(func(e: Dictionary) -> bool: return e.kind == "ice")
 	var glue: bool = data.features.any(func(e: Dictionary) -> bool: return e.kind == "glue")
@@ -532,7 +623,7 @@ static func _normalize(data: Dictionary) -> Dictionary:
 	var jets: bool = not data.get("hazards", []).is_empty()
 	var rocks: bool = jets or not data.get("rocks", []).is_empty()
 	var impact: bool = data.required_features.has("impact_breaking")
-	var collapse: bool = impact or rocks or data.maps[0].voxels.any(func(v: Dictionary) -> bool: return v.kind == "breakable")
+	var collapse: bool = data.pickups.any(func(e: Dictionary) -> bool: return e.item == "wall_bomb") or impact or rocks or data.maps[0].voxels.any(func(v: Dictionary) -> bool: return v.kind == "breakable")
 	var had_collapse: bool = data.required_features.has("voxel_collapse")
 	var water: bool = data.boxes.any(func(e: Dictionary) -> bool: return e.get("element", "none") == "water") or data.maps[0].voxels.any(func(v: Dictionary) -> bool: return v.kind == "lava")
 	var fire: bool = data.boxes.any(func(e: Dictionary) -> bool: return e.get("element", "none") == "fire") or data.maps[0].voxels.any(func(v: Dictionary) -> bool: return v.kind == "frost")
@@ -542,6 +633,10 @@ static func _normalize(data: Dictionary) -> Dictionary:
 	for group: String in ["actors", "boxes", "goals"]:
 		for entity: Dictionary in data[group]:
 			if entity.position[2] != 0: height = true
+	var power: bool = data.required_features.has("power_resources") or not data.pickups.is_empty() or data.actors.any(func(a: Dictionary) -> bool: return a.abilities.has("power_push"))
+	var automatic: bool = data.required_features.has("automatic_mechanisms")
+	var explicit: bool = data.required_features.has("explicit_controls")
+	var contextual: bool = data.required_features.has("contextual_climbing")
 	data.required_features = ["voxel_grid"]
 	if height: data.required_features.append("voxel_height")
 	if collapse: data.required_features.append("voxel_collapse")
@@ -568,6 +663,10 @@ static func _normalize(data: Dictionary) -> Dictionary:
 		for box: Dictionary in data.boxes: box.erase("element")
 	if data.boxes.any(func(e: Dictionary) -> bool: return e.tag != "neutral") or data.goals.any(func(e: Dictionary) -> bool: return e.accept_tag != "neutral"):
 		data.required_features.append("tagged_goals")
+	if power: data.required_features.append("power_resources")
+	if contextual: data.required_features.append("contextual_climbing")
+	if automatic: data.required_features.append("automatic_mechanisms")
+	elif explicit: data.required_features.append("explicit_controls")
 	var actor_id: String = data.active_actor_id
 	var inventory: Dictionary = data.initial_inventory.get(actor_id, {"wall_bomb": 0, "power_charge": 0})
 	inventory.wall_bomb = int(inventory.wall_bomb) if collapse and had_collapse else (1 if collapse else 0)
@@ -576,3 +675,48 @@ static func _normalize(data: Dictionary) -> Dictionary:
 
 static func _result(ok: bool, error: String = "") -> Dictionary:
 	return {"ok": ok, "changed": false, "errors": [] if error.is_empty() else [error]}
+
+func configure_power(permitted: bool, amount: int) -> Dictionary:
+	if _definition.is_empty() or _definition.actors.is_empty(): return _result(false, "先放置角色再配置资源")
+	if amount < 0 or amount > 9: return _result(false, "强化数量须0～9")
+	var next: Dictionary = export_definition()
+	next.actors[0].abilities = ["power_push"] if permitted else []
+	next.initial_inventory[next.active_actor_id].power_charge = amount
+	if not next.required_features.has("power_resources"): next.required_features.append("power_resources")
+	return _commit(_normalize(next))
+
+func place_station(position: Vector3i, action: String) -> Dictionary:
+	if not _definition.get("required_features", []).has("explicit_controls") and not _definition.required_features.has("automatic_mechanisms"): return _result(false, "旧关不自动升级操作位")
+	if _definition.required_features.has("automatic_mechanisms") and action != "wall_bomb": return _result(false, "自动关仅保留爆破点")
+	if action not in ["spring", "glue", "magnet", "wall_bomb", "power_push"]: return _result(false, "未知操作")
+	var next: Dictionary = export_definition()
+	var point: Array = [position.x, position.y, position.z]
+	_remove_at(next.stations, point)
+	var station: Dictionary = {"id":_entity_id(next,"station"),"map_id":next.root_map_id,"position":point,"action":action}
+	if action == "wall_bomb": station["target_position"] = point.duplicate()
+	elif action != "power_push": station["target_id"] = "unbound"
+	if action == "power_push" and not next.required_features.has("power_resources"): next.required_features.insert(next.required_features.size()-2,"power_resources")
+	next.stations.append(station)
+	var errors: Array[String] = []
+	Loader._validate_stations(next, {}, errors, true)
+	if not errors.is_empty(): return _result(false, "；".join(errors))
+	return _commit(next)
+
+func bind_station(station_id: String, position: Vector3i) -> Dictionary:
+	var next: Dictionary = export_definition()
+	for station: Dictionary in next.get("stations", []):
+		if station.id != station_id: continue
+		if station.action == "power_push": return _result(true)
+		if station.action == "wall_bomb": station.target_position = [position.x,position.y,position.z]
+		else:
+			var found: bool = false
+			for feature: Dictionary in next.features:
+				if feature.kind == station.action and feature.position == [position.x,position.y,position.z]:
+					station.target_id = feature.id
+					found = true
+			if not found: return _result(false,"请选择同类目标")
+		var errors: Array[String] = []
+		Loader._validate_stations(next, {}, errors)
+		if not errors.is_empty(): return _result(false,"；".join(errors))
+		return _commit(next)
+	return _result(false,"操作位已不存在")

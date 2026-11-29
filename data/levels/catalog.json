@@ -106,6 +106,47 @@
           ]
         }
       ]
+    },
+    {
+      "id": "c05",
+      "title": "第五章 · 归途工场",
+      "levels": [
+        {
+          "id": "c05_01",
+          "path": "res://data/levels/c05_01.json",
+          "requires": [
+            "c04_03"
+          ]
+        },
+        {
+          "id": "c05_02",
+          "path": "res://data/levels/c05_02.json",
+          "requires": [
+            "c05_01"
+          ]
+        },
+        {
+          "id": "c05_03",
+          "path": "res://data/levels/c05_03.json",
+          "requires": [
+            "c05_02"
+          ]
+        },
+        {
+          "id": "c05_04",
+          "path": "res://data/levels/c05_04.json",
+          "requires": [
+            "c05_03"
+          ]
+        },
+        {
+          "id": "c05_05",
+          "path": "res://data/levels/c05_05.json",
+          "requires": [
+            "c05_04"
+          ]
+        }
+      ]
     }
   ]
 }

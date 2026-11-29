@@ -1,0 +1,127 @@
+{
+  "pushes": 5,
+  "commands": [
+    {
+      "direction": "D",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "type": "operate",
+      "station_id": "dispatch_station"
+    },
+    {
+      "direction": "L",
+      "type": "move"
+    },
+    {
+      "direction": "L",
+      "type": "move"
+    },
+    {
+      "direction": "D",
+      "type": "move"
+    },
+    {
+      "direction": "L",
+      "type": "move"
+    },
+    {
+      "direction": "L",
+      "type": "move"
+    },
+    {
+      "direction": "D",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "D",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "U",
+      "type": "move"
+    },
+    {
+      "direction": "D",
+      "type": "move"
+    },
+    {
+      "direction": "L",
+      "type": "move"
+    },
+    {
+      "direction": "L",
+      "type": "move"
+    },
+    {
+      "direction": "U",
+      "type": "move"
+    },
+    {
+      "direction": "U",
+      "type": "move"
+    },
+    {
+      "direction": "U",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "type": "operate",
+      "station_id": "dispatch_station"
+    },
+    {
+      "direction": "L",
+      "type": "move"
+    },
+    {
+      "direction": "L",
+      "type": "move"
+    },
+    {
+      "direction": "D",
+      "type": "move"
+    },
+    {
+      "direction": "L",
+      "type": "move"
+    }
+  ],
+  "moves": 28,
+  "actions": 30
+}

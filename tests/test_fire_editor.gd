@@ -13,7 +13,7 @@ func _initialize() -> void:
 	call_deferred("_run")
 func _run() -> void:
 	var doc := Document.new()
-	doc.new_level()
+	doc.new_level(9, 7, false, false, false)
 	var before: Dictionary = doc.export_definition()
 	check(not before.required_features.has("fire_elements") and not before.boxes[0].has("element"), "legacy box unchanged")
 	doc.begin_stroke()
@@ -63,10 +63,10 @@ func _run() -> void:
 	check(cleanup.undo() and cleanup.validate().ok and cleanup.definition.boxes[0].element == "none", "undo restores valid explicit none and frost")
 	check(cleanup.redo() and cleanup.validate().ok, "redo remains playable")
 	var capacity_doc := Document.new()
-	capacity_doc.new_level(24, 24)
+	capacity_doc.new_level(24, 24, false, false, false)
 	for i: int in range(11): check(capacity_doc.place(Vector3i(2 + i, 5, 0), "fire_box").ok, "fire capacity slot")
 	var full: Dictionary = capacity_doc.definition
 	check(not capacity_doc.place(Vector3i(15, 5, 0), "fire_box").ok and capacity_doc.definition == full, "capacity failure atomic")
-	check(Page.TOOLS.size() == 24 and Page.TOOLS[15] == "frost" and Page.TOOLS[16] == "fire_box", "appended tools stable indices")
+	check(Page.TOOLS.size() == 33 and Page.TOOLS[15] == "frost" and Page.TOOLS[16] == "fire_box", "appended tools stable indices")
 	print("FIRE_EDITOR: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)

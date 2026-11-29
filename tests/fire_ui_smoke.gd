@@ -26,8 +26,8 @@ func _run() -> void:
 	var page: Control = app._game
 	await capture("initial")
 	var initial: String = Rules.fingerprint(page._session.state)
-	check(page._board._entities["boxes:fire"].get_node("Fire").visible, "fire icon distinct")
-	check(not page._board._entities["boxes:cargo"].get_node("Fire").visible, "ordinary crate no fire badge")
+	check(page._board._entities["boxes:fire"].get_node("Art").get_meta("family")=="fire", "fire icon distinct")
+	check(page._board._entities["boxes:cargo"].get_node("Art").get_meta("family")!="fire", "ordinary crate no fire badge")
 	await Harness.command(self, page, {"type":"move", "direction":"R"})
 	check(page._session.state.cell_overrides.main.get(Vector3i(3,3,0)) == "air", "contact melts frozen support")
 	check(page._session.state.boxes.fire == Vector3i(3,2,0), "source fire box preserved")
@@ -57,7 +57,7 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	var editor: Control = app._editor
-	check(editor != null and editor._palette_buttons.size() == 24, "graphical editor opens with fire tools")
+	check(editor != null and editor._palette_buttons.size() == 33, "graphical editor opens with fire tools")
 	editor._palette_buttons[16].pressed.emit()
 	editor._grid.painted.emit(Vector3i(4, 3, 0), false)
 	check(editor.document.definition.boxes.back().get("element") == "fire", "fire card binds real painting")

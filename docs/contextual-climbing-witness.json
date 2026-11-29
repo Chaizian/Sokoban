@@ -1,0 +1,62 @@
+{
+  "actions": 10,
+  "checkpoint_commands": [
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    }
+  ],
+  "checkpoint_hash": "f4cc12dc5aa52f20dd482d68617f20249c5d9634c53c4e20e83433a4b8ac0754",
+  "commands": [
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "D",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "U",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "D",
+      "type": "move"
+    },
+    {
+      "direction": "L",
+      "type": "move"
+    },
+    {
+      "direction": "L",
+      "type": "move"
+    },
+    {
+      "direction": "U",
+      "type": "move"
+    }
+  ],
+  "final_hash": "88d08e2b018b7e130f0058fc2a505a58d7d1c512a477815a5850448313384114",
+  "level_hash": "ec5232dea5945de28368efb7b2e20aa6f2920cfc7ffbc9a73531d58b75b3471b",
+  "level_id": "contextual_climbing_demo",
+  "moves": 10,
+  "pushes": 2,
+  "theme": "先推靠挡块再垫脚，沿梯面爬墙，回到地面交付"
+}

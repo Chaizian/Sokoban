@@ -1,0 +1,390 @@
+{
+  "c03_01": {
+    "commands": [
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "climb",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "spring",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      }
+    ],
+    "actions": 30,
+    "moves": 29,
+    "pushes": 3,
+    "optimal": false
+  },
+  "c03_02": {
+    "commands": [
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "glue",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "spring",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "climb",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "climb",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "glue",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      }
+    ],
+    "actions": 27,
+    "moves": 24,
+    "pushes": 2,
+    "optimal": false
+  },
+  "c03_03": {
+    "commands": [
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "glue",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "spring",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "climb",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "climb",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "glue",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "climb",
+        "direction": "D"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "R"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "L"
+      },
+      {
+        "type": "move",
+        "direction": "D"
+      }
+    ],
+    "actions": 34,
+    "moves": 31,
+    "pushes": 2,
+    "optimal": false
+  }
+}

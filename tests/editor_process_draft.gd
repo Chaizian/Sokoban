@@ -12,7 +12,7 @@ func _initialize() -> void:
 	var document := Document.new()
 	var ok: bool = true
 	if args[0] == "write":
-		document.new_level()
+		document.new_level(9, 7, false, false, false)
 		document.set_title("跨进程未完成草稿")
 		var session := Session.new()
 		session.configure(document.export_definition())

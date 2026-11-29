@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory = $true)][string]$Godot,
     [switch]$Graphics,
-    [ValidateRange(10, 300)][int]$TimeoutSeconds = 120
+    [ValidateRange(10, 300)][int]$TimeoutSeconds = 300,
+    [string]$FromScript = ''
 )
 $ErrorActionPreference = 'Stop'
 $projectDirectory = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
@@ -12,12 +13,16 @@ if ($LASTEXITCODE -ne 0 -or $version -ne '4.7.2.stable.official.ed1daf0bf') {
 }
 $runDirectory = Join-Path (Split-Path $projectDirectory -Parent) ('.dev-logs/verify_' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $runDirectory -Force | Out-Null
+$isolatedAppData = Join-Path $runDirectory 'appdata'
+New-Item -ItemType Directory -Path $isolatedAppData -Force | Out-Null
 $checks = @(
     'tools/check_scripts_compile.gd',
     'tests/run_all.gd',
     'tests/test_voxel_core.gd',
     'tests/test_chapter01_voxel.gd',
     'tests/test_campaign_store.gd',
+    'tests/test_save_scaling.gd',
+    'tests/test_background_save.gd',
     'tests/test_height_rules.gd',
     'tests/test_wall_climb.gd',
     'tests/test_spring_rules.gd',
@@ -61,12 +66,29 @@ $checks = @(
     'tests/test_tagged_editor.gd',
     'tests/test_weighted_boxes.gd',
     'tests/test_weighted_editor.gd',
+    'tests/test_power_resources.gd',
+    'tests/test_power_preview.gd',
+    'tests/test_contextual_climbing.gd',
+    'tests/test_explicit_controls.gd',
+    'tests/test_automatic_mechanisms.gd',
+    'tests/test_tutorial_guide.gd',
+    'tests/test_chapter05.gd',
+    'tests/test_chapter05_third.gd',
+    'tests/test_chapter05_fourth.gd',
+    'tests/test_command_preview.gd',
+    'tests/test_auto_chains.gd',
     'tests/test_solution_witness.gd',
     'tests/test_action_feedback.gd',
     'tests/test_collapse_rules.gd',
     'tests/test_falling_rocks.gd',
     'tests/test_hazard_jets.gd',
     'tests/test_chapter02.gd',
+    'tests/test_chapter02_new_controls.gd',
+    'tests/test_chapter02_migration.gd',
+    'tests/test_chapter03_new_controls.gd',
+    'tests/test_chapter04_new_controls.gd',
+    'tests/test_chapter03_migration.gd',
+    'tests/test_chapter04_migration.gd',
     'tests/test_editor_document.gd',
     'tests/test_build_mode.gd',
     'tests/editor_data_safety.gd',
@@ -76,19 +98,40 @@ $checks = @(
 if ($Graphics) {
     $checks += @('tests/app_smoke.gd', 'tests/chapter02_ui_smoke.gd', 'tests/editor_ui_smoke.gd', 'tests/jets_ui_smoke.gd', 'tests/simplified_controls.gd', 'tests/spring_ui_smoke.gd', 'tests/ice_ui_smoke.gd', 'tests/portal_ui_smoke.gd', 'tests/witness_ui_smoke.gd', 'tests/glue_ui_smoke.gd', 'tests/chapter03_ui_smoke.gd', 'tests/group_materials_ui_smoke.gd', 'tests/impact_ui_smoke.gd', 'tests/water_ui_smoke.gd', 'tests/fire_ui_smoke.gd', 'tests/freeze_ui_smoke.gd', 'tests/magnet_ui_smoke.gd', 'tests/chapter04_first_ui_smoke.gd', 'tests/chapter04_second_ui_smoke.gd', 'tests/chapter04_third_ui_smoke.gd')
 }
-$graphicsOnly = @('tests/chapter04_campaign_ui.gd', 'tests/tagged_goals_ui.gd', 'tests/weighted_boxes_ui.gd')
+$graphicsOnly = @('tests/chapter04_campaign_ui.gd', 'tests/tagged_goals_ui.gd', 'tests/weighted_boxes_ui.gd', 'tests/power_resources_ui.gd', 'tests/contextual_climbing_ui.gd', 'tests/explicit_controls_ui.gd')
 if ($Graphics) { $checks += $graphicsOnly }
+if ($Graphics) { $checks += 'tests/automatic_mechanisms_ui.gd'; $graphicsOnly += 'tests/automatic_mechanisms_ui.gd' }
+if ($Graphics) { $checks += @('tests/clarity_ui.gd','tests/preview_ui.gd','tests/editor_workspace_ui.gd'); $graphicsOnly += @('tests/clarity_ui.gd','tests/preview_ui.gd','tests/editor_workspace_ui.gd') }
+if ($Graphics) { $checks += 'tests/polish_ui.gd'; $graphicsOnly += 'tests/polish_ui.gd' }
+if ($Graphics) { $checks += 'tests/assets_visual_smoke.gd'; $graphicsOnly += 'tests/assets_visual_smoke.gd' }
+if ($Graphics) { $checks += 'tests/chapter05_ui.gd'; $graphicsOnly += 'tests/chapter05_ui.gd' }
+if ($Graphics) { $checks += 'tests/save_frame_profile.gd'; $graphicsOnly += 'tests/save_frame_profile.gd' }
+if ($Graphics) { $checks += 'tests/background_save_ui.gd'; $graphicsOnly += 'tests/background_save_ui.gd' }
+if ($Graphics) { $checks += 'tests/demo_menu_ui.gd'; $graphicsOnly += 'tests/demo_menu_ui.gd' }
+if ($FromScript -ne '') {
+    $startIndex = [array]::IndexOf($checks, $FromScript)
+    if ($startIndex -lt 0) { throw "Unknown check for this invocation: $FromScript" }
+    $checks = @($checks | Select-Object -Skip $startIndex)
+}
 $results = @()
 foreach ($script in $checks) {
     $name = [IO.Path]::GetFileNameWithoutExtension($script)
     $log = Join-Path $runDirectory ($name + '.log')
     $arguments = @('--path', ('"' + $projectDirectory + '"'), '--log-file', ('"' + $log + '"'), '-s', ('"res://' + $script + '"'))
+    if ($script -eq 'tests/save_frame_profile.gd') { $arguments += @('--', '--background') }
     if ($script -in @('tests/test_tagged_editor.gd', 'tests/test_weighted_editor.gd')) { $arguments += @('--', '--playable') }
     if ($script -notin $graphicsOnly -and $script -notin @('tests/app_smoke.gd', 'tests/chapter02_ui_smoke.gd', 'tests/editor_ui_smoke.gd', 'tests/jets_ui_smoke.gd', 'tests/simplified_controls.gd', 'tests/spring_ui_smoke.gd', 'tests/ice_ui_smoke.gd', 'tests/portal_ui_smoke.gd', 'tests/witness_ui_smoke.gd', 'tests/glue_ui_smoke.gd', 'tests/chapter03_ui_smoke.gd', 'tests/group_materials_ui_smoke.gd', 'tests/impact_ui_smoke.gd', 'tests/water_ui_smoke.gd', 'tests/fire_ui_smoke.gd', 'tests/freeze_ui_smoke.gd', 'tests/magnet_ui_smoke.gd', 'tests/chapter04_first_ui_smoke.gd', 'tests/chapter04_second_ui_smoke.gd', 'tests/chapter04_third_ui_smoke.gd')) {
         $arguments = @('--headless') + $arguments
     }
     $watch = [Diagnostics.Stopwatch]::StartNew()
-    $process = Start-Process -FilePath $enginePath -ArgumentList $arguments -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $runDirectory ($name + '.stdout')) -RedirectStandardError (Join-Path $runDirectory ($name + '.stderr'))
+    # 子进程的user://必须留在本轮证据目录，避免真实玩家目录权限与其他聊天测试互相影响。
+    $previousAppData = $env:APPDATA
+    try {
+        $env:APPDATA = $isolatedAppData
+        $process = Start-Process -FilePath $enginePath -ArgumentList $arguments -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $runDirectory ($name + '.stdout')) -RedirectStandardError (Join-Path $runDirectory ($name + '.stderr'))
+    } finally {
+        $env:APPDATA = $previousAppData
+    }
     $finished = $process.WaitForExit($TimeoutSeconds * 1000)
     if (-not $finished) { $process.Kill(); $process.WaitForExit() }
     $watch.Stop()

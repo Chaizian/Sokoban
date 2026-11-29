@@ -25,7 +25,7 @@ func _run() -> void:
 		return
 	var page: Control=app._game
 	var initial: String=Rules.fingerprint(page._session.state)
-	check(page._board._entities["boxes:metal"].get_node("Metal").visible,"metal label visible")
+	check(page._board._entities["boxes:metal"].get_node("Art").get_meta("metal"),"metal label visible")
 	await Harness.interact(self,page,"U")
 	check(page._modal=="action" and page._modal_title.text.contains("磁力"),"context E previews magnet")
 	check(Rules.fingerprint(page._session.state)==initial and page._board._last_state.boxes.metal==Vector3i(4,2,0),"preview only moves display")
@@ -61,7 +61,9 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	var editor:Control=app._editor
-	check(editor!=null and editor._palette_buttons.size()==24,"24 graphical tools; original magnetic indices preserved")
+	editor._import_path("res://data/demos/explicit_controls_demo.json")
+	await process_frame
+	check(editor!=null and editor._palette_buttons.size()==33,"27 graphical tools; original magnetic indices preserved")
 	for tool:int in [19,20,21]:
 		editor._palette_buttons[tool].pressed.emit()
 		editor._grid.painted.emit(Vector3i(tool-15,3,0),false)

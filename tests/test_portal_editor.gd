@@ -12,7 +12,7 @@ func _initialize() -> void:
 	call_deferred("_run")
 func _run() -> void:
 	var doc := Document.new()
-	doc.new_level()
+	doc.new_level(9, 7, false, false, false)
 	var before: Dictionary = doc.export_definition()
 	doc.begin_stroke()
 	check(doc.place(Vector3i(3, 2, 0), "portal").ok, "default portal")
@@ -75,18 +75,18 @@ func _run() -> void:
 			7: bad.features[0].map_id = "other"
 		check(not restored.load_draft(bad).ok, "reject bad draft %d" % variant)
 	for tool: String in ["ice", "spring", "jet", "wall"]:
-		doc.new_level()
+		doc.new_level(9, 7, false, false, false)
 		doc.place(Vector3i(4, 3, 0), tool)
 		check(doc.place(Vector3i(4, 3, 0), "portal").ok and doc.definition.features.size() == 1 and doc.definition.features[0].kind == "portal" and not doc.definition.has("hazards"), "portal replaces " + tool)
 		check(doc.place(Vector3i(4, 3, 0), tool).ok and not doc.definition.features.any(func(e: Dictionary) -> bool: return e.kind == "portal"), "replace portal " + tool)
-	doc.new_level()
+	doc.new_level(9, 7, false, false, false)
 	doc.place(Vector3i(4, 3, 0), "portal")
 	check(doc.place(Vector3i(4, 3, 0), "air").ok and doc.definition.features.is_empty() and not doc.definition.required_features.has("portal_tiles"), "erase clears suffix")
 	doc.place(Vector3i(4, 3, 0), "actor")
 	var snapshot: Dictionary = doc.export_definition()
 	check(not doc.place(Vector3i(4, 3, 1), "portal").ok and doc.export_definition() == snapshot, "lower occupancy protected")
 	check(not doc.place(Vector3i(4, 3, 0), "portal", "R", 3, 1, "../bad").ok and doc.export_definition() == snapshot, "invalid pair brush atomic")
-	doc.new_level(24, 24)
+	doc.new_level(24, 24, false, false, false)
 	for i: int in range(16): check(doc.place(Vector3i(i + 1, 3, 0), "portal").ok, "16 endpoint budget")
 	snapshot = doc.export_definition()
 	check(not doc.place(Vector3i(18, 3, 0), "portal").ok and doc.export_definition() == snapshot, "17th endpoint rejected")
@@ -96,7 +96,7 @@ func _run() -> void:
 	root.add_child(page)
 	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	await process_frame
-	check(page._palette_buttons.size() == 24 and not page._portal_fields.visible, "12 cards and hidden pair field")
+	check(page._palette_buttons.size() == 33 and not page._portal_fields.visible, "12 cards and hidden pair field")
 	page._palette_buttons[11].pressed.emit()
 	check(page._portal_fields.visible and page._portal_pair.text == "pair_a", "portal exposes default pair")
 	page._portal_pair.text = "pair_b"

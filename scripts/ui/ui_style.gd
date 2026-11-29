@@ -1,7 +1,9 @@
 extends RefCounted
+const DISPLAY_FONT = preload("res://assets/fonts/NotoSansCJKsc-Regular.otf")
 ## 菜单、游玩和弹窗共用视觉规则。
 static func create_theme() -> Theme:
 	var result := Theme.new()
+	result.default_font = DISPLAY_FONT
 	result.default_font_size = 18
 	result.set_color("font_color", "Label", Color("dce5eb"))
 	result.set_type_variation("PrimaryButton", "Button")

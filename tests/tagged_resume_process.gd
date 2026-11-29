@@ -21,10 +21,15 @@ func _initialize() -> void:
 	var report_path: String = args[args.find("--report") + 1] if args.has("--report") else "res://docs/tagged-goals-witness.json"
 	var report: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(report_path))
 	var checkpoint: Array = report.get("checkpoint_commands", report.get("wrong_fill_commands", []))
+	check(not checkpoint.is_empty(), "checkpoint must exercise actual commands")
 	if args.has("--save"):
 		var session := Session.new()
 		session.configure(store.entries[0].definition)
 		for command: Dictionary in checkpoint: check(session.perform(command).accepted, "checkpoint move")
+		if session.definition.id == "power_resources_demo":
+			check(session.state.get("power_boost", {}).get(session.state.active_actor_id, false) and not session.state.get("collected_pickups", []).is_empty(), "checkpoint contains actual pickup and active boost")
+		if session.definition.id == "contextual_climbing_demo":
+			check(session.state.actors[session.state.active_actor_id].z > 0 and session.definition.required_features.has("contextual_climbing") and not session.definition.ladders.is_empty(), "checkpoint contains actual climbed height and ladder definition")
 		check(not session.state.completed and Goals.matched_count(session.definition, session.state) == 0, "checkpoint remains incomplete")
 		check(store.save_session(0, session).ok, "checkpoint saved")
 	elif args.has("--restore"):

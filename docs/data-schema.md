@@ -1,5 +1,43 @@
 # 统一数据协议：体素运行时
 
+2026-11-29自动保存转为后台单写入事务，活跃/待处理快照各最多1；切关/退出/同步存档入口有等待屏障，失败脏快照可重试。文件协议仍为原版本，完整恢复和撤销不变。见[ADR-0008](decisions/0008-background-autosave.md)及[验证记录](verification/background-save.md)。
+
+
+2026-11-28自动机关协议（已实现，验证进行中）：schema3/rules_version2不变；`automatic_mechanisms`作为最后能力后缀，依赖`contextual_climbing`，与`explicit_controls`互斥。新建草稿默认自动；旧定义不静默升级。第二至四章正式关revision3，历史revision2保存在tests/fixtures/chapter0N_revision2；内容身份含自动规则签名，旧成绩/恢复不套入新版。
+
+| 字段 | 自动模式约束 |
+| --- | --- |
+| stations | 必填数组，只接受wall_bomb爆破点；公共operate直接执行，其他机关无站位 |
+| glue.mode | bond或split；无turns字段；分别一次性，不能固定胶/限回合胶 |
+| 双槽 | 从position向direction一格为首槽，再沿顺时针垂直方向一格为次槽；不接收自定义slots字段 |
+| magnet.mode/range | 仅attract；range可选整数1～12，缺省3；同高最近金属，玩家不屏蔽射线但占位阻挡运输 |
+| 公共命令 | move或爆破点operate；不能直接spring/glue/magnet/climb/activate_power绕过规则 |
+| RuntimeState.automatic_consumed | 排序的机关ID字符串数组；耗尽胶合/拆胶面，必须完整撤销与恢复 |
+| RuntimeState.spring_contacts | 接触周期字典；与全部实体、地形覆盖、组合、计数一并保存/恢复 |
+| initial_error | 非法自动初态的拒绝原因；Loader拒绝发布，不能当正常静稳局面 |
+
+自动初态先静稳且0动作；命令的基础行为与全部后续连锁组成单一事务。循环/预算、坑/岩浆/压人等危险结果拒绝，原局面、库存、计数及历史保持。重箱有补给时成功推动才自动消耗，不能以攀登或失败输入扣除。
+
+合法机关例：`{"id":"splitter","kind":"glue","map_id":"main","position":[6,4,0],"direction":"U","mode":"split"}`；需合法锚体、槽位与支撑。合法完整图见data/demos/automatic_mechanisms_demo.json。非法例：自动能力同时带explicit_controls、磁体mode=repel、range=0、胶带turns=2、自动站位action=spring；严格Loader与草稿恢复均拒绝。下方显式控制章节保留为旧格式兼容说明。
+
+2026-11-28第二章c02_01～03正式revision2：追加contextual_climbing/explicit_controls，原稳定ID及初始几何不变，见证改为move/operate；第二关固定detonator。内容hash变化使旧最佳/旧恢复不适用于新版；profile保留旧记录、加载不改写原文件，提示新版需重挑战。历史JSON/见证在tests/fixtures/chapter02_revision1用于兼容回归。未修改章节保持原身份，第三/四章不属于本次迁移。
+
+2026-11-28显式操作位增补：`explicit_controls`为最后后缀，依赖contextual_climbing。顶层stations必填数组0～64；每项基础字段id/map_id/position/action，ID全局唯一，站位同图同格唯一，整数三维坐标；action为spring/glue/magnet/wall_bomb/power_push。前三者另需target_id绑定同类型机关；爆破另需target_position绑定breakable；强化禁止额外目标字段。方向目标须同高相邻，站位须可站立且可玩关有固定安全支撑。合法例：`{"id":"detonator","map_id":"main","position":[1,2,0],"action":"wall_bomb","target_position":[2,2,0]}`，还需实际地形与能力匹配；完整例data/demos/explicit_controls_demo.json。非法例为重复站位、错误action、类型错配、跨层/远程目标、未知字段；草稿允许尚未绑定，发布必须完整。公共命令`{"type":"operate","station_id":"detonator"}`进入历史与见证；原直接机关命令在新能力下拒绝。旧定义保持旧身份，不能由新字段存在推断已经迁移。实际证据verification/explicit-controls.md。
+
+2026-11-28新增`contextual_climbing`：schema3/rules2不变，能力位于所有既有后缀（包括power_resources）之后，必须有voxel_height。新建图默认采用；旧定义不自动升级，既有内容hash/显式climb语义不变。新版move在规则层统一判定推/登，显式climb拒绝；具体边界见[攀登契约](contextual-climbing.md)。实现已集成、完整验收进行中。
+
+| 字段 | 类型与限制 | 语义 |
+| --- | --- | --- |
+| ladders | 新能力必填数组，0～64项；旧能力禁止携带 | 静态定义，不复制进每步历史 |
+| ladders[].id | 与全关对象唯一的合法稳定ID | 参与内容身份 |
+| map_id | 当前合法地图ID | 本切片单图 |
+| position | 墙体格整数[x,y,h] | 必须附着wall，顶部在界内且没有体素占用 |
+| direction | U/D/L/R | 从角色入口格朝墙体的方向，不是镜头方向 |
+
+合法片段：`"ladders":[{"id":"ladder_1","map_id":"main","position":[4,3,0],"direction":"U"}]`，还需在地图[4,3,0]有wall，入口[4,4,0]和顶面[4,3,1]在界内。完整合法示例data/demos/contextual_climbing_demo.json。
+
+非法例：direction为`"N"`、position附着stone、重复ID/梯面、顶面被体素封住、缺失ladders或能力顺序错误均拒绝。合法几何不保证路线可达；必要登顶与返回仍须见证/试玩。墙梯授权顶面正上方可走，其他墙顶仍禁入；梯面方向变化改变内容hash，不能复用旧成绩/续玩身份。
+
 2026-11-27重量增量：weighted_boxes位于magnetic_tools等既有后缀之后、tagged_goals之前，顺序/重复严格校验。boxes[].weight与actors[].base_strength均为整数1/2，无能力只允许1；布尔、小数、任意其他值拒绝。静态质量/力量不复制进历史，启用能力的内容hash增加规则语义；旧十二关身份不变。合法完整例data/demos/weighted_boxes_demo.json，契约weighted-boxes.md。
 
 2026-11-27标签增量：tagged_goals为既有能力列表最后的独立后缀，允许传统与高度/元素/磁力子集。完整合法JSON为data/demos/tagged_goals_demo.json，合法/非法片段及规则见tagged-goals.md。

@@ -3,13 +3,15 @@
   "ruleset": "sokoban",
   "rules_version": 2,
   "id": "c02_02",
-  "revision": 1,
+  "revision": 3,
   "title": "落点也是路障",
   "required_features": [
     "voxel_grid",
     "voxel_height",
     "voxel_collapse",
-    "falling_rocks"
+    "falling_rocks",
+    "contextual_climbing",
+    "automatic_mechanisms"
   ],
   "root_map_id": "main",
   "maps": [
@@ -1938,11 +1940,11 @@
     }
   },
   "metadata": {
-    "lesson": "先腾出爆破站位；落石堵住北口，同时爆破打开南口，两箱共用南口运输。",
+    "lesson": "先腾出爆破站位；落石堵住北口，同时爆破打开南口，两箱共用南口运输。。机关满足条件自动结算；爆破点E直接引爆，无需Enter确认。危险移动会被阻挡，可用Z撤销有效动作。",
     "hints": [
       "爆破会改变两格支撑，不会把上面的石头一起消灭。",
-      "先把低货移到(4,5)，在(4,4)向右爆破；北口会留下石头，南口可运输。",
-      "低货先经(5,4)送到(8,4)；高货向下落至(3,3)，右推一格后借货箱攀上换面，再经南口送到(7,6)。"
+      "先把低货移到(4,5)，站到(4,4)起爆位按E并确认；北口留下石头，南口可运输。",
+      "低货经南口送到(8,4)；高货推落后右送至(4,3)，回到(3,3)向上登原台地，再右下到(4,2)换面，向下推货后经南口送到(7,6)。"
     ]
   },
   "rocks": [
@@ -1953,6 +1955,24 @@
         5,
         3,
         1
+      ]
+    }
+  ],
+  "ladders": [],
+  "stations": [
+    {
+      "id": "detonator",
+      "map_id": "main",
+      "position": [
+        4,
+        4,
+        0
+      ],
+      "action": "wall_bomb",
+      "target_position": [
+        5,
+        4,
+        0
       ]
     }
   ]

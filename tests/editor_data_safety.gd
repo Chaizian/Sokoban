@@ -8,7 +8,7 @@ var checks: int = 0
 
 func _initialize() -> void:
 	var document := Document.new()
-	document.new_level()
+	document.new_level(9, 7, false, false, false)
 	var original: Dictionary = document.export_definition()
 	document.paint(Vector3i(7, 5, 0), "air")
 	var unfinished: Dictionary = document.export_definition()

@@ -17,6 +17,7 @@ func _run() -> void:
 	create_timer(90).timeout.connect(func() -> void: quit(2))
 	directory = ProjectSettings.globalize_path("res://../.dev-logs/weighted_ui_%d" % Time.get_ticks_usec())
 	app = App.instantiate()
+	app.developer_tools = true
 	app.save_directory = directory
 	root.add_child(app)
 	await process_frame
@@ -32,7 +33,7 @@ func _run() -> void:
 	check(page._controls_hint.text.contains("搬运力量 1") and page._board._entities["boxes:heavy"].get_node("Weight").visible, "strength and heavy badge visible")
 	var start: String = Rules.fingerprint(page._session.state)
 	await Harness.command(self, page, report.blocked_command)
-	check(Rules.fingerprint(page._session.state) == start and page._session.history.is_empty() and page._status.text.contains("重量超过搬运力量"), "weak push rejected with Chinese feedback and no history")
+	check(Rules.fingerprint(page._session.state) == start and page._session.history.is_empty() and page._status.text.contains("力量不足"), "weak push rejected with Chinese feedback and no history")
 	await _capture("blocked-heavy")
 	var reference := Session.new()
 	reference.configure(page._session.definition)
@@ -49,10 +50,14 @@ func _run() -> void:
 	await _click("关卡编辑器")
 	var editor: Control = app._editor
 	editor._import_path("res://data/demos/weighted_boxes_demo.json")
-	check(editor.document.validate().ok and editor._palette_buttons.size() == 24, "weighted import and expanded graphical palette")
+	check(editor.document.validate().ok and editor._palette_buttons.size() == 33, "weighted import and expanded graphical palette")
+	editor._palette_tabs.current_tab = 1
+	await process_frame
 	await _click("强力角色")
 	editor._grid.painted.emit(Vector3i(3, 3, 0), false)
 	check(editor.document.export_definition().actors[0].base_strength == 2 and editor._view._entities["actors:actor_1"].get_node("Strength").visible, "strong actor authoring and visible badge")
+	editor._palette_tabs.current_tab = 1
+	await process_frame
 	await _click("货箱")
 	editor._grid.painted.emit(Vector3i(3, 2, 0), false)
 	check(editor.document.export_definition().boxes[0].weight == 1 and editor.document.export_definition().boxes[0].material == "metal", "light brush preserves material")
@@ -68,7 +73,8 @@ func _run() -> void:
 	var content_hash: String = Codec.content_hash(editor.document.export_definition())
 	check(editor.document.validate().ok, "heavy brush produces valid draft")
 	await _click("保存草稿")
-	await _click("保存可玩关卡")
+	await _click("文件 / 高级")
+	await _click("加入自定义关卡")
 	await _click("试玩")
 	if editor._game != null:
 		await Harness.command(self, editor._game, report.blocked_command)

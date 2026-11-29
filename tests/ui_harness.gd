@@ -26,11 +26,15 @@ static func interact(tree: SceneTree, page: Control, direction: String) -> void:
 		await press(tree, KEY_E)
 
 static func command(tree: SceneTree, page: Control, action: Dictionary) -> void:
-	if action.type == "move":
+	if action.type == "operate":
+		await press(tree, KEY_E)
+	elif action.type == "power_push":
+		page._execute_interaction(action)
+	elif action.type == "move":
 		await press(tree, screen_key(page, action.direction))
 	else:
 		await interact(tree, page, action.direction)
-	if page._modal in ["bomb", "action"]: await press(tree, KEY_E)
+	if page._modal in ["bomb", "action"]: await press(tree, KEY_ENTER if page._session.definition.required_features.has("explicit_controls") else KEY_E)
 
 static func isolate_window(tree: SceneTree) -> void:
 	tree.root.unfocusable = true

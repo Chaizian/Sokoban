@@ -80,7 +80,7 @@ func _roundtrip()->void:
 		await process_frame
 		await process_frame
 		check(page._game!=null and page._game._loaded,"playtest starts")
-		var witness:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://docs/chapter04/c04_"+pair[1]+"-witness.json"))
+		var witness:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/chapter04_revision1/c04_"+pair[1]+"-witness.json"))
 		for command:Dictionary in witness.commands:await Harness.command(self,page._game,command)
 		check(page._game._session.state.completed and not page._game._session.state.failed,"playtest completes")
 		page._return_from_play()

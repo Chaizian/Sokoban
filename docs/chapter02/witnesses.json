@@ -2,11 +2,11 @@
   "c02_01": {
     "commands": [
       {
-        "type": "climb",
+        "type": "move",
         "direction": "L"
       },
       {
-        "type": "climb",
+        "type": "move",
         "direction": "L"
       },
       {
@@ -121,8 +121,8 @@
         "direction": "D"
       },
       {
-        "type": "wall_bomb",
-        "direction": "R"
+        "type": "operate",
+        "station_id": "detonator"
       },
       {
         "type": "move",
@@ -193,7 +193,7 @@
         "direction": "U"
       },
       {
-        "type": "climb",
+        "type": "move",
         "direction": "U"
       },
       {
@@ -226,15 +226,15 @@
       },
       {
         "type": "move",
-        "direction": "R"
-      },
-      {
-        "type": "climb",
         "direction": "U"
       },
       {
         "type": "move",
         "direction": "U"
+      },
+      {
+        "type": "move",
+        "direction": "R"
       },
       {
         "type": "move",
@@ -284,11 +284,11 @@
   "c02_03": {
     "commands": [
       {
-        "type": "climb",
+        "type": "move",
         "direction": "L"
       },
       {
-        "type": "climb",
+        "type": "move",
         "direction": "L"
       },
       {

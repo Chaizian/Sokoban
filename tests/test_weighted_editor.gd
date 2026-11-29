@@ -13,14 +13,14 @@ func _initialize() -> void:
 	call_deferred("run")
 func run() -> void:
 	var doc: Document = Document.new()
-	doc.new_level()
+	doc.new_level(9, 7, false, false, false)
 	check(doc.place(Vector3i(3, 2, 0), "heavy_box").ok, "重箱工具可覆画")
 	check(doc.export_definition().boxes[0].weight == 2, "重箱覆画质量2")
 	doc.place(Vector3i(3, 2, 0), "heavy_box", "R", 3, 1, "pair_a", "bond", 0, "circle")
 	check(doc.export_definition().boxes[0].tag == "circle" and doc.export_definition().boxes[0].weight == 2, "既有重箱可直接覆画标签且不减重")
 	var cell := Vector3i(3, 2, 0)
 	for tool: String in ["water_box", "fire_box", "ice_box", "metal_box"]:
-		doc.new_level()
+		doc.new_level(9, 7, false, false, false)
 		doc.place(cell, tool)
 		doc.place(cell, "box", "R", 3, 1, "pair_a", "bond", 0, "triangle")
 		var original: Dictionary = doc.export_definition().boxes[0]
@@ -36,15 +36,15 @@ func run() -> void:
 		check(doc.export_definition().boxes[0].id == original.id, "覆画保ID " + tool)
 		doc.place(cell, "metal_box", "R", 3, 1, "pair_a", "bond", 0, "square")
 		check(doc.export_definition().boxes[0].weight == 2, "标签刷保质量 " + tool)
-	doc.new_level()
+	doc.new_level(9, 7, false, false, false)
 	doc.place(cell, "metal_box")
 	doc.place(cell, "fire_box")
 	check(doc.export_definition().boxes[0].get("material") == "metal" and doc.export_definition().boxes[0].get("element") == "fire", "元素刷不清除金属材质")
-	doc.new_level()
+	doc.new_level(9, 7, false, false, false)
 	doc.place(cell, "ice_box")
 	doc.place(cell, "metal_box")
 	check(doc.export_definition().boxes[0].get("material") == "metal" and doc.export_definition().boxes[0].get("element") == "ice", "金属刷不清除冰元素")
-	doc.new_level()
+	doc.new_level(9, 7, false, false, false)
 	var before: Dictionary = doc.export_definition()
 	doc.begin_stroke()
 	doc.place(cell, "heavy_box")
@@ -81,7 +81,7 @@ func run() -> void:
 	var caps: Array = doc.export_definition().required_features
 	check(caps.slice(caps.size() - 3) == ["magnetic_tools", "weighted_boxes", "tagged_goals"], "磁力重量标签顺序")
 	check(restored.load_draft(doc.export_definition()).ok, "组合草稿合法")
-	check(Page.TOOLS.size() == 24 and Page.TOOLS[22] == "heavy_box" and Page.TOOLS[23] == "strong_actor", "追加工具旧索引固定")
+	check(Page.TOOLS.size() == 33 and Page.TOOLS[22] == "heavy_box" and Page.TOOLS[23] == "strong_actor", "追加工具旧索引固定")
 	if "--playable" in OS.get_cmdline_user_args():
 		check(Document.new().load_definition(after).ok, "Loader可玩加载")
 		var imported: Document = Document.new()
@@ -100,7 +100,7 @@ func page_checks(data: Dictionary) -> void:
 	await process_frame
 	check(page.document.load_definition(data).ok, "页面加载")
 	page._refresh()
-	check(page._palette_buttons.size() == 24, "24图形按钮")
+	check(page._palette_buttons.size() == 33, "24图形按钮")
 	check(page._palette_buttons[22].text.strip_edges() == "重箱" and page._palette_buttons[23].text.strip_edges() == "强力角色", "按钮文本")
 	page._palette_buttons[23].pressed.emit()
 	page._grid.painted.emit(Vector3i(2, 1, 0), false)

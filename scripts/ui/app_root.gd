@@ -3,10 +3,12 @@ extends Control
 
 const UiStyle = preload("res://scripts/ui/ui_style.gd")
 const Store = preload("res://scripts/services/campaign_store.gd")
+const BackgroundSave = preload("res://scripts/services/background_session_save.gd")
 const Session = preload("res://scripts/game/game_session.gd")
 const GamePage = preload("res://scripts/ui/game_page.gd")
 const EditorPage = preload("res://scripts/editor/editor_page.gd")
 
+@export var developer_tools: bool = false
 @export var save_directory: String = "user://"
 @export var catalog_path: String = "res://data/levels/catalog.json"
 var _store: Store
@@ -19,17 +21,21 @@ var _ready_ok: bool = false
 var _warning: String = ""
 var _settings_back: String = "menu"
 var _page_name: String = ""
+var _background_save: RefCounted
 var _save_timer: Timer
 
 func _ready() -> void:
+	_apply_ui_scale()
+	get_window().size_changed.connect(_apply_ui_scale)
 	_build_theme()
 	_save_timer = Timer.new()
 	_save_timer.one_shot = true
 	_save_timer.wait_time = 0.5
-	_save_timer.timeout.connect(func() -> void: _persist_active())
+	_save_timer.timeout.connect(_save_in_background)
 	add_child(_save_timer)
 	_store = Store.new(save_directory, catalog_path)
 	var result: Dictionary = _store.load_all()
+	_background_save = BackgroundSave.new(_store)
 	_ready_ok = result.ok
 	if not _ready_ok:
 		_show_error("无法加载关卡目录", "\n".join(PackedStringArray(result.get("errors", []))))
@@ -39,6 +45,14 @@ func _ready() -> void:
 	get_window().close_requested.connect(_on_close_requested)
 	get_tree().auto_accept_quit = false
 	_show_menu()
+
+func _apply_ui_scale() -> void:
+	# 小窗口使用真实逻辑空间，避免1280画布在960窗口把文字缩至75%。
+	# 大窗口同比放大界面；只影响显示，不进入关卡状态或成绩身份。
+	var physical: Vector2i = get_window().size
+	var scale: float = maxf(1.0,minf(float(physical.x)/1280.0,float(physical.y)/720.0))
+	var logical := Vector2i(roundi(physical.x/scale),roundi(physical.y/scale))
+	if get_window().content_scale_size != logical: get_window().content_scale_size = logical
 
 func _build_theme() -> void:
 	theme = UiStyle.create_theme()
@@ -115,6 +129,16 @@ func _show_menu() -> void:
 	_button(column, "开始挑战", _start_game)
 	_button(column, "选择关卡", _show_select)
 	_button(column, "关卡编辑器", _open_editor)
+	if developer_tools: _build_development_menu(column)
+	_button(column, "设置", func() -> void: _show_settings("menu"))
+	_button(column, "退出游戏", _on_close_requested)
+	var shown: Dictionary = {}
+	for entry: Dictionary in _store.entries:
+		if not shown.has(entry.chapter_id):
+			shown[entry.chapter_id] = true
+			_label(column, "%s · 已完成 %d / %d" % [entry.chapter_title, _completed_count(entry.chapter_id), _store.chapter_indices(entry.chapter_id).size()], 18, Color("95a9b6"))
+
+func _build_development_menu(column: VBoxContainer) -> void:
 	var previews := VBoxContainer.new()
 	previews.name = "ChapterPreviews"
 	previews.visible = false
@@ -128,6 +152,9 @@ func _show_menu() -> void:
 	demos.visible = false
 	_button(column, "机制演示（展开 / 收起）", func() -> void: demos.visible = not demos.visible)
 	column.add_child(demos)
+	_button(demos, "自动机关实验室（不保存进度）", func() -> void: _open_height_demo("automatic_mechanisms_demo"))
+	_button(demos, "唯一E操作位 · 引爆与交付（不保存进度）", func() -> void: _open_height_demo("explicit_controls_demo"))
+	_button(demos, "方向攀登 · 箱顶与墙梯面（不保存进度）", func() -> void: _open_height_demo("contextual_climbing_demo"))
 	_button(demos, "高度玩法演示（不保存进度）", _open_height_demo)
 	_button(demos, "支撑破坏演示（不保存进度）", func() -> void: _open_height_demo("collapse_demo"))
 	_button(demos, "落石搭路演示（不保存进度）", func() -> void: _open_height_demo("rocks_demo"))
@@ -139,19 +166,13 @@ func _show_menu() -> void:
 	_button(demos, "组合材质接力演示（不保存进度）", func() -> void: _open_height_demo("group_surfaces_demo"))
 	_button(demos, "限回合胶演示（不保存进度）", func() -> void: _open_height_demo("timed_glue_demo"))
 	_button(demos, "磁力搬运演示（不保存进度）", func() -> void: _open_height_demo("magnet_demo"))
+	_button(demos, "补给搬运演示（不保存进度）", func() -> void: _open_height_demo("power_resources_demo"))
 	_button(demos, "图形配对演示（不保存进度）", func() -> void: _open_height_demo("tagged_goals_demo"))
 	_button(demos, "重箱搬运演示（不保存进度）", func() -> void: _open_height_demo("weighted_boxes_demo"))
 	_button(demos, "冰元素滑运演示（不保存进度）", func() -> void: _open_height_demo("freeze_demo"))
 	_button(demos, "火元素融冰演示（不保存进度）", func() -> void: _open_height_demo("fire_demo"))
 	_button(demos, "水元素造路演示（不保存进度）", func() -> void: _open_height_demo("water_demo"))
 	_button(demos, "撞击坍塌演示（不保存进度）", func() -> void: _open_height_demo("impact_demo"))
-	_button(column, "设置", func() -> void: _show_settings("menu"))
-	_button(column, "退出游戏", _on_close_requested)
-	var shown: Dictionary = {}
-	for entry: Dictionary in _store.entries:
-		if not shown.has(entry.chapter_id):
-			shown[entry.chapter_id] = true
-			_label(column, "%s · 已完成 %d / %d" % [entry.chapter_title, _completed_count(entry.chapter_id), _store.chapter_indices(entry.chapter_id).size()], 18, Color("95a9b6"))
 
 func _show_select() -> void:
 	if not _persist_active():
@@ -202,7 +223,7 @@ func _open_editor() -> void:
 func _open_height_demo(demo_id: String = "height_demo") -> void:
 	if not _persist_active():
 		return
-	if demo_id not in ["height_demo", "collapse_demo", "rocks_demo", "jets_demo", "spring_demo", "ice_demo", "portal_demo", "glue_demo", "group_surfaces_demo", "timed_glue_demo", "impact_demo", "water_demo", "fire_demo", "freeze_demo", "magnet_demo", "tagged_goals_demo", "weighted_boxes_demo", "chapter04_first_preview", "chapter04_second_preview", "chapter04_third_preview"]:
+	if demo_id not in ["automatic_mechanisms_demo", "explicit_controls_demo", "contextual_climbing_demo", "power_resources_demo", "height_demo", "collapse_demo", "rocks_demo", "jets_demo", "spring_demo", "ice_demo", "portal_demo", "glue_demo", "group_surfaces_demo", "timed_glue_demo", "impact_demo", "water_demo", "fire_demo", "freeze_demo", "magnet_demo", "tagged_goals_demo", "weighted_boxes_demo", "chapter04_first_preview", "chapter04_second_preview", "chapter04_third_preview"]:
 		return
 	var loaded: Dictionary = GamePage.LevelLoader.load_file("res://data/demos/" + demo_id + ".json")
 	if not loaded.ok:
@@ -257,8 +278,31 @@ func _on_session_updated(session: RefCounted) -> void:
 	else:
 		_save_timer.start()
 
+func _process(_delta: float) -> void:
+	if _background_save == null: return
+	var result: Dictionary = _background_save.poll()
+	if result.changed: _show_persist_result(result)
+
+func _exit_tree() -> void:
+	if _background_save != null: _background_save.finish()
+
+func _save_in_background() -> void:
+	if _active_session == null or _active_index < 0: return
+	if _active_session.state.completed:
+		_persist_active()
+		return
+	var result: Dictionary = _background_save.submit(_active_index,_active_session)
+	if not result.ok: _show_persist_result(result)
+
+func _show_persist_result(result: Dictionary) -> void:
+	_warning = "" if result.ok else result.get("error","写入失败")
+	if result.ok and _store.has_pending():
+		_warning = "仍有进度或设置未保存，请重试保存。"
+	if is_instance_valid(_game): _game.show_save_status(_warning)
+
 func _persist_active() -> bool:
 	_save_timer.stop()
+	if _background_save != null: _background_save.finish()
 	var result: Dictionary
 	if _active_session == null or _active_index < 0:
 		result = _store.flush_pending()
@@ -266,12 +310,8 @@ func _persist_active() -> bool:
 		result = _store.record_complete(_active_index, _active_session)
 	else:
 		result = _store.save_session(_active_index, _active_session)
-	if not result.ok:
-		_warning = result.get("error", "写入失败")
-	else:
-		_warning = ""
-	if is_instance_valid(_game):
-		_game.show_save_status("" if result.ok else _warning)
+	if result.ok and _background_save != null: _background_save.acknowledge_sync_save()
+	_show_persist_result(result)
 	return result.ok
 
 func _on_navigation(target: String) -> void:
@@ -298,7 +338,7 @@ func _show_finished(chapter_id: String) -> void:
 	if next_index < _store.entries.size():
 		_button(column, "进入下一章", _open_level.bind(next_index), not _store.is_unlocked(next_index))
 	else:
-		_label(column, "当前开放章节已完成，后续章节仍在制作。", 18, Color("95a9b6"))
+		_label(column, "五章作业全部完成。可以返回选关，重玩不同的运输方案。", 18, Color("95a9b6"))
 	_button(column, "重玩与查看成绩", _show_select)
 	_button(column, "返回主菜单", _show_menu)
 
@@ -320,6 +360,7 @@ func _show_settings(back: String) -> void:
 	_button(column, "切换全屏 / 窗口", _toggle_window)
 	if _store.has_pending():
 		_button(column, "重试保存设置", func() -> void:
+			if _background_save != null: _background_save.finish()
 			var result: Dictionary = _store.flush_pending()
 			_warning = "" if result.ok else result.error
 			_show_settings(_settings_back))
@@ -338,6 +379,7 @@ func _show_settings(back: String) -> void:
 		else: _show_menu())
 
 func _save_setting(key: String, value: Variant) -> void:
+	if _background_save != null: _background_save.finish()
 	var values: Dictionary = {key: value}
 	var result: Dictionary = _store.save_settings(values)
 	_warning = "" if result.ok else result.get("error", "设置未保存")

@@ -7,8 +7,8 @@
       "id": "actor_1",
       "map_id": "main",
       "position": [
-        1,
-        3,
+        2,
+        6,
         1
       ]
     }
@@ -19,7 +19,7 @@
       "map_id": "main",
       "position": [
         2,
-        2,
+        3,
         1
       ],
       "tag": "neutral",
@@ -31,7 +31,7 @@
       "map_id": "main",
       "position": [
         2,
-        3,
+        5,
         1
       ],
       "tag": "neutral",
@@ -47,7 +47,7 @@
       "map_id": "main",
       "position": [
         1,
-        2,
+        4,
         1
       ],
       "direction": "R",
@@ -59,11 +59,11 @@
       "kind": "glue",
       "map_id": "main",
       "position": [
-        2,
         1,
+        3,
         1
       ],
-      "direction": "D",
+      "direction": "R",
       "mode": "bond"
     },
     {
@@ -71,12 +71,12 @@
       "kind": "glue",
       "map_id": "main",
       "position": [
-        6,
-        1,
+        7,
+        4,
         1
       ],
-      "direction": "D",
-      "mode": "bond"
+      "direction": "L",
+      "mode": "split"
     }
   ],
   "gates": [],
@@ -85,9 +85,9 @@
       "id": "goal_1",
       "map_id": "main",
       "position": [
-        6,
-        2,
-        1
+        7,
+        3,
+        0
       ],
       "accept_tag": "neutral"
     },
@@ -95,8 +95,8 @@
       "id": "goal_2",
       "map_id": "main",
       "position": [
-        8,
-        3,
+        6,
+        6,
         0
       ],
       "accept_tag": "neutral"
@@ -114,7 +114,7 @@
       "id": "main",
       "bounds": {
         "width": 10,
-        "depth": 7,
+        "depth": 8,
         "min_h": -1,
         "height": 6
       },
@@ -122,6 +122,1342 @@
         {
           "position": [
             0,
+            1,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            0,
+            1,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            0,
+            1,
+            1
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            0,
+            1,
+            2
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            1,
+            1,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            1,
+            1,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            2,
+            1,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            2,
+            1,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            3,
+            1,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            3,
+            1,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            4,
+            1,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            4,
+            1,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            5,
+            1,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            5,
+            1,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            6,
+            1,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            6,
+            1,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            7,
+            1,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            7,
+            1,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            8,
+            1,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            8,
+            1,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            9,
+            1,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            9,
+            1,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            9,
+            1,
+            1
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            9,
+            1,
+            2
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            0,
+            2,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            0,
+            2,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            0,
+            2,
+            1
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            0,
+            2,
+            2
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            1,
+            2,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            2,
+            2,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            3,
+            2,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            5,
+            2,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            6,
+            2,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            7,
+            2,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            8,
+            2,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            9,
+            2,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            9,
+            2,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            9,
+            2,
+            1
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            9,
+            2,
+            2
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            0,
+            3,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            0,
+            3,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            0,
+            3,
+            1
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            0,
+            3,
+            2
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            1,
+            3,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            2,
+            3,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            3,
+            3,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            5,
+            3,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            6,
+            3,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            8,
+            3,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            9,
+            3,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            9,
+            3,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            9,
+            3,
+            1
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            9,
+            3,
+            2
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            0,
+            4,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            0,
+            4,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            0,
+            4,
+            1
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            0,
+            4,
+            2
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            1,
+            4,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            2,
+            4,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            3,
+            4,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            5,
+            4,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            6,
+            4,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            7,
+            4,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            8,
+            4,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            9,
+            4,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            9,
+            4,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            9,
+            4,
+            1
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            9,
+            4,
+            2
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            0,
+            5,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            0,
+            5,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            0,
+            5,
+            1
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            0,
+            5,
+            2
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            1,
+            5,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            2,
+            5,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            3,
+            5,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            4,
+            5,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            5,
+            5,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            6,
+            5,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            7,
+            5,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            8,
+            5,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            9,
+            5,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            9,
+            5,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            9,
+            5,
+            1
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            9,
+            5,
+            2
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            0,
+            6,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            0,
+            6,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            0,
+            6,
+            1
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            0,
+            6,
+            2
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            1,
+            6,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            2,
+            6,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            3,
+            6,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            4,
+            6,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            5,
+            6,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            6,
+            6,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            7,
+            6,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            8,
+            6,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            9,
+            6,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            9,
+            6,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            9,
+            6,
+            1
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            9,
+            6,
+            2
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            0,
+            7,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            0,
+            7,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            0,
+            7,
+            1
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            0,
+            7,
+            2
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            1,
+            7,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            1,
+            7,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            1,
+            7,
+            1
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            1,
+            7,
+            2
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            2,
+            7,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            2,
+            7,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            2,
+            7,
+            1
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            2,
+            7,
+            2
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            3,
+            7,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            3,
+            7,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            3,
+            7,
+            1
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            3,
+            7,
+            2
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            4,
+            7,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            4,
+            7,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            4,
+            7,
+            1
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            4,
+            7,
+            2
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            5,
+            7,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            5,
+            7,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            5,
+            7,
+            1
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            5,
+            7,
+            2
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            6,
+            7,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            6,
+            7,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            6,
+            7,
+            1
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            6,
+            7,
+            2
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            7,
+            7,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            7,
+            7,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            7,
+            7,
+            1
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            7,
+            7,
+            2
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            8,
+            7,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            8,
+            7,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            8,
+            7,
+            1
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            8,
+            7,
+            2
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            9,
+            7,
+            -1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            9,
+            7,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            9,
+            7,
+            1
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            9,
+            7,
+            2
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            1,
+            2,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            1,
+            3,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            1,
+            4,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            1,
+            5,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            2,
+            2,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            2,
+            3,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            2,
+            4,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            2,
+            5,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            3,
+            2,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            3,
+            3,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            3,
+            4,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            3,
+            5,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            4,
+            5,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            5,
+            2,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            5,
+            3,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            5,
+            5,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            6,
+            2,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            6,
+            3,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            6,
+            5,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            7,
+            5,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            1,
+            3,
+            1
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            4,
+            5,
+            1
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            4,
+            2,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            4,
+            3,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            5,
+            4,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            6,
+            4,
+            0
+          ],
+          "kind": "stone"
+        },
+        {
+          "position": [
+            7,
+            4,
+            1
+          ],
+          "kind": "wall"
+        },
+        {
+          "position": [
+            0,
             0,
             -1
           ],
@@ -441,310 +1777,6 @@
         },
         {
           "position": [
-            0,
-            1,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            0,
-            1,
-            0
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            0,
-            1,
-            1
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            0,
-            1,
-            2
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            1,
-            1,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            2,
-            1,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            3,
-            1,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            5,
-            1,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            6,
-            1,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            7,
-            1,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            8,
-            1,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            9,
-            1,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            9,
-            1,
-            0
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            9,
-            1,
-            1
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            9,
-            1,
-            2
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            0,
-            2,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            0,
-            2,
-            0
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            0,
-            2,
-            1
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            0,
-            2,
-            2
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            1,
-            2,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            2,
-            2,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            3,
-            2,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            5,
-            2,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            6,
-            2,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            8,
-            2,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            9,
-            2,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            9,
-            2,
-            0
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            9,
-            2,
-            1
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            9,
-            2,
-            2
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            0,
-            3,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            0,
-            3,
-            0
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            0,
-            3,
-            1
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            0,
-            3,
-            2
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            1,
-            3,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            2,
-            3,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            3,
-            3,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            5,
-            3,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            6,
-            3,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
             7,
             3,
             -1
@@ -753,384 +1785,8 @@
         },
         {
           "position": [
-            8,
-            3,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            9,
-            3,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            9,
-            3,
-            0
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            9,
-            3,
-            1
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            9,
-            3,
-            2
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            0,
-            4,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            0,
-            4,
-            0
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            0,
-            4,
-            1
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            0,
-            4,
-            2
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
             1,
             4,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            2,
-            4,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            3,
-            4,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            4,
-            4,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            5,
-            4,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            6,
-            4,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            7,
-            4,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            8,
-            4,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            9,
-            4,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            9,
-            4,
-            0
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            9,
-            4,
-            1
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            9,
-            4,
-            2
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            0,
-            5,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            0,
-            5,
-            0
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            0,
-            5,
-            1
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            0,
-            5,
-            2
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            1,
-            5,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            2,
-            5,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            3,
-            5,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            4,
-            5,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            5,
-            5,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            6,
-            5,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            7,
-            5,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            8,
-            5,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            9,
-            5,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            9,
-            5,
-            0
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            9,
-            5,
-            1
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            9,
-            5,
-            2
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            0,
-            6,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            0,
-            6,
-            0
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            0,
-            6,
-            1
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            0,
-            6,
-            2
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            1,
-            6,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            1,
-            6,
-            0
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            1,
-            6,
-            1
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            1,
-            6,
-            2
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            2,
-            6,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            2,
-            6,
-            0
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            2,
-            6,
             1
           ],
           "kind": "wall"
@@ -1139,423 +1795,7 @@
           "position": [
             2,
             6,
-            2
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            3,
-            6,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            3,
-            6,
             0
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            3,
-            6,
-            1
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            3,
-            6,
-            2
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            4,
-            6,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            4,
-            6,
-            0
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            4,
-            6,
-            1
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            4,
-            6,
-            2
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            5,
-            6,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            5,
-            6,
-            0
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            5,
-            6,
-            1
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            5,
-            6,
-            2
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            6,
-            6,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            6,
-            6,
-            0
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            6,
-            6,
-            1
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            6,
-            6,
-            2
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            7,
-            6,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            7,
-            6,
-            0
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            7,
-            6,
-            1
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            7,
-            6,
-            2
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            8,
-            6,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            8,
-            6,
-            0
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            8,
-            6,
-            1
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            8,
-            6,
-            2
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            9,
-            6,
-            -1
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            9,
-            6,
-            0
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            9,
-            6,
-            1
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            9,
-            6,
-            2
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            1,
-            1,
-            0
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            1,
-            2,
-            0
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            1,
-            3,
-            0
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            1,
-            4,
-            0
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            2,
-            1,
-            0
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            2,
-            2,
-            0
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            2,
-            3,
-            0
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            2,
-            4,
-            0
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            3,
-            1,
-            0
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            3,
-            2,
-            0
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            3,
-            3,
-            0
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            3,
-            4,
-            0
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            4,
-            4,
-            0
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            5,
-            1,
-            0
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            5,
-            2,
-            0
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            5,
-            4,
-            0
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            6,
-            1,
-            0
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            6,
-            2,
-            0
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            6,
-            4,
-            0
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            7,
-            4,
-            0
-          ],
-          "kind": "stone"
-        },
-        {
-          "position": [
-            1,
-            2,
-            1
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            2,
-            1,
-            1
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            6,
-            1,
-            1
-          ],
-          "kind": "wall"
-        },
-        {
-          "position": [
-            4,
-            4,
-            1
           ],
           "kind": "stone"
         }
@@ -1563,11 +1803,11 @@
     }
   ],
   "metadata": {
-    "lesson": "先到上方胶台粘合两箱，再用承载2的弹簧整体运输。到岸后借一箱支撑保持组合，到右上胶台解胶，让低箱落下，再分别归位。E预览/确认，Z可撤销整段。 下方石阶只方便搬运员通行，箱子不能被推上一级台阶。",
+    "lesson": "把第二只箱侧推入双槽，在同一动作中连接并弹射；双箱到岸有支撑后自动拆开，再分拣至右下低层。",
     "hints": [
-      "从下方台地绕到左胶台右侧。组合比单箱重，不能直接用人力推动。",
-      "运输后下箱会悬挑：只要组仍有支撑就保持刚性。到右胶台解胶，它才会落下。",
-      "右侧回收路线：沿下方高台到x5，再经过低处爬上右上台地；解胶后从低箱左侧向右推。"
+      "右向胶面的两槽位于正前和其下方。",
+      "从南侧推第二箱入槽，同时触发它左侧的弹簧。",
+      "到岸拆胶后，先把上箱向右送下台，再将下箱向南推至低处。"
     ]
   },
   "pickups": [],
@@ -1575,12 +1815,16 @@
     "voxel_grid",
     "voxel_height",
     "spring_walls",
-    "glue_boxes"
+    "glue_boxes",
+    "contextual_climbing",
+    "automatic_mechanisms"
   ],
-  "revision": 1,
+  "revision": 3,
   "root_map_id": "main",
   "rules_version": 2.0,
   "ruleset": "sokoban",
   "schema_version": 3.0,
-  "title": "同船到岸，再分高低"
+  "title": "同船到岸，再分高低",
+  "ladders": [],
+  "stations": []
 }

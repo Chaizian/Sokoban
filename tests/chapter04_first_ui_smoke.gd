@@ -6,7 +6,7 @@ const Rules = preload("res://scripts/core/rule_engine.gd")
 const Store = preload("res://scripts/services/campaign_store.gd")
 const Witness = preload("res://scripts/editor/solution_witness.gd")
 var preview_id: String = "chapter04_first_preview"
-var report_path: String = "res://docs/chapter04/c04_01-witness.json"
+var report_path: String = "res://tests/fixtures/chapter04_revision1/c04_01-witness.json"
 var capture_prefix: String = "ch04-first"
 var require_conflict_feedback: bool = false
 var checks: int = 0
@@ -17,6 +17,7 @@ func _run() -> void:
 	Harness.isolate_window(self)
 	create_timer(80).timeout.connect(func() -> void: quit(2))
 	var app: Control = App.instantiate()
+	app.developer_tools = true
 	app.save_directory = ProjectSettings.globalize_path("res://../.dev-logs/ch04_ui_%d" % Time.get_ticks_usec())
 	root.add_child(app)
 	await process_frame
@@ -38,7 +39,7 @@ func _run() -> void:
 			check(previews.visible,"expand chapter previews")
 			node.pressed.emit()
 			check(not previews.visible,"collapse chapter previews")
-	check(app._store.entries.size()==12,"formal campaign contains twelve levels")
+	check(app._store.entries.size()==17,"formal campaign contains seventeen levels")
 	previews.visible = true
 	var prefix:String={"chapter04_first_preview":"第四章第一关","chapter04_second_preview":"第四章第二关","chapter04_third_preview":"第四章第三关"}[preview_id]
 	var found:bool=false

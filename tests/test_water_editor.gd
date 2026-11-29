@@ -13,7 +13,7 @@ func _initialize() -> void:
 	call_deferred("_run")
 func _run() -> void:
 	var doc := Document.new()
-	doc.new_level()
+	doc.new_level(9, 7, false, false, false)
 	var before: Dictionary = doc.export_definition()
 	check(not before.required_features.has("water_elements") and not before.boxes[0].has("element"), "legacy box unchanged")
 	doc.begin_stroke()
@@ -66,7 +66,7 @@ func _run() -> void:
 	check(not doc.definition.boxes.back().has("element"), "ordinary brush replaces water")
 	doc.place(Vector3i(5, 3, -1), "stone")
 	check(doc.definition.required_features == before.required_features, "remove unused water capability")
-	doc.new_level()
+	doc.new_level(9, 7, false, false, false)
 	check(doc.load_draft(before).ok and Codec.canonical(doc.export_definition()) == Codec.canonical(before), "legacy canonical stable")
 	doc.place(Vector3i(4, 3, 0), "water_box")
 	doc.place(Vector3i(6, 4, 0), "goal")
@@ -91,7 +91,7 @@ func _run() -> void:
 	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	await process_frame
 	var page_before: Dictionary = page.document.definition
-	check(page._palette_buttons.size() == 24, "15 tools")
+	check(page._palette_buttons.size() == 33, "15 tools")
 	page._palette_buttons[14].pressed.emit()
 	check(page._tool.selected == 14 and page._palette_buttons[14].button_pressed, "real water brush binding")
 	page._grid.stroke_started.emit()

@@ -13,7 +13,7 @@ func solve(definition: Dictionary, max_states: int = 3000, budget_ms: int = 2000
 	explored = 0
 	if definition.get("required_features") is Array:
 		for feature: Variant in definition.required_features:
-			if feature not in ["voxel_grid", "voxel_height", "voxel_collapse", "falling_rocks", "hazard_jets", "spring_walls", "ice_floors", "portal_tiles", "glue_boxes", "impact_breaking", "water_elements", "fire_elements", "ice_elements", "magnetic_tools", "weighted_boxes", "tagged_goals"]:
+			if feature not in ["voxel_grid", "voxel_height", "voxel_collapse", "falling_rocks", "hazard_jets", "spring_walls", "ice_floors", "portal_tiles", "glue_boxes", "impact_breaking", "water_elements", "fire_elements", "ice_elements", "magnetic_tools", "weighted_boxes", "tagged_goals", "power_resources", "contextual_climbing", "explicit_controls", "automatic_mechanisms"]:
 				return {"status": "unsupported", "commands": [], "explored": 0, "reason": "当前求解规则尚未支持该能力，不代表无解。"}
 	var checked: Dictionary = Loader.validate(definition)
 	if not checked.ok:
@@ -25,7 +25,7 @@ func solve(definition: Dictionary, max_states: int = 3000, budget_ms: int = 2000
 	var cursor: int = 0
 	var commands: Array[Dictionary] = []
 	var kinds: Array[String] = ["move"]
-	if checked.definition.required_features.has("voxel_height"): kinds.append("climb")
+	if checked.definition.required_features.has("voxel_height") and not checked.definition.required_features.has("contextual_climbing"): kinds.append("climb")
 	if checked.definition.required_features.has("voxel_collapse"): kinds.append("wall_bomb")
 	if checked.definition.required_features.has("spring_walls"): kinds.append("spring")
 	if checked.definition.required_features.has("glue_boxes"): kinds.append("glue")
@@ -33,6 +33,10 @@ func solve(definition: Dictionary, max_states: int = 3000, budget_ms: int = 2000
 	for kind: String in kinds:
 		for direction: String in ["U", "D", "L", "R"]:
 			commands.append({"type": kind, "direction": direction})
+	if checked.definition.required_features.has("power_resources"): commands.append({"type": "power_push"})
+	if checked.definition.required_features.has("explicit_controls") or checked.definition.required_features.has("automatic_mechanisms"):
+		commands = commands.filter(func(c: Dictionary) -> bool: return c.type == "move")
+		for station: Dictionary in checked.definition.stations: commands.append({"type":"operate", "station_id":station.id})
 	# 先让出一帧，取消按钮与状态提示可在搜索开始前呈现。
 	await (Engine.get_main_loop() as SceneTree).process_frame
 	while cursor < nodes.size():

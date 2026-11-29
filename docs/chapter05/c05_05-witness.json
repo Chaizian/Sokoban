@@ -1,0 +1,1742 @@
+{
+  "commands": [
+    {
+      "direction": "U",
+      "type": "move"
+    },
+    {
+      "direction": "U",
+      "type": "move"
+    },
+    {
+      "direction": "U",
+      "type": "move"
+    },
+    {
+      "direction": "U",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "D",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "D",
+      "type": "move"
+    },
+    {
+      "direction": "D",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "D",
+      "type": "move"
+    },
+    {
+      "direction": "D",
+      "type": "move"
+    },
+    {
+      "direction": "D",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "D",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "U",
+      "type": "move"
+    },
+    {
+      "direction": "D",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "U",
+      "type": "move"
+    },
+    {
+      "direction": "L",
+      "type": "move"
+    },
+    {
+      "direction": "U",
+      "type": "move"
+    },
+    {
+      "direction": "D",
+      "type": "move"
+    },
+    {
+      "direction": "L",
+      "type": "move"
+    },
+    {
+      "direction": "L",
+      "type": "move"
+    },
+    {
+      "direction": "L",
+      "type": "move"
+    },
+    {
+      "direction": "U",
+      "type": "move"
+    },
+    {
+      "direction": "U",
+      "type": "move"
+    },
+    {
+      "station_id": "detonator",
+      "type": "operate"
+    },
+    {
+      "direction": "L",
+      "type": "move"
+    },
+    {
+      "direction": "D",
+      "type": "move"
+    },
+    {
+      "direction": "L",
+      "type": "move"
+    },
+    {
+      "direction": "L",
+      "type": "move"
+    },
+    {
+      "direction": "U",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "L",
+      "type": "move"
+    },
+    {
+      "direction": "L",
+      "type": "move"
+    },
+    {
+      "direction": "L",
+      "type": "move"
+    },
+    {
+      "direction": "U",
+      "type": "move"
+    },
+    {
+      "direction": "U",
+      "type": "move"
+    },
+    {
+      "direction": "U",
+      "type": "move"
+    },
+    {
+      "direction": "U",
+      "type": "move"
+    },
+    {
+      "direction": "L",
+      "type": "move"
+    },
+    {
+      "direction": "L",
+      "type": "move"
+    },
+    {
+      "direction": "D",
+      "type": "move"
+    },
+    {
+      "direction": "D",
+      "type": "move"
+    },
+    {
+      "direction": "D",
+      "type": "move"
+    },
+    {
+      "direction": "L",
+      "type": "move"
+    },
+    {
+      "direction": "D",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "U",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "D",
+      "type": "move"
+    },
+    {
+      "direction": "U",
+      "type": "move"
+    },
+    {
+      "direction": "L",
+      "type": "move"
+    },
+    {
+      "direction": "L",
+      "type": "move"
+    },
+    {
+      "direction": "D",
+      "type": "move"
+    },
+    {
+      "direction": "D",
+      "type": "move"
+    },
+    {
+      "direction": "U",
+      "type": "move"
+    },
+    {
+      "direction": "L",
+      "type": "move"
+    },
+    {
+      "direction": "D",
+      "type": "move"
+    },
+    {
+      "direction": "L",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    }
+  ],
+  "completed": true,
+  "events": [
+    {
+      "from": "(2, 6, 1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(2, 5, 1)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(2, 5, 1)",
+      "id": "box_2",
+      "map_id": "main",
+      "to": "(2, 4, 1)",
+      "type": "box_pushed"
+    },
+    {
+      "id": "box_1",
+      "map_id": "main",
+      "members": [
+        "box_1",
+        "box_2"
+      ],
+      "type": "box_bonded"
+    },
+    {
+      "from": "(2, 3, 1)",
+      "id": "box_1",
+      "map_id": "main",
+      "path": [
+        "(3, 3, 1)",
+        "(4, 3, 1)",
+        "(5, 3, 1)",
+        "(6, 3, 1)"
+      ],
+      "to": "(6, 3, 1)",
+      "type": "box_launched"
+    },
+    {
+      "from": "(2, 4, 1)",
+      "id": "box_2",
+      "map_id": "main",
+      "path": [
+        "(3, 4, 1)",
+        "(4, 4, 1)",
+        "(5, 4, 1)",
+        "(6, 4, 1)"
+      ],
+      "to": "(6, 4, 1)",
+      "type": "box_launched"
+    },
+    {
+      "id": "box_2",
+      "map_id": "main",
+      "members": [
+        "box_2",
+        "box_1"
+      ],
+      "type": "box_released"
+    },
+    {
+      "from": "(2, 5, 1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(2, 4, 1)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(2, 4, 1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(2, 3, 1)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(2, 3, 1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(2, 2, 1)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(2, 2, 1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(3, 2, 1)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(3, 2, 1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(4, 2, 1)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(4, 2, 1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(5, 2, 1)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(5, 2, 1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(5, 3, 1)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(5, 3, 1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(6, 3, 1)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(6, 3, 1)",
+      "id": "box_1",
+      "map_id": "main",
+      "to": "(7, 3, 1)",
+      "type": "box_pushed"
+    },
+    {
+      "from": "(7, 3, 1)",
+      "id": "box_1",
+      "map_id": "main",
+      "to": "(7, 3, 0)",
+      "type": "entity_fell"
+    },
+    {
+      "from": "(6, 3, 1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(6, 4, 1)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(6, 4, 1)",
+      "id": "box_2",
+      "map_id": "main",
+      "to": "(6, 5, 1)",
+      "type": "box_pushed"
+    },
+    {
+      "from": "(6, 4, 1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(6, 5, 1)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(6, 5, 1)",
+      "id": "box_2",
+      "map_id": "main",
+      "to": "(6, 6, 1)",
+      "type": "box_pushed"
+    },
+    {
+      "from": "(6, 6, 1)",
+      "id": "box_2",
+      "map_id": "main",
+      "to": "(6, 6, 0)",
+      "type": "entity_fell"
+    },
+    {
+      "from": "(6, 5, 1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(7, 5, 1)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(7, 5, 1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(7, 5, 0)",
+      "type": "entity_fell"
+    },
+    {
+      "from": "(7, 5, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(7, 6, 0)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(7, 6, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(7, 7, 0)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(7, 7, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(7, 8, 0)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(7, 8, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(8, 8, 0)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(8, 8, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(9, 8, 0)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(9, 8, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(9, 8, -1)",
+      "type": "entity_fell"
+    },
+    {
+      "from": "(9, 8, -1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(9, 9, -1)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(9, 9, -1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(10, 9, -1)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(10, 9, -1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(10, 8, -1)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(10, 8, -1)",
+      "id": "water",
+      "map_id": "main",
+      "to": "(10, 7, -1)",
+      "type": "box_pushed"
+    },
+    {
+      "kind": "stone",
+      "map_id": "main",
+      "position": "(10, 6, -1)",
+      "source_id": "water",
+      "type": "voxel_cooled"
+    },
+    {
+      "from": "(10, 8, -1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(10, 9, -1)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(10, 9, -1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(11, 9, -1)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(11, 9, -1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(12, 9, -1)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(12, 9, -1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(12, 8, -1)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(12, 8, -1)",
+      "id": "ice",
+      "map_id": "main",
+      "to": "(12, 7, -1)",
+      "type": "box_pushed"
+    },
+    {
+      "kind": "glacier",
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "source_id": "ice",
+      "type": "voxel_frozen"
+    },
+    {
+      "from": "(12, 8, -1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(11, 8, -1)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(11, 8, -1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(11, 7, -1)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(11, 7, -1)",
+      "id": "fire",
+      "map_id": "main",
+      "to": "(11, 6, -1)",
+      "type": "box_pushed"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "kind": "air",
+      "map_id": "main",
+      "position": "(11, 6, 0)",
+      "source_id": "fire",
+      "type": "voxel_melted"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(11, 7, -1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(11, 8, -1)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(11, 8, -1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(10, 8, -1)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(10, 8, -1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(9, 8, -1)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(9, 8, -1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(8, 8, 0)",
+      "type": "player_climbed"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(8, 8, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(8, 7, 0)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(8, 7, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(8, 6, 0)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "kind": "breakable",
+      "map_id": "main",
+      "position": "(9, 6, 0)",
+      "type": "voxel_destroyed"
+    },
+    {
+      "kind": "breakable",
+      "map_id": "main",
+      "position": "(9, 5, 0)",
+      "type": "voxel_destroyed"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(9, 5, 1)",
+      "id": "rock",
+      "map_id": "main",
+      "to": "(9, 5, -1)",
+      "type": "entity_fell"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(8, 6, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(7, 6, 0)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(7, 6, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(7, 7, 0)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(7, 7, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(6, 7, 0)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(6, 7, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(5, 7, 0)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(5, 7, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(5, 6, 0)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(5, 6, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(6, 6, 0)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(6, 6, 0)",
+      "id": "box_2",
+      "map_id": "main",
+      "to": "(7, 6, 0)",
+      "type": "box_pushed"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(6, 6, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(7, 6, 0)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(7, 6, 0)",
+      "id": "box_2",
+      "map_id": "main",
+      "to": "(8, 6, 0)",
+      "type": "box_pushed"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(7, 6, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(8, 6, 0)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(8, 6, 0)",
+      "id": "box_2",
+      "map_id": "main",
+      "to": "(9, 6, 0)",
+      "type": "box_pushed"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(8, 6, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(9, 6, 0)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(9, 6, 0)",
+      "id": "box_2",
+      "map_id": "main",
+      "to": "(10, 6, 0)",
+      "type": "box_pushed"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(9, 6, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(10, 6, 0)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(10, 6, 0)",
+      "id": "box_2",
+      "map_id": "main",
+      "to": "(11, 6, 0)",
+      "type": "box_pushed"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(10, 6, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(11, 6, 0)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(11, 6, 0)",
+      "id": "box_2",
+      "map_id": "main",
+      "to": "(12, 6, 0)",
+      "type": "box_pushed"
+    },
+    {
+      "from": "(12, 6, 0)",
+      "group": "boxes",
+      "id": "box_2",
+      "map_id": "main",
+      "path": [
+        "(13, 6, 0)"
+      ],
+      "to": "(13, 6, 0)",
+      "type": "entity_slid"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(11, 6, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(12, 6, 0)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(12, 6, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(11, 6, 0)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(11, 6, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(10, 6, 0)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(10, 6, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(9, 6, 0)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(9, 6, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(9, 5, 0)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(9, 5, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(9, 4, 0)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(9, 4, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(9, 3, 0)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(9, 3, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(9, 2, 0)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(9, 2, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(8, 2, 0)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(8, 2, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(7, 2, 0)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(7, 2, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(7, 3, 0)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(7, 3, 0)",
+      "id": "box_1",
+      "map_id": "main",
+      "to": "(7, 4, 0)",
+      "type": "box_pushed"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(7, 3, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(7, 4, 0)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(7, 4, 0)",
+      "id": "box_1",
+      "map_id": "main",
+      "to": "(7, 5, 0)",
+      "type": "box_pushed"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(7, 4, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(7, 5, 0)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(7, 5, 0)",
+      "id": "box_1",
+      "map_id": "main",
+      "to": "(7, 6, 0)",
+      "type": "box_pushed"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(7, 5, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(6, 5, 1)",
+      "type": "player_climbed"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(6, 5, 1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(6, 6, 1)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(6, 6, 1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(6, 6, 0)",
+      "type": "entity_fell"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(6, 6, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(7, 6, 0)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(7, 6, 0)",
+      "id": "box_1",
+      "map_id": "main",
+      "to": "(8, 6, 0)",
+      "type": "box_pushed"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(7, 6, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(7, 5, 0)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(7, 5, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(8, 5, 0)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(8, 5, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(9, 5, 0)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(9, 5, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(10, 5, 0)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(10, 5, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(10, 5, -1)",
+      "type": "entity_fell"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(10, 5, -1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(11, 5, -1)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(11, 5, -1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(12, 5, -1)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(12, 5, -1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(13, 5, 0)",
+      "type": "player_climbed"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(13, 5, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(13, 6, 0)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(13, 6, 0)",
+      "id": "box_2",
+      "map_id": "main",
+      "to": "(13, 7, 0)",
+      "type": "box_pushed"
+    },
+    {
+      "from": "(13, 7, 0)",
+      "group": "boxes",
+      "id": "box_2",
+      "map_id": "main",
+      "pair_id": "last",
+      "to": "(14, 8, 0)",
+      "type": "entity_teleported"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(8, 6, 0)",
+      "id": "box_1",
+      "map_id": "main",
+      "to": "(9, 6, 0)",
+      "type": "box_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(9, 6, 0)",
+      "id": "box_1",
+      "map_id": "main",
+      "to": "(10, 6, 0)",
+      "type": "box_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(10, 6, 0)",
+      "id": "box_1",
+      "map_id": "main",
+      "to": "(11, 6, 0)",
+      "type": "box_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(11, 6, 0)",
+      "id": "box_1",
+      "map_id": "main",
+      "to": "(12, 6, 0)",
+      "type": "box_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(13, 6, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(13, 5, 0)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(12, 6, 0)",
+      "id": "box_1",
+      "map_id": "main",
+      "to": "(13, 6, 0)",
+      "type": "box_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(13, 6, 0)",
+      "id": "box_1",
+      "map_id": "main",
+      "to": "(14, 6, 0)",
+      "type": "box_moved"
+    },
+    {
+      "from": "(14, 6, 0)",
+      "group": "boxes",
+      "id": "box_1",
+      "map_id": "main",
+      "path": [
+        "(15, 6, 0)"
+      ],
+      "to": "(15, 6, 0)",
+      "type": "entity_slid"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(13, 5, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(12, 5, 0)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(12, 5, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(12, 5, -1)",
+      "type": "entity_fell"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(12, 5, -1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(11, 5, -1)",
+      "type": "player_moved"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "map_id": "main",
+      "position": "(12, 6, -1)",
+      "type": "element_conflict"
+    },
+    {
+      "from": "(11, 5, -1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(11, 6, -1)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(11, 6, -1)",
+      "id": "fire",
+      "map_id": "main",
+      "to": "(11, 7, -1)",
+      "type": "box_pushed"
+    },
+    {
+      "from": "(11, 6, -1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(11, 7, -1)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(11, 7, -1)",
+      "id": "fire",
+      "map_id": "main",
+      "to": "(11, 8, -1)",
+      "type": "box_pushed"
+    },
+    {
+      "from": "(11, 7, -1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(11, 6, -1)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(11, 6, -1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(10, 6, 0)",
+      "type": "player_climbed"
+    },
+    {
+      "from": "(10, 6, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(10, 7, 0)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(10, 7, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(9, 7, 0)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(9, 7, 0)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(9, 7, -1)",
+      "type": "entity_fell"
+    },
+    {
+      "from": "(9, 7, -1)",
+      "id": "actor_1",
+      "map_id": "main",
+      "to": "(10, 7, -1)",
+      "type": "player_moved"
+    },
+    {
+      "from": "(10, 7, -1)",
+      "id": "water",
+      "map_id": "main",
+      "to": "(11, 7, -1)",
+      "type": "box_pushed"
+    },
+    {
+      "type": "completed"
+    }
+  ],
+  "state": "3db8d43e746cbb6426be01ffd8485576cb3dbf8d66d9c8c12fa96a9f9e9a8281",
+  "level_id": "c05_05",
+  "actions": 78,
+  "moves": 77,
+  "pushes": 21,
+  "optimality": "not_proven"
+}

@@ -1,0 +1,28 @@
+{
+  "actions": 3,
+  "checkpoint_commands": [
+    {
+      "station_id": "detonator",
+      "type": "operate"
+    }
+  ],
+  "checkpoint_hash": "85f5deb2a6443c7bd4c374eda15a83c42802083ed43022161647ed9faa23d071",
+  "commands": [
+    {
+      "station_id": "detonator",
+      "type": "operate"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    },
+    {
+      "direction": "R",
+      "type": "move"
+    }
+  ],
+  "level_hash": "ed757db3db79e81c297aa72786c66e1633b45411c4efe0298e6991b88546f991",
+  "level_id": "explicit_controls_demo",
+  "moves": 2,
+  "pushes": 1
+}

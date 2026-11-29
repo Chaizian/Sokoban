@@ -7,6 +7,7 @@ var app: Control
 var directory: String
 var checks: int = 0
 var failures: int = 0
+var restored_group: bool = false
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -24,8 +25,8 @@ func _run() -> void:
 	directory = ProjectSettings.globalize_path("res://../.dev-logs/c03_ui_%d" % Time.get_ticks_usec())
 	await _spawn()
 	if OS.get_cmdline_user_args().has("--minimum"): root.size = Vector2i(960, 540)
-	check(app._store.entries.size() == 12 and not app._store.is_unlocked(6), "third chapter exists and starts locked")
-	if app._store.entries.size() != 12:
+	check(app._store.entries.size() == 17 and not app._store.is_unlocked(6), "third chapter exists and starts locked")
+	if app._store.entries.size() != 17:
 		quit(1)
 		return
 	var first: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://docs/chapter01/solver-report.json"))
@@ -58,7 +59,10 @@ func _run() -> void:
 				await process_frame
 				quit(1)
 				return
-			if index == 7 and step == 13:
+			if index == 7 and not restored_group and not app._game._session.state.automatic_consumed.is_empty():
+				restored_group = true
+				var history_size: int = app._game._session.history.size()
+				var consumed: Array = app._game._session.state.automatic_consumed.duplicate()
 				var state_hash: String = Rules.fingerprint(app._game._session.state)
 				app._show_menu()
 				app.queue_free()
@@ -66,10 +70,11 @@ func _run() -> void:
 				await _spawn()
 				app._continue_game()
 				await process_frame
-				check(Rules.fingerprint(app._game._session.state) == state_hash and app._game._session.state.glue_groups.size() == 1 and app._game._session.history.size() == 14, "restart restores group overhang exact state and full undo")
+				check(Rules.fingerprint(app._game._session.state) == state_hash and app._game._session.state.automatic_consumed == consumed and app._game._session.history.size() == history_size, "restart restores automatic consumed state and full undo")
 		check(app._game._session.state.completed and not app._game._session.state.failed, "third chapter level completes " + id)
 		await _capture(id + "-completed")
 		await _click("完成本章" if index == 8 else "下一关")
+	check(restored_group, "real automatic chain checkpoint was reached and restored")
 	check(_text("第三章完成") and _text("已完成 3 / 3"), "third chapter ending counts own levels")
 	check(not app._store.has_resume(), "chapter completion clears resume")
 	app.queue_free()

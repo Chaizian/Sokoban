@@ -12,7 +12,7 @@ func _initialize() -> void:
 	call_deferred("_run")
 func _run() -> void:
 	var doc := Document.new()
-	doc.new_level()
+	doc.new_level(9, 7, false, false, false)
 	var before: Dictionary = doc.export_definition()
 	doc.begin_stroke()
 	check(doc.place(Vector3i(4, 3, 0), "spring", "U", 7, 2).ok, "spring brush")
@@ -74,7 +74,7 @@ func _run() -> void:
 		entity.id = "spring_extra_%d" % i
 		bad.features.append(entity)
 	check(not restored.load_draft(bad).ok, "count limit")
-	doc.new_level()
+	doc.new_level(9, 7, false, false, false)
 	doc.place(Vector3i(4, 3, 0), "stone")
 	doc.paint(Vector3i(4, 3, 0), "spring")
 	check(doc.definition.maps[0].voxels.any(func(v: Dictionary) -> bool: return v.position == [4, 3, 0] and v.kind == "stone"), "preserve stone anchor")
@@ -86,7 +86,7 @@ func _run() -> void:
 	root.add_child(page)
 	await process_frame
 	await process_frame
-	check(page._palette_buttons.size() == 24, "ten palette tools")
+	check(page._palette_buttons.size() == 33, "ten palette tools")
 	page._palette_buttons[9].pressed.emit()
 	page._direction.select(3)
 	page._spring_range.value = 9

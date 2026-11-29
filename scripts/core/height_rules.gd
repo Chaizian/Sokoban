@@ -6,7 +6,8 @@ const Hazard = preload("res://scripts/core/hazard_field.gd")
 const World = preload("res://scripts/core/voxel_world.gd")
 
 static func apply_command(definition: Dictionary, state: Dictionary, command: Dictionary) -> Dictionary:
-	if command.size() != 2 or command.get("type") not in ["move", "climb", "wall_bomb", "glue", "spring", "magnet"] or not Space.DIRECTIONS.has(command.get("direction")):
+	var power: bool = command == {"type":"power_push"}
+	if not power and (command.size() != 2 or command.get("type") not in ["move", "climb", "wall_bomb", "glue", "spring", "magnet"] or not Space.DIRECTIONS.has(command.get("direction"))):
 		return _reject(state, "unsupported_command")
 	if command.type == "glue" and not definition.required_features.has("glue_boxes"):
 		return _reject(state, "unsupported_command")
@@ -18,13 +19,18 @@ static func apply_command(definition: Dictionary, state: Dictionary, command: Di
 	var map_id: String = state.active_map_id
 	var actor_id: String = state.active_actor_id
 	var from: Vector3i = state.actors[actor_id]
-	var direction: Vector3i = Space.DIRECTIONS[command.direction]
+	var direction: Vector3i = Vector3i.ZERO if power else Space.DIRECTIONS[command.direction]
 	var destination: Vector3i = from + direction
+	var contextual: bool = definition.required_features.has("contextual_climbing")
+	var climbed: bool = false
 	var box_id: String = ""
 	var glue_result: Dictionary = {}
 	var spring_result: Dictionary = {}
 	var magnet_result: Dictionary = {}
-	if command.type == "magnet":
+	if power:
+		var prepared: Dictionary = load("res://scripts/core/power_rules.gd").activate(definition, state, command)
+		if not prepared.accepted: return prepared
+	elif command.type == "magnet":
 		magnet_result = load("res://scripts/core/magnet_rules.gd").prepare(definition, state, command)
 		if not magnet_result.accepted: return _reject(state, magnet_result.reason)
 	elif command.type == "glue":
@@ -39,6 +45,7 @@ static func apply_command(definition: Dictionary, state: Dictionary, command: Di
 		if state.inventory[actor_id].wall_bomb <= 0:
 			return _reject(state, "no_wall_bomb")
 	elif command.type == "climb":
+		if contextual: return _reject(state, "unsupported_command")
 		if world.cell_at(map_id, destination) == "wall":
 			return _reject(state, "unclimbable_wall")
 		if not world.has_support(map_id, destination + Space.UP_HEIGHT):
@@ -47,6 +54,17 @@ static func apply_command(definition: Dictionary, state: Dictionary, command: Di
 			return _reject(state, "blocked_climb")
 		destination += Space.UP_HEIGHT
 	else:
+		if contextual:
+			var target_box: String = world.box_at(map_id, destination)
+			var behind: Vector3i = destination + direction
+			var fixed_block: bool = world.in_bounds(map_id, behind) and world.cell_at(map_id, behind) in ["wall", "stone", "breakable", "frost", "glacier"]
+			var terrain_step: bool = world.cell_at(map_id, destination) in ["stone", "breakable", "frost", "glacier"] or not world.rock_at(map_id, destination).is_empty()
+			var ladder_step: bool = world.cell_at(map_id, destination) == "wall" and world.ladder_entry(map_id, destination, direction)
+			if (not target_box.is_empty() and fixed_block) or terrain_step or ladder_step:
+				if not _free(world, map_id, from + Space.UP_HEIGHT) or not _free(world, map_id, destination + Space.UP_HEIGHT): return _reject(state, "blocked_climb")
+				if not world.has_support(map_id, destination + Space.UP_HEIGHT): return _reject(state, "no_step")
+				destination += Space.UP_HEIGHT
+				climbed = true
 		if not world.in_bounds(map_id, destination) or world.is_solid(map_id, destination):
 			return _reject(state, "blocked_wall")
 		box_id = world.box_at(map_id, destination)
@@ -55,7 +73,7 @@ static func apply_command(definition: Dictionary, state: Dictionary, command: Di
 				if bonded.members.has(box_id):
 					if definition.required_features.has("weighted_boxes"): return _reject(state, "group_requires_transport")
 					return _reject(state, "glued_box" if not str(bonded.anchor).is_empty() else "group_too_heavy")
-			if not load("res://scripts/core/rule_engine.gd").can_hand_push(definition, actor_id, box_id):
+			if not load("res://scripts/core/rule_engine.gd").can_hand_push(definition, actor_id, box_id, state):
 				return _reject(state, "insufficient_strength")
 			if not world.occupant_at(map_id, destination + Space.UP_HEIGHT).is_empty():
 				return _reject(state, "loaded_box")
@@ -63,12 +81,17 @@ static func apply_command(definition: Dictionary, state: Dictionary, command: Di
 				return _reject(state, "blocked_box")
 		elif not world.occupant_at(map_id, destination).is_empty():
 			return _reject(state, "blocked_actor")
-		if world.cell_at(map_id, destination - Space.UP_HEIGHT) == "wall":
+		if world.cell_at(map_id, destination - Space.UP_HEIGHT) == "wall" and not (contextual and world.ladder_top(map_id, destination)):
 			return _reject(state, "unclimbable_wall")
 	var next: Dictionary = state.duplicate(true)
 	var events: Array[Dictionary] = []
 	next.action_count += 1
-	if command.type == "magnet":
+	if power:
+		next.inventory[actor_id].power_charge -= 1
+		next.power_boost[actor_id] = true
+		next.item_use_count += 1
+		events.append({"type":"power_activated", "id":actor_id})
+	elif command.type == "magnet":
 		next.boxes = magnet_result.state.boxes.duplicate(true)
 		events.append_array(magnet_result.events)
 	elif command.type == "glue":
@@ -92,10 +115,13 @@ static func apply_command(definition: Dictionary, state: Dictionary, command: Di
 	else:
 		next.actors[actor_id] = destination
 		next.move_count += 1
-		events.append({"type": "player_climbed" if command.type == "climb" else "player_moved", "id": actor_id, "map_id": map_id, "from": from, "to": destination})
+		events.append({"type": "player_climbed" if climbed or command.type == "climb" else "player_moved", "id": actor_id, "map_id": map_id, "from": from, "to": destination})
 	if not box_id.is_empty():
 		next.boxes[box_id] = destination + direction
 		next.push_count += 1
+		if next.has("power_boost"):
+			for box: Dictionary in definition.boxes:
+				if box.id == box_id and box.weight == 2: next.power_boost[actor_id] = false
 		events.append({"type": "box_pushed", "id": box_id, "map_id": map_id, "from": destination, "to": destination + direction})
 	if definition.required_features.has("ice_floors") or definition.required_features.has("ice_elements"):
 		var sliding: Dictionary = load("res://scripts/core/ice_rules.gd").resolve(definition, next, events)
@@ -161,7 +187,7 @@ static func apply_command(definition: Dictionary, state: Dictionary, command: Di
 	next.status = "failed" if next.failed else ("completed" if next.completed else "playing")
 	if next.completed:
 		events.append({"type": "completed"})
-	return {"accepted": true, "reason": "", "state": next, "events": events, "completed": next.completed, "is_push": not box_id.is_empty(), "key_action": not box_id.is_empty() or command.type in ["climb", "wall_bomb", "spring", "glue", "magnet"] or next.failed or events.any(func(e: Dictionary) -> bool: return e.type == "entity_teleported")}
+	return {"accepted": true, "reason": "", "state": next, "events": events, "completed": next.completed, "is_push": not box_id.is_empty(), "key_action": climbed or not box_id.is_empty() or command.type in ["power_push", "climb", "wall_bomb", "spring", "glue", "magnet"] or next.failed or events.any(func(e: Dictionary) -> bool: return e.type == "entity_teleported")}
 
 static func _free(world: RefCounted, map_id: String, position: Vector3i) -> bool:
 	return world.in_bounds(map_id, position) and not world.is_solid(map_id, position) and world.occupant_at(map_id, position).is_empty()
@@ -222,7 +248,7 @@ static func _settle(definition: Dictionary, state: Dictionary, events: Array[Dic
 			state[entity.group][entity.id] = position
 		if position != start:
 			events.append({"type": "entity_fell", "id": entity.id, "map_id": entity.map_id, "from": start, "to": position})
-		if entity.group == "actors" and world.cell_at(entity.map_id, position - Space.UP_HEIGHT) == "wall":
+		if entity.group == "actors" and world.cell_at(entity.map_id, position - Space.UP_HEIGHT) == "wall" and not (definition.required_features.has("contextual_climbing") and world.ladder_top(entity.map_id, position)):
 			_fail(state, events, "invalid_landing", entity.id)
 			return
 

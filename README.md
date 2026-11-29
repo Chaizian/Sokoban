@@ -1,92 +1,47 @@
-# 库洛推箱子 · 体素解谜开发版
+# 库洛推箱子 · Demo 0.1.0
 
-Windows 离线单人游戏，Godot 4.7.2、GDScript、Mobile / D3D12。正式目录为四章十二关；第五章和其余正式扩展仍在开发。临时美术可玩，不代表产品最终交付。
+Windows x64、离线单机、单用户的3D体素解谜游戏。主线5章17关，包含传统推箱、高度、自动机关、水火冰反应和综合运输；内置图形关卡编辑器。本版本为可玩Demo，真人首次体验与其他电脑验证由项目所有者安排，不标记正式产品完成。
 
-2026-11-27：第四章正式流程已完成76入口验收。随后加入图形标签配对、重量1/2与搬运力量1/2、24种图形建造工具；最终82入口全部通过、134脚本0损坏，PCK闭环16项通过；具体边界以[任务入口](docs/tasks.md)和[重量验证](docs/verification/weighted-boxes.md)为准。历史验证保存在docs/verification，不把旧版本结果当作当前全产品完成。
+## 运行源码
 
-## 打开与运行
+精确版本：Godot **4.7.2.stable.official.ed1daf0bf**，GDScript，Mobile渲染器/Windows D3D12。安装同版本编辑器，导入本目录的project.godot，等待资源导入完成后按F5。游戏不需要Python、Skill或本机绝对路径。中文Noto字体及许可随源码提供。
 
-固定使用 **Godot 4.7.2.stable.official.ed1daf0bf**，不擅自升级或切换渲染器。用编辑器打开project.godot，首次等待资源导入，按F5运行scenes/main.tscn。
-
-命令示例中的引擎位置按本机调整；从本工程目录运行：
+首次或干净检出可用PowerShell执行（把引擎路径替换为实际安装位置）：
 
 ```powershell
-$Godot = 'D:/godot/Godot_v4.7.2-stable_win64_console.exe'
+$Godot = 'C:/Tools/Godot/Godot_v4.7.2-stable_win64_console.exe'
 & $Godot --headless --path . --import
 & $Godot --path .
 ```
 
-源工程不依赖工程外Skill、Python求解器、私人缓存或联网服务。默认窗口1280×720、最低960×540；目前仅在Windows及RTX3050Ti Laptop上验证，其他设备性能没有达标结论。
+## 操作与试玩
 
-## 章节与进度
+方向键/WASD移动、推单箱及条件攀登；箱后被固定墙体挡住时可朝箱方向爬上箱顶，墙只允许梯子面攀登。弹簧、双槽一次胶合/拆胶及磁力自动结算。E仅用于标记爆破点，直接触发，无Enter行动确认。
 
-| 章节 | 关卡 |
-| --- | --- |
-| 仓库作业 | 站到另一边、先让一步、先看终点 |
-| 层叠遗迹 | 借来的台阶、落点也是路障、留住背风处 |
-| 机关工坊 | 先借挡板再开捷径、同船到岸再分高低、先运整体后走捷径 |
-| 元素回廊 | 先造路再拆支撑、冻出共用滑运线、先分冷热再排交付 |
+Z撤销，X回退关键动作，R请求重开，H逐级提示，Esc暂停/返回；[和]转镜头，V俯视，C复位。危险动作整步拒绝。详细规则随关卡出现，可在“操作与图例”重看。
 
-开始挑战进入最早未完成的已解锁关；继续上次作业恢复局面和撤销历史。各章独立结算，章末可进入已开放的下一章或返回选关。设置中的自由选关仅允许进入，不伪造通关。
+主菜单含继续、开始、选关、编辑器、设置与退出。正常按章节解锁；展示者可在设置开启自由选关。开发预览/机制实验默认不出现在玩家菜单中，仅源码测试显式设置developer_tools=true后可进入。
 
-主菜单的机制演示默认折叠，包含图形配对、重箱搬运及各机关灰盒。第四章先行体验保留为独立预览；预览和自定义成绩不兑换正式进度。正式第四章从正常选关进入。
+编辑器：新建→选择种类/体素→拖动绘制→结构校验→保存/试玩→返回继续编辑。“文件/高级”可导出/导入JSON及管理见证。草稿可未完成，可玩关卡必须通过结构校验；求解有预算，未知不代表无解。更多见[编辑器说明](docs/editor.md)。
 
-## 操作
-
-| 输入 | 功能 |
-| --- | --- |
-| 方向键 / WASD | 按画面方向移动/推单箱；一级石台自动攀上 |
-| E | 爬箱或交互；多个候选时方向选择，再E执行 |
-| E / Esc（预览中） | 确认 / 取消；危险动作先预演 |
-| Z / X | 撤销一步 / 回到最近关键动作之前 |
-| R / H | 确认重开 / 查看逐级提示 |
-| Esc | 暂停或返回当前弹窗 |
-| [ / ] | 左右旋转90°，输入方向映射同步更新 |
-| V / C / B | 俯视切换 / 45°正交镜头复位 / 完整墙体与低墙占地切换 |
-
-普通目标只接受相同标签的箱子；圆、三角、方形用图形和颜色双编码，中性不是通配。错配可以继续推，目标不会锁箱。重箱有“重2”提示，推动要求力量足够；力量2仍不能推箱链或直接推动胶组合。弹簧按总质量承载，金属箱可由磁体移动。重量、图形、材质与元素独立。
-
-水箱冷却岩浆、火箱融冰、冰箱冻结水格；火冰同时作用同格会相消。磁体旁E预览吸/斥，沿箭头三格选最近金属箱移动一格。其他玩法、操作限制和完整撤销见[玩法设计](docs/gameplay.md)、[元素章节](docs/chapters-and-elements.md)、[磁力](docs/magnet-design.md)。
-
-## 图形关卡编辑器
-
-1. 主菜单进入编辑器，选择尺寸新建，或打开本机列表/导入JSON。
-2. 按高度层选择地形、物体或机关工具，左键拖动布置、右键擦除；每笔可整体撤销/重做。默认高度-1～4，支持最低-2的导入图，每图至多六层。
-3. 箱/目标工具显示图形标签选项；重箱和强力角色是独立工具。轻重覆画保留既有ID、元素与材质，标签配对数量错误会在校验时提示。
-4. 未完成内容可保存草稿；保存可玩关卡和JSON导出要求结构合法。文件/高级中提供导入导出、机关参数与解法见证。
-5. 试玩使用正式公共规则；返回保留原草稿和工具。保存的关卡可从编辑器列表重新编辑、游玩、结算并保留自定义成绩。
-
-可解性检查预算为3000局面/2秒，可取消。超限是“未知”，不等于无解；结构合法也不代表可解。导入只接受受限纯JSON，不执行外来脚本。协议与失败处理见[数据规范](docs/data-schema.md)和[编辑器设计](docs/editor.md)。
-
-存档、设置、草稿、自定义关卡和成绩写入Godot的user://；内置资源读取res://。恢复按稳定ID、内容hash和完整命令重放校验；布局变化后不沿用旧内容成绩。测试使用独立临时目录，不覆盖玩家存档。
-
-## 验证与打包
+## 验证与导出
 
 ```powershell
-# 全脚本、规则、数据、存档、编辑和真实GPU流程；每项默认120秒上限
-./tools/verify_project.ps1 -Godot $Godot -Graphics
-
-# 独立源码副本、三个独立进程的保存/恢复/成绩确认
-./tools/verify_tagged_resume.ps1 -Godot $Godot
-./tools/verify_tagged_resume.ps1 -Godot $Godot -Demo weighted_boxes_demo
-
-# 无缓存副本导出PCK，从空目录运行资源与编辑/存档QA
+./tools/verify_project.ps1 -Godot $Godot -Graphics -TimeoutSeconds 300
 ./tools/verify_packed_build.ps1 -Godot $Godot -Graphics -Minimum
+./tools/verify_windows_build.ps1 -Godot $Godot -ReleaseTemplate 'C:/Tools/Godot/windows_release_x86_64.exe' -Graphics
 ```
 
-日志、截图、数据包和隔离存档在工程同级.dev-checks或.dev-logs，工具打印实际证据目录。省略-Graphics可运行无界面检查，但不证明画面/鼠标/首次理解通过。测试的按钮信号和合成键盘不能代替真人趣味验收。
+编辑器与导出模板必须同版本。工具在工程外隔离副本运行，不修改原工程或个人存档。安装同版本模板后，也可在Godot原生“项目→导出”选择Windows Desktop。必须一起分发KuroSokoban.exe和KuroSokoban.pck，保留引擎和字体许可；不要分发QA程序或把开发日志当试玩资源。
 
-export_presets.cfg由当前版本原生Windows平台默认值生成，显式打包关卡JSON，排除docs/tests/tools。PCK资源闭环已通过，不是独立EXE；目前缺少精确匹配的Windows导出模板，自动下载遇到网络连接中断。安装同版本模板后可执行：
+## 数据与版本
 
-```powershell
-New-Item -ItemType Directory -Path build/windows -Force
-& $Godot --headless --path . --export-release 'Windows Desktop' build/windows/KuroSokoban.exe
-```
+内置关卡位于data/levels；存档/设置/自定义关卡位于user://，Windows通常为%APPDATA%/Godot/app_userdata/库洛推箱子。删除存档会丢失个人进度，正常升级无需手工清理。自动保存后台执行，切关和退出等待最新保存；保存失败有重试提示。
 
-模板来源为[Godot官方4.7.2发行页](https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable)。独立EXE启动和完整闭环尚未验收，不能由PCK通过推断。未自动重置账户权益、购买credits或提交/推送Git。
+[文档索引](docs/README.md) · [玩家说明](docs/demo-play.md) · [试玩反馈表](docs/demo-playtest.md) · [本轮Demo验证](docs/verification/demo-release.md)。早期README及相互冲突的历史操作仅供开发考证，保存在docs/history/，不代表当前规则。
 
-## 来源与后续范围
+## 资源和已知限制
 
-角色、箱子、场景材质、图标和临时声音由项目代码构造，来源见[资源记录](docs/assets-sources.md)。中文仍使用字体回退，正式字体、音画和性能需要后续验收。游戏仓库不提交.godot缓存、构建二进制、开发截图、模板包、玩家存档或game-skills。
+场景/箱体/图标为项目原创程序化几何，音效为合成PCM。字体来源和固定摘要见assets/fonts/source.json，完整OFL见assets/fonts/OFL.txt；[资源来源](docs/assets-sources.md)。随发布包保留ENGINE-LICENSES.txt与OFL字体许可。
 
-待完成：第五章逐关内容，拉动/强化资源、角色切换、控制器与子图、离线生成，以及状态/方向/同步目标等原正式范围；竖向胶组/流体和部分组合仍未实现。完整产品清单以[产品文档](docs/product.md)为准，当前有限切片没有撤销其余需求。
+当前只验证本机Windows/RTX3050Ti；其他Windows设备、真人教学理解、最终音画/难度与10000步压力未完成验证。没有音乐，使用临时美术和基础反馈。原完整产品范围中的未完成扩展保持待实现/待验收，不以Demo代替全部产品验收。源码冻结提交仅本地，不自动推送GitHub。

@@ -14,7 +14,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var doc := Document.new()
 	check(not doc.set_impact_enabled(true).ok, "uninitialized document")
-	doc.new_level()
+	doc.new_level(9, 7, false, false, false)
 	var before: Dictionary = doc.export_definition()
 	check(doc.set_impact_enabled(true).changed, "enable transaction")
 	var enabled: Dictionary = doc.export_definition()
@@ -45,7 +45,7 @@ func _run() -> void:
 		var bad: Dictionary = enabled.duplicate(true)
 		bad.required_features = caps
 		check(not restored.load_draft(bad).ok and restored.definition == snapshot, "invalid capabilities atomic: " + str(caps))
-	doc.new_level()
+	doc.new_level(9, 7, false, false, false)
 	doc.place(Vector3i(4, 3, 0), "breakable")
 	var breakable: Dictionary = doc.definition
 	breakable.initial_inventory.actor_1.wall_bomb = 3
@@ -54,7 +54,7 @@ func _run() -> void:
 	check(doc.definition.initial_inventory.actor_1.wall_bomb == 3, "existing inventory retained")
 	doc.set_impact_enabled(false)
 	check(doc.definition.required_features == ["voxel_grid", "voxel_height", "voxel_collapse"] and doc.definition.initial_inventory.actor_1.wall_bomb == 3, "disable retains map collapse and inventory")
-	doc.new_level()
+	doc.new_level(9, 7, false, false, false)
 	doc.place(Vector3i(0, 1, 0), "spring")
 	doc.place(Vector3i(4, 3, 0), "ice")
 	doc.place(Vector3i(5, 3, 0), "portal")
@@ -98,7 +98,7 @@ func _run() -> void:
 	check(toggle.button_pressed, "redo refresh sync")
 	toggle.button_pressed = false
 	check(not page.document.definition.required_features.has("impact_breaking"), "real disable binding")
-	check(page._palette_buttons.size() == 24, "no extra brushes")
+	check(page._palette_buttons.size() == 33, "no extra brushes")
 	page.free()
 	print("IMPACT EDITOR: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)

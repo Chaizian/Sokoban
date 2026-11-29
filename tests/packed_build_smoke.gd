@@ -20,7 +20,7 @@ func _spawn() -> void:
 	await process_frame
 
 func _run() -> void:
-	create_timer(90).timeout.connect(func() -> void: quit(2))
+	create_timer(180).timeout.connect(func() -> void: quit(2))
 	root.unfocusable = true
 	node_added.connect(func(node: Node) -> void:
 		if node is Game:
@@ -37,9 +37,55 @@ func _run() -> void:
 	var tags: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[args.find("--tag-report") + 1]))
 	await _spawn()
 	if args.has("--minimum"): root.size = Vector2i(960, 540)
-	check(app._ready_ok and app._store.entries.size() == 12, "packed catalog and twelve definitions load")
+	check(app.find_child("MechanismDemos",true,false)==null and app.find_child("ChapterPreviews",true,false)==null,"release menu hides development entries")
+	check(app.theme.default_font.resource_path=="res://assets/fonts/NotoSansCJKsc-Regular.otf","packed Chinese font dependency")
+	check(app._ready_ok and app._store.entries.size() == 17, "packed catalog and seventeen definitions load")
 	check(not FileAccess.file_exists("res://docs/product.md") and not FileAccess.file_exists("res://tests/ui_harness.gd") and not FileAccess.file_exists("res://tools/verify_project.ps1"), "developer files excluded from pack")
 	check(app._store.save_settings({"free_select": true}).ok, "packed settings writable in isolated storage")
+	app._open_level(0)
+	await process_frame
+	await process_frame
+	var first_page: Control = app._game
+	var first_hash: String = Rules.fingerprint(first_page._session.state)
+	check(first_page._lesson.text.contains("方向键"),"packed concise first-use teaching")
+	check(first_page._board._viewport.size.x >= int(first_page._board.size.x*first_page._board._render_density.x),"packed native physical board pixels")
+	first_page._preview_direction("R")
+	var first_report: Dictionary = first_page._predictor._cached.duplicate(true)
+	check(Rules.fingerprint(first_page._session.state)==first_hash and first_page._session.history.is_empty(),"packed preview is read only")
+	await _command(first_page,{"type":"move","direction":"R"})
+	check(Rules.fingerprint(first_page._session.state)==Rules.fingerprint(first_report.final_state) and first_page._lesson.text.contains("Z"),"packed predicted push and tutorial feedback")
+	await _press(KEY_Z)
+	first_page._toggle_help()
+	await _press(_direction(first_page,"D"))
+	check(Rules.fingerprint(first_page._session.state)==first_hash,"packed drawer blocks board input")
+	await _press(KEY_ESCAPE)
+	check(not first_page._drawer_backdrop.visible,"packed drawer Esc closes")
+	if args.has("--chapter02-report"):
+		var chapter02: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[args.find("--chapter02-report") + 1]))
+		for index: int in range(3,6):
+			app._open_level(index)
+			await process_frame
+			var id: String = app._store.entries[index].id
+			for command: Dictionary in chapter02[id].commands: await _command(app._game,command)
+			check(app._game._session.state.completed and app._game._session.state.action_count == chapter02[id].actions,"packed chapter02 new controls " + id)
+	app._open_level(9)
+	if args.has("--chapter03-report"):
+		var chapter03: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[args.find("--chapter03-report") + 1]))
+		for index: int in range(6,9):
+			app._open_level(index)
+			await process_frame
+			var id: String = app._store.entries[index].id
+			for command: Dictionary in chapter03[id].commands: await _command(app._game,command)
+			check(app._game._session.state.completed,"packed chapter03 new controls " + id)
+	if args.has("--chapter04-reports"):
+		var reports_directory: String = args[args.find("--chapter04-reports") + 1]
+		for index: int in range(9,12):
+			app._open_level(index)
+			await process_frame
+			var id: String = app._store.entries[index].id
+			var report: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(reports_directory.path_join(id + "-witness.json")))
+			for command: Dictionary in report.commands: await _command(app._game,command)
+			check(app._game._session.state.completed,"packed chapter04 new controls " + id)
 	app._open_level(9)
 	await process_frame
 	for index: int in range(7): await _command(app._game, chapter.commands[index])
@@ -56,6 +102,19 @@ func _run() -> void:
 	app._open_editor()
 	await process_frame
 	var editor: Control = app._editor
+	check(editor._scroll is MarginContainer,"packed editor uses fixed workspace")
+	var stroke_before: String = Codec.canonical(editor.document.export_definition())
+	editor.document.begin_stroke()
+	editor.document.place(Vector3i(6,3,0),"wall")
+	check(editor.document.cancel_stroke() and Codec.canonical(editor.document.export_definition())==stroke_before,"packed cancel stroke preserves draft")
+	var incomplete_actor: Array = editor.document.definition.actors[0].position
+	editor.document.place(Vector3i(incomplete_actor[0],incomplete_actor[1],incomplete_actor[2]),"air")
+	editor._refresh()
+	editor._view._inspect_at(Vector2(20,20))
+	check(editor.document.definition.actors.is_empty() and not editor.document.validate().ok,"packed incomplete actor draft preview safe")
+	editor._load_level(JSON.parse_string(stroke_before))
+
+
 	editor._import_path("res://data/demos/tagged_goals_demo.json")
 	check(editor.document.validate().ok, "packed editor imports bundled tagged JSON")
 	var draft: String = Codec.canonical(editor.document.export_definition())
@@ -80,7 +139,7 @@ func _run() -> void:
 	if app._game != null:
 		var start: String = Rules.fingerprint(app._game._session.state)
 		await _command(app._game, {"type": "move", "direction": "U"})
-		check(Rules.fingerprint(app._game._session.state) == start and app._game._status.text.contains("搬运力量"), "packed heavy push rejects atomically")
+		check(Rules.fingerprint(app._game._session.state) == start and app._game._status.text.contains("力量不足"), "packed heavy push rejects atomically")
 		for command: Dictionary in weight_commands: await _command(app._game, command)
 		check(app._game._session.state.completed and app._game._session.state.action_count == 3, "packed magnet transports heavy cargo")
 	else: check(false, "packed weighted JSON and scripts available")
@@ -99,6 +158,82 @@ func _run() -> void:
 	await process_frame
 	for command: Dictionary in weight_commands: await _command(editor._game, command)
 	check(editor._game._session.state.completed, "packed combined weight and label rules complete")
+	if args.has("--power-report"):
+		var power: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[args.find("--power-report") + 1]))
+		app._show_menu()
+		app._open_height_demo("power_resources_demo")
+		await process_frame
+		for index: int in range(power.commands.size()):
+			await _command(app._game, power.commands[index])
+			if index == 1:
+				check(app._game._session.state.power_boost[app._game._session.state.active_actor_id] and not app._game._session.state.collected_pickups.is_empty(), "packed pickup and boost state")
+		check(app._game._session.state.completed and app._game._session.state.item_use_count == 1 and app._game._session.state.push_count == power.pushes, "packed powered heavy push completes")
+	if args.has("--climb-report"):
+		var climb_report: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[args.find("--climb-report") + 1]))
+		app._show_menu()
+		app._open_height_demo("contextual_climbing_demo")
+		await process_frame
+		var climb_start: String = Rules.fingerprint(app._game._session.state)
+		var reached_height: bool = false
+		for command: Dictionary in climb_report.commands:
+			await _command(app._game, command)
+			reached_height = reached_height or app._game._session.state.actors[app._game._session.state.active_actor_id].z > 0
+		check(reached_height and app._game._session.state.completed and app._game._session.state.push_count == climb_report.pushes, "packed direction-only pushing and climbing complete")
+		for command: Dictionary in climb_report.commands: await _press(KEY_Z)
+		check(Rules.fingerprint(app._game._session.state) == climb_start, "packed contextual movement full undo")
+		app._show_menu()
+		app._open_editor()
+		await process_frame
+		editor = app._editor
+		editor._import_path("res://data/demos/contextual_climbing_demo.json")
+		var climb_draft: String = Codec.canonical(editor.document.export_definition())
+		check(editor.document.validate().ok and not editor.document.export_definition().ladders.is_empty(), "packed editor loads ladder schema")
+		var climb_export: String = directory.path_join("climbing-exported.json")
+		editor._export_path(climb_export)
+		editor._import_path(climb_export)
+		check(Codec.canonical(editor.document.export_definition()) == climb_draft, "packed ladder JSON roundtrip exact")
+	if args.has("--station-report"):
+		var station_report: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[args.find("--station-report") + 1]))
+		app._show_menu()
+		app._open_height_demo("explicit_controls_demo")
+		await process_frame
+		var station_start: String = Rules.fingerprint(app._game._session.state)
+		for command: Dictionary in station_report.commands: await _command(app._game, command)
+		check(app._game._session.state.completed and app._game._session.state.action_count == station_report.actions, "packed explicit controls keyboard witness")
+		for command: Dictionary in station_report.commands: await _press(KEY_Z)
+		check(Rules.fingerprint(app._game._session.state) == station_start, "packed station transaction undo")
+		app._show_menu()
+		app._open_editor()
+		await process_frame
+		editor = app._editor
+		editor._import_path("res://data/demos/explicit_controls_demo.json")
+		var station_draft: String = Codec.canonical(editor.document.export_definition())
+		check(editor.document.validate().ok and not editor.document.export_definition().stations.is_empty(), "packed editor loads stations")
+		var station_export: String = directory.path_join("stations-exported.json")
+		editor._export_path(station_export)
+		editor._import_path(station_export)
+		check(Codec.canonical(editor.document.export_definition()) == station_draft, "packed station JSON roundtrip")
+	if args.has("--auto-report"):
+		var auto_report: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[args.find("--auto-report") + 1]))
+		app._show_menu()
+		app._open_height_demo("automatic_mechanisms_demo")
+		await process_frame
+		var auto_start: String = Rules.fingerprint(app._game._session.state)
+		for command: Dictionary in auto_report.commands: await _command(app._game, command)
+		check(app._game._session.state.completed and app._game._session.state.action_count == auto_report.actions,"packed automatic mechanisms complete without confirmation")
+		for command: Dictionary in auto_report.commands: await _press(KEY_Z)
+		check(Rules.fingerprint(app._game._session.state)==auto_start,"packed automatic chain full undo")
+		app._show_menu()
+		app._open_editor()
+		await process_frame
+		editor = app._editor
+		editor._import_path("res://data/demos/automatic_mechanisms_demo.json")
+		var auto_draft: String = Codec.canonical(editor.document.export_definition())
+		check(editor.document.validate().ok,"packed automatic editor schema")
+		var auto_export: String = directory.path_join("automatic-exported.json")
+		editor._export_path(auto_export)
+		editor._import_path(auto_export)
+		check(Codec.canonical(editor.document.export_definition())==auto_draft,"packed automatic JSON roundtrip")
 	app.queue_free()
 	await process_frame
 	await _spawn()
@@ -107,6 +242,42 @@ func _run() -> void:
 	var listed: Dictionary = app._editor.repository.list_levels()
 	check(listed.ok and listed.entries.size() == 1 and not app._editor.repository.best_label(listed.entries[0]).is_empty(), "packed custom level and actual score persist")
 	check(app._store.has_resume(), "custom play preserves formal resume")
+	app.queue_free()
+	await process_frame
+	await _spawn()
+	for n: int in range(1,6):
+		app._open_level(n+11)
+		await process_frame
+		var id: String = "c05_%02d" % n
+		var fifth: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[args.find("--chapter05-reports")+1].path_join(id+"-witness.json") if args.has("--chapter05-reports") else "res://docs/chapter05/"+id+"-witness.json"))
+		check(app._game._rules_intro.visible,"packed fifth rules "+id)
+		for action: Dictionary in fifth.commands: await _command(app._game,action)
+		check(app._game._session.state.completed and app._store.is_completed(n+11),"packed fifth completion "+id)
+	app._show_finished("c05")
+	await process_frame
+	var has_next: bool = false
+	for node: Node in app.find_children("*","Button",true,false):
+		if node.text=="进入下一章": has_next=true
+	check(not has_next,"packed final chapter has no next")
+	app.queue_free()
+	await process_frame
+	await _spawn()
+	app._open_level(0)
+	await process_frame
+	for i: int in range(600):
+		check(app._active_session.perform({"type":"move","direction":"U" if i%2==0 else "D"}).accepted,"packed long-session move")
+	app._game._refresh()
+	app._save_timer.stop()
+	var dispatch: Array = []
+	for i: int in range(3):
+		var start: int = Time.get_ticks_usec()
+		app._save_in_background()
+		dispatch.append((Time.get_ticks_usec()-start)/1000.0)
+		while app._background_save.is_busy(): await process_frame
+	check(app._store.restore_session().session.commands.size()==600,"packed background save resumes all commands")
+	check(app._active_session.perform({"type":"move","direction":"U"}).accepted,"packed last movement before exit")
+	check(app._persist_active() and app._store.restore_session().session.commands.size()==601,"packed exit barrier keeps latest movement")
+	print("PACKED_BACKGROUND_DISPATCH_MS ",dispatch)
 	app.queue_free()
 	await process_frame
 	print("PACKED_BUILD: %d checks, %d failures; isolated=%s" % [checks, failures, directory])
@@ -131,12 +302,16 @@ func _direction(page: Control, direction: String) -> Key:
 
 func _command(page: Control, command: Dictionary) -> void:
 	if command.type == "move": await _press(_direction(page, command.direction))
+	elif command.type == "operate": await _press(KEY_E)
+	elif command.type == "power_push":
+		await _press(KEY_E)
+		if page._modal == "choose": await _press(KEY_E)
 	else:
 		await _press(KEY_E)
 		if page._modal == "choose":
 			await _press(_direction(page, command.direction))
 			await _press(KEY_E)
-	if page._modal in ["bomb", "action"]: await _press(KEY_E)
+	if page._modal in ["bomb", "action"]: await _press(KEY_ENTER if page._session.definition.required_features.has("explicit_controls") else KEY_E)
 
 func check(ok: bool, label: String) -> void:
 	checks += 1

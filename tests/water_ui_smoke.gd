@@ -26,8 +26,8 @@ func _run() -> void:
 	var page: Control = app._game
 	await capture("initial")
 	var initial: String = Rules.fingerprint(page._session.state)
-	check(page._board._entities["boxes:water"].get_node("Water").visible, "water icon distinct")
-	check(not page._board._entities["boxes:cargo"].get_node("Water").visible, "ordinary crate no water badge")
+	check(page._board._entities["boxes:water"].get_node("Art").get_meta("family")=="water", "water icon distinct")
+	check(page._board._entities["boxes:cargo"].get_node("Art").get_meta("family")!="water", "ordinary crate no water badge")
 	await Harness.command(self, page, {"type":"move", "direction":"R"})
 	check(page._session.state.cell_overrides.main.get(Vector3i(4,3,0)) == "stone", "contact cools hot step")
 	check(page._session.state.boxes.water == Vector3i(3,3,0), "source water box preserved")

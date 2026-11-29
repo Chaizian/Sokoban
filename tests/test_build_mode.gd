@@ -15,7 +15,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var doc := Document.new()
-	doc.new_level()
+	doc.new_level(9, 7, false, false, false)
 	var before: Dictionary = doc.export_definition()
 	doc.begin_stroke()
 	for x: int in range(2, 7):
@@ -31,7 +31,7 @@ func _run() -> void:
 	doc.place(Vector3i(-1, 3, 0), "wall")
 	doc.end_stroke()
 	check(doc.undo() and doc.export_definition() == before, "empty/failed stroke no history")
-	doc.new_level()
+	doc.new_level(9, 7, false, false, false)
 	for tool: String in ["actor", "box", "goal", "rock", "jet"]:
 		check(doc.place(Vector3i(4, 3, 0), tool).ok, "place " + tool)
 		check(not doc.place(Vector3i(4, 3, 0), tool).changed, "idempotent " + tool)
@@ -81,7 +81,7 @@ func _run() -> void:
 	root.add_child(page)
 	await process_frame
 	await process_frame
-	check(page._grid is Canvas and page._palette_buttons.size() == 24, "graphical canvas palette integrated")
+	check(page._grid is Canvas and page._palette_buttons.size() == 33, "graphical canvas palette integrated")
 	page._palette_buttons[2].pressed.emit()
 	check(page._tool.selected == 2 and page._palette_buttons[2].button_pressed, "palette selection synchronized")
 	page._paint(Vector3i(2, 3, 0))

@@ -52,6 +52,13 @@ static func content_hash(definition: Dictionary) -> String:
 		data["weighted_box_rules"] = {"revision": 1, "weight": [1, 2], "base_strength": [1, 2], "hand_push": "single_unglued_weight_le_strength", "group_hand_push": "requires_transport", "spring_mass": "sum_members", "magnet_strength": "independent", "automatic_climb": false}
 	if definition.required_features.has("tagged_goals"):
 		data["tagged_goal_rules"] = {"revision": 1, "tags": ["neutral", "circle", "triangle", "square"], "matching": "exact", "neutral_wildcard": false, "wrong_box": "passable"}
+	if definition.required_features.has("power_resources"):
+		data["power_resource_rules"] = {"revision": 1, "charge_cost": 1, "consume": "successful_heavy_push", "pickup": "final_actor_landing", "capacity": 9}
+	if definition.required_features.has("contextual_climbing"):
+		data["ladders"] = definition.ladders.duplicate(true)
+		data["contextual_climbing_rules"] = {"revision": 1, "box": "fixed_terrain_behind_only", "wall": "ladder_face_and_top", "explicit_climb": false}
+	if definition.required_features.has("automatic_mechanisms"):
+		data["automatic_rules"] = {"revision":1,"budget":256,"glue":"clockwise_double_slots","magnet":"supported_continuous_conflict_cancel","actor_field":"transparent_occupied_cell_blocks_cargo","safety":"transaction_reject"}
 	return canonical(data).sha256_text()
 
 static func canonical(value: Variant) -> String:

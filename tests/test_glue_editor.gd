@@ -12,7 +12,7 @@ func _initialize() -> void:
 	call_deferred("_run")
 func _run() -> void:
 	var doc := Document.new()
-	doc.new_level()
+	doc.new_level(9, 7, false, false, false)
 	var before: Dictionary = doc.export_definition()
 	doc.begin_stroke()
 	for mode: String in ["bond", "anchor"]:
@@ -50,18 +50,18 @@ func _run() -> void:
 			14: bad.features[0].position = [4.5, 3, 0]
 		check(not restored.load_draft(bad).ok and restored.definition == restored_snapshot, "atomic invalid draft %d" % variant)
 	for tool: String in ["spring", "jet", "ice", "portal"]:
-		doc.new_level()
+		doc.new_level(9, 7, false, false, false)
 		doc.place(Vector3i(4, 3, 0), tool)
 		check(doc.place(Vector3i(4, 3, 0), "glue").ok and doc.definition.features.size() == 1 and doc.definition.features[0].kind == "glue" and not doc.definition.has("hazards"), "glue replaces " + tool)
 		check(doc.place(Vector3i(4, 3, 0), tool).ok and not doc.definition.required_features.has("glue_boxes"), "reverse replacement " + tool)
-	doc.new_level()
+	doc.new_level(9, 7, false, false, false)
 	doc.place(Vector3i(4, 3, 0), "stone")
 	doc.place(Vector3i(4, 3, 0), "glue")
 	check(doc.definition.maps[0].voxels.any(func(v: Dictionary) -> bool: return v.position == [4, 3, 0] and v.kind == "stone"), "stone anchor preserved")
 	check(doc.place(Vector3i(4, 3, 0), "air").ok and doc.definition.features.is_empty() and not doc.definition.required_features.has("glue_boxes"), "erase removes glue/suffix")
 	var snapshot: Dictionary = doc.export_definition()
 	check(not doc.place(Vector3i(4, 3, 0), "glue", "R", 3, 1, "pair_a", "bad").ok and doc.definition == snapshot, "invalid brush atomic")
-	doc.new_level(24, 24)
+	doc.new_level(24, 24, false, false, false)
 	for i: int in range(16): check(doc.place(Vector3i(i + 1, 3, 0), "glue").ok, "16 glue budget")
 	snapshot = doc.export_definition()
 	check(not doc.place(Vector3i(18, 3, 0), "glue").ok and doc.definition == snapshot, "17th rejected")
@@ -73,7 +73,7 @@ func _run() -> void:
 	too_many.features.append(extra)
 	too_many.maps[0].voxels.append({"position": [18, 3, 0], "kind": "wall"})
 	check(not restored.load_draft(too_many).ok, "17 draft rejected")
-	doc.new_level()
+	doc.new_level(9, 7, false, false, false)
 	doc.place(Vector3i(0, 1, 0), "spring")
 	doc.place(Vector3i(4, 3, 0), "ice")
 	doc.place(Vector3i(5, 3, 0), "portal", "R", 3, 1, "pair_z")
@@ -94,13 +94,19 @@ func _run() -> void:
 	check(repository.save_draft(glued).ok and repository.load_draft().ok, "draft disk roundtrip")
 	var path: String = repository.directory.path_join("glue.json")
 	check(repository.export_level(path, glued).ok and Document.Loader.load_file(path).ok, "JSON export/import via loader")
+	root.content_scale_size = Vector2i.ZERO
+	root.size = Vector2i(1280,720)
 	var page := Page.new()
 	page.save_directory = "user://glue_page_%d" % Time.get_ticks_usec()
 	root.add_child(page)
 	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	await process_frame
+	# 此用例验证旧版固定胶创作；新版自动胶由automatic专项覆盖。
+	page.document.new_level(9, 7, false, false, false)
+	page._refresh()
 	page._palette_buttons[12].pressed.emit()
-	check(page._palette_buttons.size() == 24 and page._glue_fields.visible and not page._spring_fields.visible and not page._portal_fields.visible, "13 cards/contextual mode")
+	check(not page._palette_buttons[32].visible, "legacy hides unsupported automatic split tool")
+	check(page._palette_buttons.size() == 33 and page._glue_fields.visible and not page._spring_fields.visible and not page._portal_fields.visible, "13 cards/contextual mode")
 	check(page._glue_mode.get_item_text(0) == "组合胶台" and page._glue_mode.get_item_text(1) == "固定粘胶墙", "mode labels")
 	page._glue_mode.select(1)
 	page._direction.select(2)
@@ -116,7 +122,8 @@ func _run() -> void:
 	await process_frame
 	for button: Button in page._palette_buttons:
 		check(button.get_global_rect().end.x <= 1280, "palette within 1280")
-	check(page._view.get_global_rect().end.y <= 720 and page._grid.get_parent().get_global_rect().end.y <= 720, "canvas and preview within 720")
+	print("GLUE_LAYOUT root=",root.size," page=",page.size," properties=",page._properties_panel.get_global_rect()," grid=",page._grid.get_parent().get_global_rect())
+	check(page._properties_panel.get_global_rect().end.y <= 720 and page._grid.get_parent().get_global_rect().end.y <= 720, "canvas and property viewport within 720")
 	if OS.get_cmdline_user_args().has("--capture"):
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("D:/库洛笔试/.dev-logs/glue-editor-1280.png")

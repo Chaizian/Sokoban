@@ -28,8 +28,8 @@ func _run() -> void:
 	directory = ProjectSettings.globalize_path("res://../.dev-logs/c04_campaign_ui_%d" % Time.get_ticks_usec())
 	await _spawn()
 	if OS.get_cmdline_user_args().has("--minimum"): root.size = Vector2i(960, 540)
-	check(app._store.entries.size() == 12, "formal catalog contains twelve levels")
-	if app._store.entries.size() != 12:
+	check(app._store.entries.size() == 17, "formal catalog contains seventeen levels")
+	if app._store.entries.size() != 17:
 		await _finish()
 		return
 	check(not app._store.is_unlocked(9) and not app._store.is_unlocked(10) and not app._store.is_unlocked(11), "fourth chapter initially locked")
@@ -111,7 +111,7 @@ func _run() -> void:
 		else:
 			await _click("完成本章")
 	check(resumed_element, "checkpoint contains actual elemental change")
-	check(_text("第四章完成") and _text("已完成 3 / 3") and _button("进入下一章") == null, "fourth ending has own count and no out-of-range next chapter")
+	check(_text("第四章完成") and _text("已完成 3 / 3") and _button("进入下一章") != null, "fourth ending offers fifth chapter")
 	check(not app._store.has_resume(), "completion clears resume")
 	await _capture("ending")
 	await _click("重玩与查看成绩")

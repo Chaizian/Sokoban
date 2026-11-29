@@ -3,13 +3,15 @@
   "ruleset": "sokoban",
   "rules_version": 2,
   "id": "c04_01",
-  "revision": 1,
+  "revision": 3,
   "title": "先造路，再拆支撑",
   "required_features": [
     "voxel_grid",
     "voxel_height",
     "water_elements",
-    "fire_elements"
+    "fire_elements",
+    "contextual_climbing",
+    "automatic_mechanisms"
   ],
   "root_map_id": "main",
   "maps": [
@@ -1258,11 +1260,13 @@
     }
   },
   "metadata": {
-    "lesson": "水箱先冷却唯一货运桥，再作火箱临时支撑；火箱融掉高货支撑，保留并最后交付。",
+    "lesson": "水箱先冷却唯一货运桥，再作火箱临时支撑；火箱融掉高货支撑，保留并最后交付。。机关满足条件自动结算；爆破点E直接引爆，无需Enter确认。危险移动会被阻挡，可用Z撤销有效动作。",
     "hints": [
       "西侧两个目标共享一格桥，先冷却它。",
       "水箱留在东侧低槽尽头，供火箱暂存；先运普通货箱。",
-      "水箱右推两次；绕到火箱南侧上推两次；从东侧把落下的货箱左推四次，最后回收火箱。"
+      "水箱右推两次；松开方向键，再向下自动登上石台。绕到火箱南侧上推两次，再从东侧把货箱左推四次，最后回收火箱。"
     ]
-  }
+  },
+  "ladders": [],
+  "stations": []
 }

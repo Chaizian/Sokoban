@@ -10,6 +10,8 @@ const UiStyle = preload("res://scripts/ui/ui_style.gd")
 const BoardView = preload("res://scripts/ui/board_view_3d.gd")
 const Feedback = preload("res://scripts/ui/action_feedback.gd")
 const Controls = preload("res://scripts/ui/context_controls.gd")
+const Predictor = preload("res://scripts/ui/command_preview.gd")
+const Guide = preload("res://scripts/ui/tutorial_guide.gd")
 const GoalRules = preload("res://scripts/core/goal_rules.gd")
 const LEVEL_PATH: String = "res://data/levels/c01_01.json"
 const TEXT: Dictionary = {
@@ -28,7 +30,24 @@ var demo_mode: bool = false
 var editor_mode: bool = false
 var chapter_title: String = "第一章 · 仓库作业"
 var demo_title: String = "机制验证 · 技术演示"
+var _statistics_details: Label
+var _save_warning: Label
+var _inspection_card: PanelContainer
+var _inspection_title: Label
+var _inspection_body: Label
+var _goal_progress: Label
+var _drawer_backdrop: ColorRect
+var _drawer_panel: PanelContainer
+var _camera_panel: VBoxContainer
+var _predictor := Predictor.new()
+var _prediction_active: bool = false
+var _previous_status: String = ""
+var _guide := Guide.new()
+var _tutorial_button: Button
+var _tutorial_skipped: bool = false
+var _rules_review: bool = false
 var _controls_hint: Label
+var _quick_controls: Label
 var _match_hint: Label
 var _pending_bomb: Dictionary = {}
 var level_number: int = 1
@@ -54,7 +73,9 @@ var _replay_button: Button
 var _retry_button: Button
 var _hint_index: int = 0
 var _camera_guide: Label
+var _rules_intro: Label
 var _lesson: Label
+var _lesson_details: Label
 var _walls_button: Button
 var _help_details: VBoxContainer
 var _help_toggle: Button
@@ -71,89 +92,176 @@ func _ready() -> void:
 
 func _build_ui() -> void:
 	theme = UiStyle.create_theme()
-	var background: ColorRect = ColorRect.new()
+	var background := ColorRect.new()
 	background.color = Color("111d26")
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(background)
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var margin: MarginContainer = MarginContainer.new()
+	var margin := MarginContainer.new()
 	add_child(margin)
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side: String in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 20)
-	var column: VBoxContainer = VBoxContainer.new()
-	column.add_theme_constant_override("separation", 10)
+	for side: String in ["left", "right", "top", "bottom"]: margin.add_theme_constant_override("margin_" + side, 16)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
 	margin.add_child(column)
 	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 20)
+	header.add_theme_constant_override("separation", 16)
 	column.add_child(header)
-	_label(header, "关卡编辑器 · 试玩" if editor_mode else (demo_title if demo_mode else chapter_title), 18, Color("efba62"))
-	var header_space := Control.new()
-	header_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(header_space)
-	_stats = _label(header, "总动作 0   /   移动 0   /   推动 0", 18)
-	_title = _label(column, TEXT.intro, 28)
-	var body: HBoxContainer = HBoxContainer.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 24)
-	column.add_child(body)
+	var identity := VBoxContainer.new()
+	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	identity.add_theme_constant_override("separation", 2)
+	header.add_child(identity)
+	_label(identity, "关卡编辑器 · 试玩" if editor_mode else (demo_title if demo_mode else chapter_title), 15, Color("efba62"))
+	_title = _label(identity, "", 24)
+	_title.clip_text = true
+	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_stats = _label(header, "移动 0 / 推动 0", 16)
+	_stats.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_stats.custom_minimum_size.x = 230
+	var objective := HBoxContainer.new()
+	objective.custom_minimum_size.y = 32
+	objective.add_theme_constant_override("separation", 16)
+	column.add_child(objective)
+	_goal_progress = _label(objective, "目标 0 / 0", 18, Color("91dfc6"))
+	_match_hint = _label(objective, "", 18, Color("91dfc6"))
+	_match_hint.hide()
+	_rules_intro = _label(column, "", 16, Color("efba62"))
+	_rules_intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_lesson = _label(objective, "", 18)
+	_lesson.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_lesson.clip_text = true
+	_lesson.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_lesson.tooltip_text = "本关完整规则可随时在“操作与图例”重看；解谜帮助请用“提示”。"
+	_tutorial_button = _button(objective, "略过教学", func() -> void:
+		_tutorial_skipped = not _tutorial_skipped
+		_rules_review = not _tutorial_skipped
+		_refresh_guidance())
+	_tutorial_button.add_theme_font_size_override("font_size",14)
+	for button_state: String in ["normal","hover","pressed","disabled","focus"]:
+		var compact: StyleBoxFlat = _tutorial_button.get_theme_stylebox(button_state,"Button").duplicate()
+		compact.content_margin_top = 3
+		compact.content_margin_bottom = 3
+		_tutorial_button.add_theme_stylebox_override(button_state,compact)
+	_tutorial_button.tooltip_text = "只隐藏教学短句；目标、危险与交互状态仍然显示。"
 	_board = BoardView.new()
 	_board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_board.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_child(_board)
-	var help_scroll: ScrollContainer = ScrollContainer.new()
-	help_scroll.custom_minimum_size.x = 292
-	help_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	body.add_child(help_scroll)
-	var help: VBoxContainer = VBoxContainer.new()
-	help.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	help.add_theme_constant_override("separation", 12)
-	var help_panel := PanelContainer.new()
-	help_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	help_scroll.add_child(help_panel)
-	help_panel.add_child(help)
-	_label(help, "本关思路", 20, Color("efba62"))
-	_lesson = _label(help, "", 18, Color("79dbc5"))
-	_lesson.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_lesson.custom_minimum_size.x = 250
-	_controls_hint = _label(help, "方向键 / WASD 移动\nZ 撤销 · X 回退 · H 提示", 17)
-	_match_hint = _label(help, "", 18, Color("79dbc5"))
-	_match_hint.hide()
-	_context_hint = _label(help, "", 18, Color("efba62"))
-	_context_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_label(help, "观察地图", 18, Color("efba62"))
-	var camera_buttons := HBoxContainer.new()
-	help.add_child(camera_buttons)
-	_button(camera_buttons, "左转 [", func() -> void: _change_camera(-1))
-	_button(camera_buttons, "右转 ]", func() -> void: _change_camera(1))
-	var camera_modes := HBoxContainer.new()
-	help.add_child(camera_modes)
-	_button(camera_modes, "俯视 V", _toggle_top_view)
-	_button(camera_modes, "复位 C", _reset_camera)
-	_walls_button = _button(help, "完整墙 B", _toggle_walls)
-	_camera_guide = _label(help, "", 16, Color("95a9b6"))
-	_camera_guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_camera_guide.custom_minimum_size.x = 275
-	_board.camera_changed.connect(_update_camera_guide)
-	_help_toggle = _button(help, "操作与图例 ＋", _toggle_help)
-	_help_details = VBoxContainer.new()
-	_help_details.add_theme_constant_override("separation", 12)
-	help.add_child(_help_details)
-	_label(_help_details, TEXT.help, 17)
-	_label(_help_details, TEXT.legend, 17)
-	_help_details.hide()
-	_status = _label(column, "准备就绪：观察目标，再开始搬运。")
-	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var toolbar: HBoxContainer = HBoxContainer.new()
-	toolbar.add_theme_constant_override("separation", 10)
+	column.add_child(_board)
+	_inspection_card = PanelContainer.new()
+	_inspection_card.custom_minimum_size.x = 290
+	_inspection_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_board.add_child(_inspection_card)
+	var inspection_text := VBoxContainer.new()
+	inspection_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_inspection_card.add_child(inspection_text)
+	_inspection_title = _label(inspection_text,"",18,Color("efba62"))
+	_inspection_body = _label(inspection_text,"",16)
+	_inspection_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_inspection_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_inspection_body.custom_minimum_size.x = 260
+	_inspection_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_inspection_card.hide()
+	_board.inspected.connect(_show_inspection)
+	_board.direction_previewed.connect(_hover_prediction)
+
+	var feedback_row := HBoxContainer.new()
+	feedback_row.add_theme_constant_override("separation", 16)
+	column.add_child(feedback_row)
+	_status = _label(feedback_row, "准备就绪：观察目标，再开始搬运。", 16)
+	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_status.clip_text = true
+	_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_context_hint = _label(feedback_row, "", 17, Color("efba62"))
+	_save_warning = _label(column,"",16,Color("efba62"))
+	_save_warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_save_warning.max_lines_visible = 2
+	_save_warning.hide()
+	var toolbar := HBoxContainer.new()
+	toolbar.add_theme_constant_override("separation", 8)
 	column.add_child(toolbar)
 	_undo_button = _button(toolbar, "撤销 Z", _undo)
-	_rewind_button = _button(toolbar, "回退关键动作 X", _rewind)
+	_undo_button.theme_type_variation = "PrimaryButton"
 	_restart_button = _button(toolbar, "重开 R", _request_restart)
 	_pause_button = _button(toolbar, "暂停 Esc", _toggle_pause)
 	_button(toolbar, "提示 H", _show_hint)
+	_help_toggle = _button(toolbar, "操作与图例 ＋", _toggle_help)
+	_button(toolbar, "观察地图", _toggle_observation)
 	_retry_button = _button(toolbar, "重试保存", func() -> void: navigation_requested.emit("retry_save"))
 	_retry_button.hide()
+	_quick_controls = _label(toolbar, "方向移动 · Z 撤销", 15, Color("9aaebb"))
+	_quick_controls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_quick_controls.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_quick_controls.custom_minimum_size.x = 110
+	# 抽屉覆盖在棋盘上，不改变棋盘取景；遮罩隔离鼠标与键盘输入。
+	_drawer_backdrop = ColorRect.new()
+	_drawer_backdrop.color = Color(0.03,0.07,0.10,0.25)
+	add_child(_drawer_backdrop)
+	_drawer_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_drawer_panel = PanelContainer.new()
+	_drawer_backdrop.add_child(_drawer_panel)
+	_drawer_panel.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+	_drawer_panel.offset_left = -352
+	_drawer_panel.offset_right = -16
+	_drawer_panel.offset_top = 80
+	_drawer_panel.offset_bottom = -80
+	var drawer_column := VBoxContainer.new()
+	_drawer_panel.add_child(drawer_column)
+	_button(drawer_column, "关闭 ×  /  Esc", _close_drawer)
+	var drawer_scroll := ScrollContainer.new()
+	drawer_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	drawer_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	drawer_column.add_child(drawer_scroll)
+	var drawer_body := VBoxContainer.new()
+	drawer_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	drawer_scroll.add_child(drawer_body)
+	_help_details = VBoxContainer.new()
+	_help_details.add_theme_constant_override("separation", 12)
+	drawer_body.add_child(_help_details)
+	_label(_help_details, "操作与规则", 22, Color("efba62"))
+	_lesson_details = _label(_help_details, "", 17, Color("91dfc6"))
+	_lesson_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_lesson_details.custom_minimum_size.x = 280
+	_controls_hint = _label(_help_details, "", 17)
+	_controls_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_controls_hint.custom_minimum_size.x = 280
+	_statistics_details = _label(_help_details,"",16,Color("9aaebb"))
+	_statistics_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_statistics_details.custom_minimum_size.x = 280
+	_label(_help_details, TEXT.legend, 16)
+	_rewind_button = _button(_help_details, "回退关键动作 X", _rewind)
+	_camera_panel = VBoxContainer.new()
+	_camera_panel.add_theme_constant_override("separation", 12)
+	drawer_body.add_child(_camera_panel)
+	_label(_camera_panel, "观察地图", 22, Color("efba62"))
+	_label(_camera_panel,"下一步预览（只观察）",16)
+	var preview_row := HBoxContainer.new()
+	_camera_panel.add_child(preview_row)
+	for direction: String in ["U","D","L","R"]:
+		var symbol: String = {"U":"↑","D":"↓","L":"←","R":"→"}[direction]
+		_button(preview_row,symbol,func() -> void:
+			_close_drawer()
+			_preview_direction(_board.screen_direction(direction)))
+
+	var turns := HBoxContainer.new()
+	_camera_panel.add_child(turns)
+	_button(turns, "左转 [", func() -> void: _change_camera(-1))
+	_button(turns, "右转 ]", func() -> void: _change_camera(1))
+	var modes := HBoxContainer.new()
+	_camera_panel.add_child(modes)
+	_button(modes, "俯视 V", _toggle_top_view)
+	_button(modes, "复位 C", _reset_camera)
+	_walls_button = _button(_camera_panel, "完整墙 B", _toggle_walls)
+	_camera_guide = _label(_camera_panel, "", 16, Color("95a9b6"))
+	_camera_guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_camera_guide.custom_minimum_size.x = 280
+	_board.camera_changed.connect(_update_camera_guide)
+	_drawer_backdrop.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and not _drawer_panel.get_global_rect().has_point(event.global_position):
+			_close_drawer()
+			_drawer_backdrop.accept_event())
+	for control: Node in _drawer_panel.find_children("*","Button",true,false): control.focus_mode = Control.FOCUS_ALL
+	_close_drawer()
 	_overlay = ColorRect.new()
 	_overlay.color = Color(0.03, 0.07, 0.10, 0.72)
 	_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -217,19 +325,27 @@ func _load_level() -> void:
 	if _session == null:
 		_session = GameSession.new()
 		_session.configure(result.definition)
-	_lesson.text = str(_session.definition.get("metadata", {}).get("lesson", _session.definition.get("metadata", {}).get("description", "")))
+	_lesson_details.text = str(_session.definition.get("metadata", {}).get("lesson", _session.definition.get("metadata", {}).get("description", "")))
+	var rules: PackedStringArray = Guide.rules_for(_session.definition)
+	if not rules.is_empty(): _lesson_details.text = "本关规则（随时重看）\n• " + "\n• ".join(rules) + "\n\n" + _lesson_details.text
+	var summary: String = _lesson_details.text.get_slice("。", 0).strip_edges()
+	_lesson.text = summary.left(52) + ("…" if summary.length() > 52 else ("。" if not summary.is_empty() else ""))
 	_controls_hint.text = "方向键 / WASD 移动\nZ 撤销 · X 回退 · H 提示"
 	if _session.definition.required_features.has("tagged_goals"):
 		_controls_hint.text += "\n箱顶与目标图形相同才能归位\n错配可继续推，不会锁住箱子"
 	if _session.definition.required_features.has("weighted_boxes"):
 		var strength: int = int(_session.definition.actors[0].base_strength)
 		_controls_hint.text += "\n当前搬运力量 %d · 普通箱重1 / 重箱重2\n力量不足时借用机关；胶组需整体运输" % strength
-	if _session.definition.required_features.has("voxel_height"):
+	if _session.definition.required_features.has("contextual_climbing"):
+		_controls_hint.text += "\n固定挡块前按方向登箱顶\n墙梯沿标示方向进入 · E 仅机关"
+	elif _session.definition.required_features.has("voxel_height"):
 		_controls_hint.text += "\n台地自动攀上 · E 交互"
+	if _session.definition.required_features.has("explicit_controls"):
+		_controls_hint.text += "\n站到图标操作位按 E\nEnter确认影响预览 · Esc取消"
 	if int(_session.definition.initial_inventory.get(_session.definition.active_actor_id, {}).get("wall_bomb", 0)) > 0:
 		_controls_hint.text += "\n消耗道具前自动预览"
 	if _session.definition.required_features.has("magnetic_tools"):
-		_controls_hint.text += "\n磁体旁E预览：吸近/斥远一格\n只移动3格射线内最近的金属箱"
+		_controls_hint.text += "\n磁体只移动3格射线内最近的金属箱"
 	if _session.definition.required_features.has("ice_elements"):
 		_controls_hint.text += "\n❄冰箱冻结相邻水格，进入冻面会滑行\n火冰同格作用相消，先移开一方"
 	if _session.definition.required_features.has("fire_elements"):
@@ -239,28 +355,43 @@ func _load_level() -> void:
 	if _session.definition.required_features.has("impact_breaking"):
 		_controls_hint.text += "\n弹射/下落可撞碎标记支撑\n普通走路或推箱不会撞碎"
 	if _session.definition.required_features.has("glue_boxes"):
-		_controls_hint.text += "\n胶台旁E预览连接/解胶\n绿色连带是组合，按总重量运输"
+		_controls_hint.text += "\n操作位E连接/解胶，Enter确认预览\n绿色连带是组合，按总重量运输" if _session.definition.required_features.has("explicit_controls") else "\n胶台旁E预览连接/解胶\n绿色连带是组合，按总重量运输"
 	if _session.definition.required_features.has("portal_tiles"):
 		_controls_hint.text += "\n同编号双环相连 · 出口占用则拒绝\n进入后传送一次，原动作可撤销"
 	if _session.definition.required_features.has("ice_floors"):
 		_controls_hint.text += "\n蓝色晶纹为冰面：沿原方向滑行\n障碍前或普通地面刹停"
 	if _session.definition.required_features.has("spring_walls"):
-		_controls_hint.text += "\n弹簧箭头为运输方向\nE预览落点，再E执行"
+		_controls_hint.text += "\n弹簧箭头为运输方向\n操作位E预览，Enter确认" if _session.definition.required_features.has("explicit_controls") else "\n弹簧箭头为运输方向\nE预览落点，再E执行"
 	if _session.definition.required_features.has("hazard_jets"):
 		_controls_hint.text += "\n危险动作自动预览"
 	_title.text = "%02d  /  %s" % [level_number, str(_session.definition.get("title", "第一份货"))]
+	_quick_controls.text = "方向移动 / 推箱 · Z 撤销\n操作位 E · 预览确认 Enter" if _session.definition.required_features.has("explicit_controls") else "方向移动 / 推箱 · Z 撤销\nR 重开 · Esc 暂停"
+	if _session.definition.required_features.has("automatic_mechanisms"):
+		var has_bomb_point: bool = _session.definition.get("stations", []).any(func(station: Dictionary) -> bool: return station.action == "wall_bomb")
+		_controls_hint.text = "方向键移动 / 推箱 / 攀登\n弹簧接触自动发射\n双槽胶合 / 拆胶各使用一次\n磁体常开，吸引有效范围内金属箱\nZ 撤销 · R 重开 · Esc 暂停"
+		if has_bomb_point: _controls_hint.text += "\n爆破点 E 直接引爆"
+		_quick_controls.text = "方向移动 / 自动机关 · Z 撤销\n" + ("爆破点 E 直接引爆" if has_bomb_point else "R 重开 · Esc 暂停")
+	if str(_session.definition.id).begins_with("c01_"):
+		_controls_hint.text = "方向键 / WASD：移动、推箱\n箱子只能推，不能拉\nZ 撤销 · R 重开 · Esc 暂停\nH 查看分级提示"
+	_quick_controls.text = _quick_controls.text.replace("\n", " · ")
 	_close_modal()
 	_refresh()
 
-func _refresh() -> void:
+func _refresh(result: Dictionary = {}, command: Dictionary = {}) -> void:
+	_inspection_card.hide()
+	_clear_prediction(false)
 	_board.display(_session.definition, _session.state)
 	_refresh_context()
 	_update_camera_guide()
+	_refresh_guidance(result,command)
 	var state: Dictionary = _session.state
 	_match_hint.visible = _session.definition.required_features.has("tagged_goals")
 	if _match_hint.visible:
 		_match_hint.text = "已配对 %d / %d" % [GoalRules.matched_count(_session.definition, state), _session.definition.goals.size()]
-	_stats.text = "总动作 %d   /   移动 %d   /   推动 %d" % [state.action_count, state.move_count, state.push_count]
+	_goal_progress.visible = not _match_hint.visible
+	_goal_progress.text = "目标 %d / %d" % [GoalRules.matched_count(_session.definition,state),_session.definition.goals.size()]
+	_stats.text = "移动 %d / 推动 %d" % [state.move_count,state.push_count]
+	_statistics_details.text = "总动作 %d\n移动 %d / 推动 %d\n道具使用 %d" % [state.action_count,state.move_count,state.push_count,state.item_use_count]
 	var timers: Array[int] = []
 	for group: Dictionary in state.get("glue_groups", {}).values():
 		if group.has("turns_left"): timers.append(int(group.turns_left))
@@ -268,6 +399,8 @@ func _refresh() -> void:
 		timers.sort()
 		_stats.text += "   /   胶余%d回合" % timers[0]
 		if timers.size() > 1: _stats.text += "（%d组）" % timers.size()
+	if state.has("power_boost"):
+		_stats.text += " / 强化补给 %d · %s" % [state.inventory[state.active_actor_id].power_charge, "已强化" if state.power_boost[state.active_actor_id] else "未强化"]
 	if _session.definition.required_features.has("voxel_collapse"):
 		_stats.text += "   /   炸墙 %d" % int(state.get("inventory", {}).get(state.active_actor_id, {}).get("wall_bomb", 0))
 	_set_toolbar_disabled(false)
@@ -297,6 +430,13 @@ func _input(event: InputEvent) -> void:
 	var code: Key = key.physical_keycode
 	if code == KEY_NONE:
 		code = key.keycode
+	if _drawer_backdrop.visible:
+		if code == KEY_ESCAPE:
+			_close_drawer()
+			get_viewport().set_input_as_handled()
+		elif code not in [KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT,KEY_TAB,KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]:
+			get_viewport().set_input_as_handled()
+		return
 	# 覆盖层吞掉所有按键：关闭动作不会落到棋盘。
 	if _modal != "":
 		get_viewport().set_input_as_handled()
@@ -311,7 +451,7 @@ func _input(event: InputEvent) -> void:
 			elif _modal == "hint":
 				_close_modal()
 				_refresh()
-		elif code == KEY_ENTER or code == KEY_KP_ENTER or (code == KEY_E and _modal in ["bomb", "action", "choose"]):
+		elif code == KEY_ENTER or code == KEY_KP_ENTER or (code == KEY_E and not _session.definition.required_features.has("explicit_controls") and _modal in ["bomb", "action", "choose"]):
 			_modal_primary()
 		elif _modal == "choose":
 			var directions: Dictionary = {KEY_UP: "U", KEY_W: "U", KEY_DOWN: "D", KEY_S: "D", KEY_LEFT: "L", KEY_A: "L", KEY_RIGHT: "R", KEY_D: "R"}
@@ -356,10 +496,15 @@ func _attempt(command: Dictionary) -> void:
 	var result: Dictionary = _session.perform(command)
 	_sound.play_result(result)
 	var messages: Dictionary = {"insufficient_strength": "箱子重量超过搬运力量，请借助机关或换运输路线。", "group_requires_transport": "胶组合需要整体运输，请解胶或使用足够承载的弹簧。", "history_full": "本局操作已达上限，请撤销或重开。", "group_too_heavy": "组合总重量超过搬运力量，先解胶或使用足够承载的弹簧。", "glued_box": "箱子粘在墙上，先到胶台旁按E解胶。", "blocked_portal_exit": "传送出口被占用，先清出落点；这次动作未执行。", "blocked_box": "箱后空间不足，不能推动；可用E选择爬箱。", "loaded_box": "箱上有物体，请先移开上方对象。", "unclimbable_wall": "墙不能登顶，请使用台地、箱子或落石。", "blocked_climb": "攀爬路径或落脚格被阻挡。"}
-	_status.text = "动作已完成，随时可以撤销。" if result.accepted else str(messages.get(result.reason, "此方向无法通行；箱子可用E爬上，墙不能登顶。"))
+	for reason: String in ["fell_out", "crushed", "lava_contact", "hazard_contact", "invalid_landing", "automatic_cycle", "automatic_budget"]:
+		messages[reason] = "动作已阻挡（%s）；整次连锁未执行，资源与步数保留。" % reason
+	if _session.definition.required_features.has("contextual_climbing"):
+		messages["blocked_box"] = "箱后只有固定实心挡块才可登顶；请检查净空。"
+		messages["unclimbable_wall"] = "墙顶需要明确梯面，沿梯面方向进入。"
+	_status.text = "动作已完成，随时可以撤销。" if result.accepted else str(messages.get(result.reason, "此方向无法通行；固定挡块前可登箱，墙需梯面。" if _session.definition.required_features.has("contextual_climbing") else "此方向无法通行；箱子可用E爬上，墙不能登顶。"))
 	if result.accepted and result.get("events", []).any(func(e: Dictionary) -> bool: return e.get("type") == "element_conflict"):
 		_status.text = "火冰同时作用，热冷相消：对应格保持原状。先移开一方。"
-	_refresh()
+	_refresh(result,command)
 	if result.accepted: session_updated.emit(_session)
 
 func _refresh_context() -> void:
@@ -384,28 +529,50 @@ func _interact() -> void:
 			return
 		_show_modal("choose", "选择交互目标", "按方向键选择相邻目标，再按E执行；Esc取消。", "交互 E", "取消 Esc")
 		_pending_bomb = {}
+		for candidate: Dictionary in candidates:
+			if candidate.command.type == "power_push":
+				_pending_bomb = candidate.command.duplicate()
+				_modal_body.text = "已选择自身：强化搬运。E预览；方向键选择邻格，Tab选择按钮；Esc取消。"
+			var choice := Button.new()
+			choice.text = candidate.label
+			_modal_body.get_parent().add_child(choice)
+			choice.set_meta("power_choice", true)
+			choice.pressed.connect(func() -> void:
+				var chosen: Dictionary = candidate.command.duplicate()
+				_close_modal()
+				_execute_interaction(chosen))
 		_board.show_context_target(null)
 		return
 	_execute_interaction(selected.command)
 
 func _select_interaction(direction: String) -> void:
 	for candidate: Dictionary in Controls.interactions(_session.definition, _session.state):
-		if candidate.command.direction == direction:
+		if candidate.command.get("direction", "") == direction:
 			_pending_bomb = candidate.command.duplicate()
 			_modal_body.text = "已选择：%s\n按E执行，方向键可换目标，Esc取消。" % candidate.label
 			_board.show_context_target(candidate.target)
 			return
 
 func _execute_interaction(command: Dictionary) -> void:
-	_facing = command.direction
+	if _session.definition.required_features.has("automatic_mechanisms"):
+		_attempt(command)
+		return
+	if command.type == "operate":
+		var trial: Dictionary = GameSession.Rules.apply_command(_session.definition, _session.state, command)
+		if trial.accepted and (trial.state.failed or trial.state.item_use_count > _session.state.item_use_count): _preview_action(command)
+		else: _attempt(command)
+		return
+	if command.has("direction"): _facing = command.direction
 	if command.type == "wall_bomb": _preview_bomb(command.direction)
-	elif command.type in ["spring", "glue", "magnet"]: _preview_action(command)
+	elif command.type in ["spring", "glue", "magnet", "power_push"]: _preview_action(command)
 	else: _attempt(command)
+
+var _pending_station_hash: String = ""
 
 func _preview_action(command: Dictionary) -> void:
 	var trial: Dictionary = GameSession.Rules.apply_command(_session.definition, _session.state, command)
 	if not trial.accepted:
-		_status.text = "该动作不可执行。"
+		_status.text = {"no_power_charge":"强化补给不足。", "already_boosted":"已经强化，增益等待重推消耗。", "power_not_permitted":"本关未授予强化许可。"}.get(trial.reason, "该动作不可执行。")
 		_refresh()
 		return
 	var broken_cells: Array[Vector3i] = []
@@ -414,11 +581,20 @@ func _preview_action(command: Dictionary) -> void:
 	_board.set_break_preview(broken_cells)
 	_board.display(_session.definition, trial.state)
 	_board.show_context_target(null)
+	if command.type == "power_push":
+		_status.text = "强化消耗1份补给；下一次成功重推消耗增益。"
 	if command.type == "magnet":
 		for event: Dictionary in trial.events:
 			if event.get("type") == "box_moved": _board.show_context_target(event.to)
 	_board.face_actor(_session.state.active_actor_id, _facing)
 	_pending_bomb = command
+	if command.type == "operate":
+		_pending_station_hash = GameSession.Rules.fingerprint(_session.state)
+		_show_modal("action", "操作位影响预览", "棋盘显示完整后态。消耗资源或可能导致失败。\nEnter确认，Esc取消。", "确认 Enter", "取消 Esc")
+		return
+	if command.type == "power_push":
+		_show_modal("action", "强化搬运预览", "消耗1份强化补给，角色不移动。\n下一次成功推动重箱时消耗增益。\n走路、轻推和无效操作保留增益。\n%s\nE确认，Esc取消。" % ("警告：执行后会失败！" if trial.state.failed else "执行后搬运员安全。"), "确认 E", "取消 Esc")
+		return
 	_show_modal("action", "粘胶变化预览" if command.type == "glue" else ("弹簧运输预览" if command.type == "spring" else ("磁力移动预览" if command.type == "magnet" else "危险动作预览")), "棋盘显示执行后的局面。\n红色十字为喷流危险格。\n%s\n按E确认，Esc取消。" % ("警告：执行后会失败！" if trial.state.failed else "执行后搬运员安全。"), "执行 E", "取消 Esc")
 
 func _preview_bomb(direction: String) -> void:
@@ -447,7 +623,7 @@ func _undo() -> void:
 	var undone: bool = _session.undo()
 	if undone: _sound.play_kind("undo")
 	_status.text = "已撤销一步。" if undone else "没有可撤销的动作。"
-	_refresh()
+	_refresh({}, {"type":"undo"})
 	session_updated.emit(_session)
 
 func _rewind() -> void:
@@ -476,6 +652,11 @@ func _on_focus_exited() -> void:
 		_toggle_pause()
 
 func _show_modal(kind: String, title: String, body: String, primary: String, secondary: String) -> void:
+	_close_drawer()
+	_clear_prediction()
+	_inspection_card.hide()
+	_board.set_guidance(null)
+	_lesson.hide()
 	_modal = kind
 	# 破坏预览移到右侧，给棋盘上的真实破坏标记留出视野。
 	var dialog: Control = _modal_body.get_parent() as Control
@@ -496,6 +677,8 @@ func _show_modal(kind: String, title: String, body: String, primary: String, sec
 	_set_toolbar_disabled(true)
 
 func _close_modal() -> void:
+	for child: Node in _modal_body.get_parent().get_children():
+		if child.has_meta("power_choice"): child.queue_free()
 	_modal = ""
 	_overlay.hide()
 	_pending_bomb = {}
@@ -512,6 +695,11 @@ func _modal_primary() -> void:
 			_execute_interaction(command)
 		"bomb", "action":
 			var command: Dictionary = _pending_bomb.duplicate()
+			if command.get("type") == "operate" and _pending_station_hash != GameSession.Rules.fingerprint(_session.state):
+				_close_modal()
+				_status.text = "局面已变化，请重新预览操作位。"
+				_refresh()
+				return
 			_close_modal()
 			var result: Dictionary = _session.perform(command)
 			_sound.play_result(result)
@@ -532,6 +720,7 @@ func _modal_primary() -> void:
 			_close_modal()
 			_refresh()
 		"restart":
+			_guide.reset()
 			_session.restart()
 			_hint_index = 0
 			_close_modal()
@@ -563,8 +752,9 @@ func _modal_secondary() -> void:
 
 func show_save_status(message: String) -> void:
 	_retry_button.visible = not message.is_empty()
-	if not message.is_empty():
-		_status.text = "进度尚未保存：" + message
+	_save_warning.visible = not message.is_empty()
+	_save_warning.text = "进度尚未保存：" + message
+	_save_warning.tooltip_text = _save_warning.text
 
 func _show_hint() -> void:
 	if not _loaded or _session.state.completed:
@@ -583,28 +773,111 @@ func _show_hint() -> void:
 
 func _change_camera(turns: int) -> void:
 	if _loaded and _modal.is_empty():
+		_clear_prediction()
 		_board.rotate_camera(turns)
 
 func _toggle_top_view() -> void:
 	if _loaded and _modal.is_empty():
+		_clear_prediction()
 		_board.set_top_view(not _board.top_view)
 
 func _reset_camera() -> void:
 	if _loaded and _modal.is_empty():
+		_clear_prediction()
 		_board.reset_camera()
 
 func _toggle_walls() -> void:
 	if _loaded and _modal.is_empty():
+		_clear_prediction()
 		_board.set_cutaway_walls(not _board.cutaway_walls)
 
 func _update_camera_guide() -> void:
 	if _camera_guide == null:
 		return
+	_inspection_card.hide()
 	var names: Dictionary = {"U": "北", "D": "南", "L": "西", "R": "东"}
 	_walls_button.text = "完整墙 B" if _board.cutaway_walls else "剖切墙 B"
 	_camera_guide.text = "画面方向对应地图：\n↑ %s   ↓ %s   ← %s   → %s" % [names[_board.screen_direction("U")], names[_board.screen_direction("D")], names[_board.screen_direction("L")], names[_board.screen_direction("R")]]
 
 
+func _hover_prediction(direction: String) -> void:
+	if not _modal.is_empty() or _drawer_backdrop.visible: return
+	if direction.is_empty(): _clear_prediction(); return
+	_preview_direction(direction)
+
+func _preview_direction(direction: String) -> void:
+	if not _loaded or not _modal.is_empty() or _session.state.completed: return
+	var command: Dictionary = Controls.movement(_session.definition,_session.state,direction)
+	var started: int = Time.get_ticks_usec()
+	var report: Dictionary = _predictor.inspect(_session.definition,_session.state,command)
+	if Time.get_ticks_usec()-started > 120000:
+		report.status = "unavailable"
+		report.paths = []
+	if not _prediction_active: _previous_status = _status.text
+	_prediction_active = true
+	_board.show_move_preview(report)
+	if _retry_button.visible: return
+	if report.status == "unavailable": _status.text = "暂时无法预测；可直接操作，按 Z 撤销。"
+	elif not report.accepted: _status.text = "预览：" + str(Guide.REASONS.get(report.reason,"前方受阻，本步不会执行"))
+	else:
+		_status.text = "预览：空心框是最终落点；方向键执行，Z 撤销。"
+		if report.paths.any(func(path: Dictionary) -> bool: return path.type == "box_moved"):
+			_status.text = "预览：磁体会继续吸引金属箱，空心框是最终落点。"
+
+func _clear_prediction(restore_status: bool = true) -> void:
+	if _prediction_active and restore_status and not _retry_button.visible: _status.text = _previous_status
+	_prediction_active = false
+	_board.show_move_preview({})
+
+func _show_inspection(details: Dictionary) -> void:
+	if details.is_empty() or not _modal.is_empty() or _drawer_backdrop.visible:
+		_inspection_card.hide()
+		return
+	_inspection_title.text = details.title
+	_inspection_body.text = details.body
+	var pointer: Vector2 = _board.get_local_mouse_position()
+	_inspection_card.position = Vector2(12 if pointer.x > _board.size.x/2 else maxf(12,_board.size.x-310),12)
+	_inspection_card.show()
+
+func _close_drawer() -> void:
+	var focus: Control = get_viewport().gui_get_focus_owner()
+	if focus != null and _drawer_panel.is_ancestor_of(focus): focus.release_focus()
+	_drawer_backdrop.hide()
+	_help_details.hide()
+	_camera_panel.hide()
+	_help_toggle.text = "操作与图例 ＋"
+
 func _toggle_help() -> void:
-	_help_details.visible = not _help_details.visible
-	_help_toggle.text = "收起操作与图例 －" if _help_details.visible else "操作与图例 ＋"
+	if _help_details.visible:
+		_close_drawer()
+		return
+	_close_drawer()
+	_clear_prediction()
+	_inspection_card.hide()
+	_help_details.show()
+	_drawer_backdrop.show()
+	(_drawer_panel.find_children("*","Button",true,false)[0] as Button).grab_focus()
+	_help_toggle.text = "收起操作与图例 －"
+
+func _toggle_observation() -> void:
+	if _camera_panel.visible:
+		_close_drawer()
+		return
+	_close_drawer()
+	_clear_prediction()
+	_inspection_card.hide()
+	_camera_panel.show()
+	_drawer_backdrop.show()
+	(_drawer_panel.find_children("*","Button",true,false)[0] as Button).grab_focus()
+
+func _refresh_guidance(result: Dictionary = {}, command: Dictionary = {}) -> void:
+	var rules: PackedStringArray = Guide.rules_for(_session.definition)
+	_rules_intro.text = "本关规则 · " + "\n".join(rules)
+	_rules_intro.visible = not rules.is_empty() and not _tutorial_skipped and (int(_session.state.get("move_count", 0)) == 0 or _rules_review) and _modal.is_empty()
+	var card: Dictionary = _guide.present(_session.definition,_session.state,result,command)
+	if card.concept == "blocked": _status.text = card.text
+	_lesson.text = card.text
+	_lesson.visible = not _tutorial_skipped and card.concept != "blocked" and not str(card.text).is_empty() and _modal.is_empty()
+	_tutorial_button.text = "重看教学" if _tutorial_skipped else "略过教学"
+	_tutorial_button.visible = _tutorial_skipped or not str(card.text).is_empty()
+	_board.set_guidance(card.target if _lesson.visible and card.concept != "blocked" else null)

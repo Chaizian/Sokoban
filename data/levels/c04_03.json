@@ -3,13 +3,15 @@
   "ruleset": "sokoban",
   "rules_version": 2,
   "id": "c04_03",
-  "revision": 1,
+  "revision": 3,
   "title": "先分冷热，再排交付",
   "required_features": [
     "voxel_grid",
     "voxel_height",
     "fire_elements",
-    "ice_elements"
+    "ice_elements",
+    "contextual_climbing",
+    "automatic_mechanisms"
   ],
   "root_map_id": "main",
   "maps": [
@@ -1248,11 +1250,13 @@
     }
   },
   "metadata": {
-    "lesson": "先观察火冰相消，再把冰源送入低坑冻结共用运输面；释放高箱后，先远后近交付。",
+    "lesson": "先观察火冰相消，再把冰源送入低坑冻结共用运输面；释放高箱后，先远后近交付。。机关满足条件自动结算；爆破点E直接引爆，无需Enter确认。危险移动会被阻挡，可用Z撤销有效动作。",
     "hints": [
       "火冰同时接触冰支撑时会怎样？先向右再向左观察相消。",
       "把冰源向下推入低坑，冻结水格并解除冲突；火箱随后向左归位。",
       "先把高处货箱向下送到远端，再从左侧推第二箱入线；绕过火箱到北侧向下交付。"
     ]
-  }
+  },
+  "ladders": [],
+  "stations": []
 }

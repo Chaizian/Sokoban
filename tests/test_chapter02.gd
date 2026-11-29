@@ -27,7 +27,7 @@ func _initialize() -> void:
 			hashes.append(Rules.fingerprint(session.state))
 			if id == "c02_01" and i == 1:
 				check(session.state.actors.actor_1.z == 2 and session.state.boxes.box_1 == Vector3i(5,2,0), "borrow tool without moving it")
-			if id == "c02_02" and commands[i].type == "wall_bomb":
+			if id == "c02_02" and commands[i].type == "operate":
 				check(session.state.rocks.rock_1 == Vector3i(5,3,0), "rock occupies northern route")
 				check(session.state.cell_overrides.main[Vector3i(5,4,0)] == "air" and session.state.boxes.box_1 == Vector3i(4,5,0), "southern route opens after freight parking")
 		print(id, " STATE ", session.state.actors, " ", session.state.boxes, " counts ", [session.state.move_count, session.state.push_count,session.state.action_count])
@@ -47,7 +47,7 @@ func _initialize() -> void:
 				check(session.perform({"type":"move", "direction":direction}).accepted and not session.state.failed, "approach shield safely")
 			var safe_hash: String = Rules.fingerprint(session.state)
 			var exposed: Dictionary = session.perform({"type":"move", "direction":"U"})
-			check(exposed.accepted and session.state.failed and not session.state.completed, "removing same-height shield exposes actor")
-			check(session.undo() and Rules.fingerprint(session.state) == safe_hash, "fatal exposure fully undoable")
+			check(not exposed.accepted and not session.state.failed and Rules.fingerprint(session.state) == safe_hash, "unsafe exposure rejected atomically")
+			check(Rules.fingerprint(session.state) == safe_hash, "rejected exposure preserves safe state")
 	print("CHAPTER02: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)

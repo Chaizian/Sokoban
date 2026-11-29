@@ -2,6 +2,7 @@ extends Control
 ## 只负责绘制与指针采样；文档通过信号接受编辑意图。
 signal painted(cell: Vector3i, erase: bool)
 signal stroke_started
+signal stroke_cancelled
 signal stroke_ended
 signal hovered(cell: Vector3i)
 var definition: Dictionary = {}
@@ -42,6 +43,13 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT: finish_stroke()
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE and _dragging:
+		_dragging = false
+		_last = Vector2i(-1,-1)
+		_visited.clear()
+		stroke_cancelled.emit()
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseButton and not event.pressed and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		if get_viewport().gui_get_hovered_control() == self:
 			_sample(get_local_mouse_position())
@@ -106,11 +114,24 @@ static func draw_tool(target: CanvasItem, rect: Rect2, tool: String, direction: 
 		draw_tool(target, rect, "box" if tool == "heavy_box" else "actor", direction)
 		draw_weight_marker(target, rect, tool == "strong_actor")
 		return
+	if tool == "ladder":
+		target.draw_rect(rect.grow(-3), Color("54778e"))
+		for x: float in [0.3, 0.7]: target.draw_line(rect.position + rect.size * Vector2(x, 0.15), rect.position + rect.size * Vector2(x, 0.85), Color("ffe89b"), 2)
+		for y: float in [0.3, 0.5, 0.7]: target.draw_line(rect.position + rect.size * Vector2(0.3, y), rect.position + rect.size * Vector2(0.7, y), Color("ffe89b"), 2)
+		target.draw_string(ThemeDB.fallback_font, rect.position + Vector2(2, 12), direction, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
+		return
+	if tool.begins_with("station_"):
+		target.draw_rect(rect.grow(-3), Color("ffd273"), false, 2.0)
+		target.draw_string(ThemeDB.fallback_font, rect.position + Vector2(7,20), {"station_spring":"↗","station_glue":"∞","station_magnet":"±","station_wall_bomb":"※","station_power_push":"↑"}[tool], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("ffd273"))
+		return
 	var colors: Dictionary = {"air": Color("42515e"), "stone": Color("8297a6"), "wall": Color("54778e"), "breakable": Color("cb9867"), "actor": Color("62d9d3"), "box": Color("e8b65e"), "goal": Color("92df82"), "rock": Color("aa9bc1"), "jet": Color("f08068"), "spring": Color("d9ef80"), "ice": Color("a0e4ff"), "portal": Color("ce9dff"), "glue": Color("79e89a"), "lava": Color("ff7848"), "water_box": Color("80dfff"), "frost": Color("c8efff"), "fire_box": Color("ff9950"), "ice_box": Color("9cecff"), "pond": Color("54a6e8"), "glacier": Color("9cecff")}
 	var color: Color = colors.get(tool, Color.WHITE)
 	var center: Vector2 = rect.get_center()
 	var radius: float = rect.size.x * 0.32
-	if tool == "metal_box":
+	if tool in ["power_charge", "wall_bomb"]:
+		target.draw_circle(center, radius, Color("f0d174"), false, 2.0)
+		target.draw_string(ThemeDB.fallback_font, center + Vector2(-6, 6), "+" if tool == "power_charge" else "B", HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
+	elif tool == "metal_box":
 		target.draw_rect(rect.grow(-4), Color("b5ccd5"), false, 3.0)
 		target.draw_line(center - Vector2(radius, radius), center + Vector2(radius, radius), Color.WHITE, 3.0)
 	elif tool in ["magnet_attract", "magnet_repel"]:
@@ -206,7 +227,21 @@ func _draw() -> void:
 			if int(entity.position[2]) != layer: continue
 			var rect := Rect2(Vector2(entity.position[0], entity.position[1]) * cell_size, Vector2.ONE * cell_size)
 			draw_tag(self, rect, str(entity.get("tag", entity.get("accept_tag", "neutral"))), group == "goals")
+	for ladder: Dictionary in definition.get("ladders", []):
+		if int(ladder.position[2]) == layer: _draw_entity(ladder, "ladder")
 	if _hover.x >= 0: draw_rect(Rect2(Vector2(_hover) * cell_size, Vector2.ONE * cell_size).grow(-1), Color("edf8cb"), false, 2.0)
+
+	for pickup: Dictionary in definition.get("pickups", []):
+		if int(pickup.position[2]) == layer: _draw_entity(pickup, pickup.item)
+
+	for station: Dictionary in definition.get("stations", []):
+		if int(station.position[2]) != layer: continue
+		var rect := Rect2(Vector2(station.position[0],station.position[1])*cell_size, Vector2.ONE*cell_size)
+		draw_tool(self, rect, "station_"+station.action)
+		var end: Vector3i = load("res://scripts/core/station_rules.gd").target(definition,station)
+		var target_rect := Rect2(Vector2(end.x,end.y)*cell_size, Vector2.ONE*cell_size)
+		draw_rect(target_rect.grow(-2), Color("ffd273"), false, 2.0)
+		draw_line(rect.get_center(),target_rect.get_center(),Color("ffd273"),2.0)
 
 func _draw_entity(entity: Dictionary, tool: String) -> void:
 	if tool == "magnet": tool = "magnet_" + str(entity.mode)

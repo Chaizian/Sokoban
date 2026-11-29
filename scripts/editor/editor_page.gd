@@ -12,26 +12,32 @@ const Board = preload("res://scripts/ui/board_view_3d.gd")
 const Game = preload("res://scripts/ui/game_page.gd")
 const Style = preload("res://scripts/ui/ui_style.gd")
 const Solver = preload("res://scripts/editor/level_solver.gd")
-const TOOLS: Array[String] = ["air", "stone", "wall", "breakable", "actor", "box", "goal", "rock", "jet", "spring", "ice", "portal", "glue", "lava", "water_box", "frost", "fire_box", "pond", "ice_box", "metal_box", "magnet_attract", "magnet_repel", "heavy_box", "strong_actor"]
-const NAMES: Array[String] = ["擦除", "地板石块", "墙", "可破坏支撑", "角色", "货箱", "目标", "落石", "喷口", "弹簧墙", "冰面", "传送格", "粘胶", "岩浆", "水箱", "冰障", "火箱", "水格", "冰箱", "金属箱", "吸引磁体", "排斥磁体", "重箱", "强力角色"]
+const TOOLS: Array[String] = ["air", "stone", "wall", "breakable", "actor", "box", "goal", "rock", "jet", "spring", "ice", "portal", "glue", "lava", "water_box", "frost", "fire_box", "pond", "ice_box", "metal_box", "magnet_attract", "magnet_repel", "heavy_box", "strong_actor", "power_charge", "wall_bomb", "ladder", "station_spring", "station_glue", "station_magnet", "station_wall_bomb", "station_power_push", "glue_split"]
+const NAMES: Array[String] = ["擦除", "地板石块", "墙", "可破坏支撑", "角色", "货箱", "目标", "落石", "喷口", "弹簧墙", "冰面", "传送格", "粘胶", "岩浆", "水箱", "冰障", "火箱", "水格", "冰箱", "金属箱", "吸引磁体", "排斥磁体", "重箱", "强力角色", "强化补给", "炸弹补给", "墙梯面", "弹射操作位", "胶操作位", "磁力操作位", "起爆操作位", "强化操作位", "拆胶面"]
 var save_directory: String = "user://custom_levels"
 var document: Document
 var repository: RefCounted
+var _binding_station: String = ""
 var _impact_enabled: CheckButton
 var _proof_panel: Control
 var _replay_view: Control
 var _workspace: VBoxContainer
 var _palette_buttons: Array[Button] = []
+var _palette_tabs: TabContainer
 var _coordinate: Label
 var _grid: Control
 var _view: Control
+var _initial_preview_status: Label
 var _status: Label
+var _dirty_mark: Label
 var _title: LineEdit
 var _layer: SpinBox
 var _width: SpinBox
 var _depth: SpinBox
 var _tag: OptionButton
 var _tag_fields: HBoxContainer
+var _power_permission: CheckButton
+var _power_amount: SpinBox
 var _tool: OptionButton
 var _glue_turns: SpinBox
 var _glue_mode: OptionButton
@@ -49,7 +55,14 @@ var _pending: Callable
 var _import_dialog: FileDialog
 var _export_dialog: FileDialog
 var _game: Control
-var _scroll: ScrollContainer
+var _scroll: MarginContainer
+var _tools_panel: VBoxContainer
+var _properties_panel: ScrollContainer
+var _property_content: VBoxContainer
+var _direction_fields: HBoxContainer
+var _preview_original: CheckButton
+var _compact: bool = false
+var _format_automatic: bool = false
 var _zoom: HSlider
 var _solver: RefCounted
 var _solving: bool = false
@@ -72,7 +85,10 @@ func _ready() -> void:
 func _button(parent: Node, label: String, callback: Callable) -> Button:
 	var button := Button.new()
 	button.text = label
-	button.pressed.connect(callback)
+	button.add_theme_font_size_override("font_size", 16)
+	button.pressed.connect(func() -> void:
+		if is_instance_valid(_grid): _grid.finish_stroke()
+		callback.call())
 	parent.add_child(button)
 	return button
 
@@ -102,7 +118,7 @@ func _build() -> void:
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(background)
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_scroll = ScrollContainer.new()
+	_scroll = MarginContainer.new()
 	add_child(_scroll)
 	_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_scroll.offset_top = 18
@@ -116,7 +132,8 @@ func _build() -> void:
 	_label(_workspace, "体素关卡编辑器 · 按高度层绘制，右侧查看立体关系")
 	var row := _row(_workspace)
 	_title = LineEdit.new()
-	_title.custom_minimum_size.x = 250
+	_title.custom_minimum_size.x = 120
+	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_title)
 	_button(row, "应用名称", _rename)
 	_label(row, "新建尺寸")
@@ -131,7 +148,7 @@ func _build() -> void:
 	_button(row, "结构校验", _validate)
 	_button(row, "保存草稿", _save_draft)
 	_button(row, "恢复草稿", func() -> void: _discard_then(_restore_draft))
-	_button(row, "保存可玩关卡", _save_level)
+	_button(row, "加入自定义关卡", _save_level)
 	_button(row, "另存副本", func() -> void:
 		document.make_copy()
 		_refresh()
@@ -166,6 +183,16 @@ func _build() -> void:
 	_label(row, "绘制高度层")
 	_layer = _spin(row, -1, 4, 0)
 	_layer.value_changed.connect(func(_value: float) -> void: _refresh())
+	_power_permission = CheckButton.new()
+	_power_permission.text = "强化许可"
+	advanced.add_child(_power_permission)
+	_power_amount = SpinBox.new()
+	_power_amount.min_value = 0
+	_power_amount.max_value = 9
+	_power_amount.tooltip_text = "初始强化补给数量"
+	advanced.add_child(_power_amount)
+	_power_permission.toggled.connect(func(enabled: bool) -> void: _configure_power(enabled, int(_power_amount.value)))
+	_power_amount.value_changed.connect(func(value: float) -> void: _configure_power(_power_permission.button_pressed, int(value)))
 	_tool = OptionButton.new()
 	for name: String in NAMES: _tool.add_item(name)
 	row.add_child(_tool)
@@ -192,7 +219,7 @@ func _build() -> void:
 	_tag.item_selected.connect(func(_index: int) -> void: _grid.finish_stroke())
 	_spring_fields = _row(row)
 	var spring_row: HBoxContainer = _spring_fields
-	_label(spring_row, "弹簧射程")
+	_label(spring_row, "运输射程")
 	_spring_range = _spin(spring_row, 1, 12, 3)
 	_label(spring_row, "承载")
 	_spring_capacity = _spin(spring_row, 1, 12, 1)
@@ -219,22 +246,27 @@ func _build() -> void:
 	_coordinate = _label(_workspace, "左键拖动布置 · 右键擦除 · 每笔可整体撤销")
 	var body := _row(_workspace)
 	var grid_scroll := ScrollContainer.new()
-	grid_scroll.custom_minimum_size = Vector2(440, 320)
+	grid_scroll.custom_minimum_size = Vector2(240, 120)
+	grid_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	grid_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(grid_scroll)
 	_grid = BuildCanvas.new()
 	grid_scroll.add_child(_grid)
 	_grid.stroke_started.connect(document.begin_stroke)
 	_grid.stroke_ended.connect(document.end_stroke)
+	_grid.stroke_cancelled.connect(func() -> void:
+		document.cancel_stroke()
+		_refresh()
+		_status.text = "已取消当前笔划。")
 	_grid.painted.connect(_place)
 	_grid.hovered.connect(func(cell: Vector3i) -> void: _coordinate.text = "x=%d  y=%d  高度=%d · 左键布置 / 右键擦除" % [cell.x, cell.y, cell.z])
 	_view = Board.new()
-	_view.custom_minimum_size = Vector2(480, 320)
+	_view.custom_minimum_size = Vector2(240, 180)
 	_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(_view)
 	_status = _label(_workspace, "草稿可暂时不合法；结构校验不代表已证明可解。")
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_status.custom_minimum_size.x = 900
+	_status.custom_minimum_size.x = 0
 	_solve_status = _label(_workspace, "可解性：尚未检查。预算3000局面/2秒，超限为未知。")
 	_solve_timer = Timer.new()
 	_solve_timer.wait_time = 0.1
@@ -243,6 +275,8 @@ func _build() -> void:
 	add_child(_solve_timer)
 	_label(_workspace, "圆环目标可与货箱/角色共格；角色笔刷移动唯一角色。")
 	_label(_workspace, "绘制层只显示该高度；立体预览只读。试玩后返回原草稿，含工具、高度层和视图。")
+	_initial_preview_status = _label(_workspace, "")
+	_initial_preview_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label(_workspace, "本机自定义关卡（与内置章节进度隔离）")
 	_list = ItemList.new()
 	_list.custom_minimum_size.y = 140
@@ -276,8 +310,118 @@ func _build() -> void:
 	_export_dialog.current_file = "custom_level.json"
 	_export_dialog.file_selected.connect(_export_path)
 	add_child(_export_dialog)
+	_fix_workspace(body, grid_scroll, advanced, file_row)
+
+
+# 只调整控件归属，不改变Document的工具索引、历史或导入协议。
+func _fix_workspace(body: HBoxContainer, grid_scroll: ScrollContainer, advanced: VBoxContainer, file_row: HBoxContainer) -> void:
+	var old_rows: Array[Node] = _workspace.get_children()
+	var top := _row(_workspace)
+	_workspace.move_child(top, 0)
+	_button(top, "工具", func() -> void: _tools_panel.visible = not _tools_panel.visible)
+	_button(top, "文件 / 高级", func() -> void: advanced.visible = not advanced.visible; _properties_panel.show())
+	_button(top, "属性", func() -> void: _properties_panel.visible = not _properties_panel.visible)
+	_button(top, "保存草稿", _save_draft)
+	_button(top, "试玩", _play_draft)
+	_button(top, "返回主菜单", func() -> void: request_exit("menu"))
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_tools_panel = VBoxContainer.new()
+	_tools_panel.custom_minimum_size.x = 250
+	body.add_child(_tools_panel)
+	body.move_child(_tools_panel, 0)
+	_palette_tabs.reparent(_tools_panel)
+	_properties_panel = ScrollContainer.new()
+	_properties_panel.custom_minimum_size.x = 280
+	_properties_panel.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body.add_child(_properties_panel)
+	_property_content = VBoxContainer.new()
+	_property_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_properties_panel.add_child(_property_content)
+	_label(_property_content, "画笔属性")
+	_direction_fields = _row(_property_content)
+	_label(_direction_fields, "朝向")
+	_direction.reparent(_direction_fields)
+	for fields: HBoxContainer in [_tag_fields, _spring_fields, _portal_fields, _glue_fields]:
+		fields.reparent(_property_content)
+		# 原横向字段逐个换行，属性栏不撑宽工作区。
+		var column := VBoxContainer.new()
+		fields.add_child(column)
+		for child: Node in fields.get_children():
+			if child != column: child.reparent(column)
+		for label: Node in column.get_children():
+			if label is Label:
+				label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				label.custom_minimum_size.x = 220
+	var preview_toggle := CheckButton.new()
+	preview_toggle.text = "3D只读预览"
+	_property_content.add_child(preview_toggle)
+	_view.reparent(_property_content)
+	_view.hide()
+	preview_toggle.toggled.connect(func(enabled: bool) -> void: _view.visible = enabled)
+	_preview_original = CheckButton.new()
+	_preview_original.text = "原始摆放（关闭看开场结果）"
+	_property_content.add_child(_preview_original)
+	_preview_original.toggled.connect(func(_enabled: bool) -> void: _refresh())
+	_initial_preview_status.reparent(_property_content)
+	advanced.reparent(_property_content)
+	# 高级区保留全部原文件操作、列表、解法与设置。
+	for node: Node in old_rows:
+		if node in [body, _palette_tabs, _coordinate, _initial_preview_status, advanced]: continue
+		if node.get_parent() == _workspace: node.reparent(advanced)
+	_status.reparent(_workspace)
+	_status.max_lines_visible = 2
+	_workspace.move_child(_coordinate, 1)
+	var layer_bar := _row(_workspace)
+	_workspace.move_child(layer_bar, 1)
+	_label(layer_bar, "高度")
+	_layer.reparent(layer_bar)
+	_label(layer_bar, "缩放")
+	_zoom.reparent(layer_bar)
+	_tool.reparent(layer_bar)
+	# 文件行原来过宽；仅二级区纵向排列。
+	for node: Node in advanced.get_children():
+		if node is HBoxContainer:
+			var column := VBoxContainer.new()
+			node.add_child(column)
+			for child: Node in node.get_children():
+				if child != column: child.reparent(column)
+	for nested: Node in advanced.find_children("*", "HBoxContainer", true, false):
+		var column := VBoxContainer.new()
+		nested.add_child(column)
+		for child: Node in nested.get_children():
+			if child != column: child.reparent(column)
+	for label: Node in advanced.find_children("*", "Label", true, false):
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.custom_minimum_size.x = 0
+	file_row.visible = true
+	resized.connect(_adapt_workspace)
+	for button: Node in find_children("*","Button",true,false):
+		if button.text in ["撤销","重做"]:
+			button.reparent(top)
+			top.move_child(button,3 if button.text == "撤销" else 4)
+	_title.reparent(layer_bar)
+	_title.custom_minimum_size.x = 180
+	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_title.tooltip_text = "关卡名称；离开输入框后应用。"
+	_title.text_changed.connect(func(_value: String) -> void: _refresh_name_mark())
+	_title.focus_exited.connect(_rename)
+	_title.text_submitted.connect(func(_name: String) -> void: _rename())
+	_dirty_mark = _label(layer_bar,"未保存")
+	_adapt_workspace()
+
+func _adapt_workspace() -> void:
+	var compact: bool = size.x < 1100
+	if compact != _compact:
+		_compact = compact
+		_properties_panel.visible = not compact
+		_tools_panel.visible = not compact
 
 func _refresh() -> void:
+	if _dirty_mark != null: _dirty_mark.text = "未保存" if document.is_dirty() or _has_pending_name() else "已保存"
+	if _power_permission != null and not document.export_definition().is_empty():
+		var data: Dictionary = document.export_definition()
+		_power_permission.set_pressed_no_signal(data.actors.any(func(a: Dictionary) -> bool: return a.abilities.has("power_push")))
+		_power_amount.set_value_no_signal(data.initial_inventory[data.active_actor_id].power_charge)
 	var data: Dictionary = document.export_definition()
 	if _solving and data != _search_definition:
 		_solver.cancel()
@@ -286,6 +430,7 @@ func _refresh() -> void:
 		_solve_status.text = "可解性：草稿已改变，需要重新检查。"
 	_impact_enabled.set_pressed_no_signal(data.required_features.has("impact_breaking"))
 	_title.text = data.title
+	_refresh_name_mark()
 	var bounds: Dictionary = data.maps[0].bounds
 	_layer.set_block_signals(true)
 	_layer.min_value = int(bounds.min_h)
@@ -294,52 +439,104 @@ func _refresh() -> void:
 	_layer.set_block_signals(false)
 	_proof_panel.refresh()
 	_grid.display(data, int(_layer.value), _zoom.value)
-	_view.display(data, Rules.build_initial_state(data))
+	_coordinate.text = "高度=%d · %s · 左键拖动 / 右键擦除 · 整笔撤销" % [int(_layer.value), NAMES[_tool.selected]]
+	var normalized: Dictionary = Rules.build_initial_state(data)
+	_initial_preview_status.visible = data.required_features.has("automatic_mechanisms")
+	if normalized.has("initial_error"):
+		_initial_preview_status.text = "开场自动机关无法稳定：%s。请修改布局，当前不能发布。" % str(normalized.initial_error)
+	else:
+		_initial_preview_status.text = "立体预览为开场自动结算后的局面（0步）；已有%d个胶合/拆胶面耗尽，绘制层保留原摆放。" % normalized.get("automatic_consumed", []).size()
+	_view.display(data, _raw_preview(data) if _preview_original.button_pressed else normalized)
+	_group_palette(data.required_features.has("automatic_mechanisms"))
+	_sync_palette()
 
 func _build_palette() -> void:
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size.y = 106
-	_workspace.add_child(scroll)
-	var row := _row(scroll)
+	_palette_tabs = TabContainer.new()
+	_palette_tabs.custom_minimum_size.y = 100
+	_palette_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_workspace.add_child(_palette_tabs)
 	_palette_buttons.resize(TOOLS.size())
-	for category: String in ["地形", "物体", "机关"]:
-		var column := VBoxContainer.new()
-		row.add_child(column)
-		_label(column, category)
+	for category: String in ["地形", "物体", "机关", "操作位"]:
+		var scroll := ScrollContainer.new()
+		scroll.name = category
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		_palette_tabs.add_child(scroll)
 		var cards := GridContainer.new()
-		cards.columns = 3
-		column.add_child(cards)
-		var indices: Array = {"地形": [0, 1, 2, 3, 13, 15, 17], "物体": [4, 5, 6, 14, 16, 18, 19, 22, 23], "机关": [7, 8, 9, 10, 11, 12, 20, 21]}[category]
+		cards.columns = 1
+		cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.add_child(cards)
+		var indices: Array = {"地形": [0, 1, 2, 3, 13, 15, 17], "物体": [4, 5, 6, 14, 16, 18, 19, 22, 23, 24, 25], "机关": [7, 8, 9, 10, 11, 12, 20, 21, 26, 32], "操作位": [27, 28, 29, 30, 31]}[category]
 		for index: int in indices:
 			var button := Button.new()
 			button.text = "\n" + NAMES[index]
 			button.toggle_mode = true
-			button.custom_minimum_size = Vector2(68, 60)
-			button.add_theme_font_size_override("font_size", 14)
+			button.custom_minimum_size = Vector2(112, 64)
+			button.add_theme_font_size_override("font_size", 16)
 			button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 			button.tooltip_text = NAMES[index] + "：拖动连续布置"
 			cards.add_child(button)
 			button.draw.connect(func() -> void: BuildCanvas.draw_tool(button, Rect2((button.size.x - 28) * 0.5, 4, 28, 28), TOOLS[index]))
 			button.pressed.connect(func() -> void:
 				_grid.finish_stroke()
+				_binding_station = ""
 				_tool.select(index)
 				_sync_palette())
 			_palette_buttons[index] = button
 			if TOOLS[index] == "lava": button.tooltip_text = "实心承重岩浆；站在其上危险，六面接触水箱后冷却成石块。"
 			if TOOLS[index] == "water_box": button.tooltip_text = "水元素箱：六面接触冷却岩浆，不消耗水箱。"
 	_sync_palette()
+	_palette_tabs.tab_changed.connect(_select_palette_tab)
+
+func _raw_preview(data: Dictionary) -> Dictionary:
+	var original: Dictionary = data.duplicate(true)
+	original.required_features.erase("automatic_mechanisms")
+	return Rules.build_initial_state(original)
+
+func _group_palette(automatic: bool) -> void:
+	if automatic == _format_automatic: return
+	_format_automatic = automatic
+	var groups: Array = [[0,1,2,3,13,15,17], [4,5,14,16,18,19,22,23], [7,8,9,10,11,12,20,21,26,27,28,29,31,32], [6,24,25,30]] if automatic else [[0,1,2,3,13,15,17], [4,5,6,14,16,18,19,22,23,24,25], [7,8,9,10,11,12,20,21,26,32], [27,28,29,30,31]]
+	for category: int in range(4):
+		_palette_tabs.set_tab_title(category, (["地形", "物体", "机关", "目标补给"] if automatic else ["地形", "物体", "机关", "操作位"])[category])
+		var cards: Node = _palette_tabs.get_child(category).get_child(0)
+		for index: int in groups[category]:
+			_palette_buttons[index].reparent(cards)
+	if (automatic and _tool.selected in [21,27,28,29,31]) or (not automatic and _tool.selected == 32): _tool.select(0)
+
+func _select_palette_tab(index: int) -> void:
+	var scroll: Node = _palette_tabs.get_child(index)
+	if _palette_buttons[_tool.selected].get_parent().get_parent() == scroll: return
+	if _grid != null: _grid.finish_stroke()
+	_binding_station = ""
+	var first: Button = scroll.get_child(0).get_child(0) as Button
+	_tool.select(_palette_buttons.find(first))
+	_sync_palette()
 
 func _sync_palette() -> void:
+	if _palette_tabs != null and _palette_buttons[_tool.selected] != null:
+		var selected_tab: Node = _palette_buttons[_tool.selected].get_parent().get_parent()
+		_palette_tabs.current_tab = selected_tab.get_index()
+	if _coordinate != null: _coordinate.text = "高度=%d · %s · 左键拖动 / 右键擦除 · 整笔撤销" % [int(_layer.value), NAMES[_tool.selected]]
 	_tag.disabled = TOOLS[_tool.selected] not in ["box", "goal", "water_box", "fire_box", "ice_box", "metal_box", "heavy_box"]
 	_tag_fields.visible = not _tag.disabled
 	_portal_fields.visible = TOOLS[_tool.selected] == "portal"
 	_glue_fields.visible = TOOLS[_tool.selected] == "glue"
-	_spring_fields.visible = TOOLS[_tool.selected] == "spring"
+	_spring_fields.visible = TOOLS[_tool.selected] == "spring" or (TOOLS[_tool.selected] == "magnet_attract" and document.definition.required_features.has("automatic_mechanisms"))
+	var automatic: bool = document.definition.get("required_features", []).has("automatic_mechanisms")
+	_glue_fields.visible = _glue_fields.visible and not automatic
+	_spring_capacity.visible = TOOLS[_tool.selected] == "spring"
+	if _spring_capacity.get_parent().get_child_count() > 2: _spring_capacity.get_parent().get_child(2).visible = _spring_capacity.visible
+	if _direction_fields != null: _direction_fields.visible = TOOLS[_tool.selected] in ["jet", "spring", "glue", "glue_split", "magnet_attract", "magnet_repel", "ladder"]
+	_impact_enabled.visible = not automatic
 	for index: int in range(_palette_buttons.size()):
+		_palette_buttons[index].visible = (index not in [21,27,28,29,31]) if automatic else index != 32
 		_palette_buttons[index].set_pressed_no_signal(index == _tool.selected)
 
 func _place(cell: Vector3i, erase: bool) -> void:
-	var result: Dictionary = document.place(cell, "air" if erase else TOOLS[_tool.selected], ["R", "D", "L", "U"][_direction.selected], int(_spring_range.value), int(_spring_capacity.value), _portal_pair.text, ["bond", "anchor"][_glue_mode.selected], int(_glue_turns.value), Document.TAGS[_tag.selected])
+	if not erase and TOOLS[_tool.selected].begins_with("station_"):
+		_station_click(cell)
+		return
+	var result: Dictionary = document.place(cell, "air" if erase else TOOLS[_tool.selected], ["R", "D", "L", "U"][_direction.selected], int(_spring_range.value), int(_spring_capacity.value), _portal_pair.text, ("bond" if document.definition.required_features.has("automatic_mechanisms") else ["bond", "anchor"][_glue_mode.selected]), int(_glue_turns.value), Document.TAGS[_tag.selected])
 	_status.text = "已布置；整笔可撤销。" if result.ok else "；".join(PackedStringArray(result.errors))
 	if result.ok and not erase and TOOLS[_tool.selected] == "portal": _status.text += " 传送格：每个配对ID恰2个端点才可导出，当前可保存草稿。"
 	_refresh()
@@ -356,14 +553,31 @@ func _symbol(data: Dictionary, position: Vector3i) -> String:
 	return symbol
 
 func _paint(position: Vector3i) -> void:
-	var result: Dictionary = document.paint(position, TOOLS[_tool.selected], ["R", "D", "L", "U"][_direction.selected], int(_spring_range.value), int(_spring_capacity.value), _portal_pair.text, ["bond", "anchor"][_glue_mode.selected], int(_glue_turns.value), Document.TAGS[_tag.selected])
+	if TOOLS[_tool.selected].begins_with("station_"):
+		_station_click(position)
+		return
+	var result: Dictionary = document.paint(position, TOOLS[_tool.selected], ["R", "D", "L", "U"][_direction.selected], int(_spring_range.value), int(_spring_capacity.value), _portal_pair.text, ("bond" if document.definition.required_features.has("automatic_mechanisms") else ["bond", "anchor"][_glue_mode.selected]), int(_glue_turns.value), Document.TAGS[_tag.selected])
 	_status.text = "已绘制；草稿尚未保存。" if result.ok else str(result.get("error", "无法绘制。"))
 	_refresh()
 
-func _rename() -> void:
+func _has_pending_name() -> bool:
+	return _title != null and _title.text != document.definition.title
+
+func _refresh_name_mark() -> void:
+	if _dirty_mark != null: _dirty_mark.text = "未保存" if document.is_dirty() or _has_pending_name() else "已保存"
+
+func _apply_pending_name() -> bool:
+	if _title.text == document.definition.title: return true
 	var result: Dictionary = document.set_title(_title.text)
-	_status.text = "名称已更新。" if result.ok else str(result.get("error", "名称无效。"))
+	if not result.ok:
+		_status.text = str(result.get("error","名称无效。"))
+		return false
 	_refresh()
+	return true
+
+func _rename() -> void:
+	if is_queued_for_deletion(): return
+	if _apply_pending_name(): _status.text = "名称已更新。"
 
 func _new() -> void:
 	document.new_level(int(_width.value), int(_depth.value))
@@ -372,7 +586,8 @@ func _new() -> void:
 	_status.text = "已新建草稿。"
 
 func _discard_then(callback: Callable) -> void:
-	if not document.is_dirty() and _score_error.is_empty(): callback.call(); return
+	_refresh_name_mark()
+	if not document.is_dirty() and not _has_pending_name() and _score_error.is_empty(): callback.call(); return
 	_pending = callback
 	_confirm.dialog_text = "当前草稿或自定义成绩尚未保存，确认放弃并继续？"
 	_confirm.popup_centered()
@@ -389,8 +604,10 @@ func _validate() -> void:
 	_status.text = "结构校验通过；未进行自动求解，仍需试玩。" if result.ok else "\n".join(PackedStringArray(result.errors))
 
 func _save_draft() -> void:
+	if not _apply_pending_name(): return
 	var result: Dictionary = repository.save_draft(document.export_definition())
 	if result.ok: document.mark_saved()
+	if _dirty_mark != null: _dirty_mark.text = "未保存" if document.is_dirty() or _has_pending_name() else "已保存"
 	_status.text = "草稿已保存，可继续编辑。" if result.ok else result.error
 
 func _restore_draft() -> void:
@@ -401,6 +618,7 @@ func _restore_draft() -> void:
 	_refresh()
 
 func _save_level() -> void:
+	if not _apply_pending_name(): return
 	var data: Dictionary = _proof_panel.attach(document.export_definition())
 	var checked: Dictionary = document.validate()
 	if not checked.ok:
@@ -419,6 +637,7 @@ func _save_level() -> void:
 func _save_level_data(data: Dictionary) -> void:
 	var result: Dictionary = repository.save_level(data)
 	if result.ok and _same_draft(data): document.mark_saved()
+	if _dirty_mark != null: _dirty_mark.text = "未保存" if document.is_dirty() or _has_pending_name() else "已保存"
 	_status.text = "已保存到本机自定义列表。" if result.ok else result.error
 	_refresh_list()
 
@@ -566,3 +785,22 @@ func _open_replay(data: Dictionary, commands: Array) -> void:
 		_scroll.show())
 	add_child(_replay_view)
 	_replay_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+func _configure_power(permitted: bool, amount: int) -> void:
+	var result: Dictionary = document.configure_power(permitted, amount)
+	_status.text = "强化许可与初始补给已更新。" if result.ok else "\n".join(PackedStringArray(result.errors))
+	_refresh()
+
+func _station_click(cell: Vector3i) -> void:
+	var action: String = TOOLS[_tool.selected].trim_prefix("station_")
+	var result: Dictionary
+	if not _binding_station.is_empty():
+		result = document.bind_station(_binding_station, cell)
+		if result.ok: _binding_station = ""
+	else:
+		result = document.place_station(cell, action)
+		if result.ok and action != "power_push":
+			for station: Dictionary in document.definition.stations:
+				if station.position == [cell.x,cell.y,cell.z]: _binding_station = station.id
+	_status.text = ("点击同高相邻目标完成绑定。" if not _binding_station.is_empty() else "操作位已配置。") if result.ok else "；".join(PackedStringArray(result.errors))
+	_refresh()

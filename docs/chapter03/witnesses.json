@@ -1,390 +1,5655 @@
 {
   "c03_01": {
-    "commands": [
+    "actions": 29.0,
+    "checkpoints": [
       {
-        "type": "move",
-        "direction": "D"
+        "command": {
+          "direction": "D",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              1.0,
+              4.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              1.0,
+              5.0,
+              1.0
+            ],
+            "type": "player_moved"
+          },
+          {
+            "from": [
+              1.0,
+              5.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              1.0,
+              5.0,
+              0.0
+            ],
+            "type": "entity_fell"
+          }
+        ],
+        "fingerprint": "6cf7d33bc272402ed7937ecaaf2dd6684f1415571c053621e76e902c47da0b60",
+        "state": {
+          "action_count": 1.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              1.0,
+              5.0,
+              0.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              2.0,
+              2.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              2.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 1.0,
+          "pull_count": 0.0,
+          "push_count": 0.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 1.0
       },
       {
-        "type": "move",
-        "direction": "R"
+        "command": {
+          "direction": "R",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              1.0,
+              5.0,
+              0.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              2.0,
+              5.0,
+              0.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "9c92f77415e3f86cc8a42ca86f56d501a980b81cd79f51c4008ce6feaecb6834",
+        "state": {
+          "action_count": 2.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              2.0,
+              5.0,
+              0.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              2.0,
+              2.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              2.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 2.0,
+          "pull_count": 0.0,
+          "push_count": 0.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 2.0
       },
       {
-        "type": "move",
-        "direction": "R"
+        "command": {
+          "direction": "R",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              2.0,
+              5.0,
+              0.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              3.0,
+              5.0,
+              0.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "68b234ce908415d6a084549b0cc1688c91c1127993731968dccf91a636963028",
+        "state": {
+          "action_count": 3.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              3.0,
+              5.0,
+              0.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              2.0,
+              2.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              2.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 3.0,
+          "pull_count": 0.0,
+          "push_count": 0.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 3.0
       },
       {
-        "type": "move",
-        "direction": "U"
+        "command": {
+          "direction": "U",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              3.0,
+              5.0,
+              0.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              3.0,
+              4.0,
+              1.0
+            ],
+            "type": "player_climbed"
+          }
+        ],
+        "fingerprint": "03d31b35226df5334be86568b1e86c874a4cecb76cc0a82cfbe10b9ae8bff445",
+        "state": {
+          "action_count": 4.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              3.0,
+              4.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              2.0,
+              2.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              2.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 4.0,
+          "pull_count": 0.0,
+          "push_count": 0.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 4.0
       },
       {
-        "type": "move",
-        "direction": "U"
+        "command": {
+          "direction": "U",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              3.0,
+              4.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              3.0,
+              3.0,
+              1.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "fa2075b653cf500e6cd401e216da3ddb83a42069c8d241535661383502e65178",
+        "state": {
+          "action_count": 5.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              3.0,
+              3.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              2.0,
+              2.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              2.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 5.0,
+          "pull_count": 0.0,
+          "push_count": 0.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 5.0
       },
       {
-        "type": "move",
-        "direction": "R"
+        "command": {
+          "direction": "U",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              3.0,
+              3.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              3.0,
+              2.0,
+              1.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "c7780454b067191f8c27e528f3d6ad5260d448ebcc7c0b39eb017465042b5fe3",
+        "state": {
+          "action_count": 6.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              3.0,
+              2.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              2.0,
+              2.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              2.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 6.0,
+          "pull_count": 0.0,
+          "push_count": 0.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 6.0
       },
       {
-        "type": "climb",
-        "direction": "U"
+        "command": {
+          "direction": "U",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              3.0,
+              2.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              3.0,
+              1.0,
+              1.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "28a8203e478f37b8ec27db206f9771d8a9541c04c9a10a627fa521c8d3786219",
+        "state": {
+          "action_count": 7.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              3.0,
+              1.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              2.0,
+              2.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              2.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 7.0,
+          "pull_count": 0.0,
+          "push_count": 0.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 7.0
       },
       {
-        "type": "move",
-        "direction": "U"
+        "command": {
+          "direction": "R",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              3.0,
+              1.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              4.0,
+              1.0,
+              1.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "9e8dee5b42fca8dc90a30ef52cdfa41f76ea78bc6eb2621dc8d5e2df6b5c0a9a",
+        "state": {
+          "action_count": 8.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              4.0,
+              1.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              2.0,
+              2.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              2.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 8.0,
+          "pull_count": 0.0,
+          "push_count": 0.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 8.0
       },
       {
-        "type": "move",
-        "direction": "D"
+        "command": {
+          "direction": "R",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              4.0,
+              1.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              5.0,
+              1.0,
+              1.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "deb9cd4233d85b5ec9bf38c34bdc80c3dab5814326e0abdd426369eeaf1e086a",
+        "state": {
+          "action_count": 9.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              5.0,
+              1.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              2.0,
+              2.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              2.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 9.0,
+          "pull_count": 0.0,
+          "push_count": 0.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 9.0
       },
       {
-        "type": "move",
-        "direction": "U"
+        "command": {
+          "direction": "R",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              5.0,
+              1.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              6.0,
+              1.0,
+              1.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "021c12f7f76943bc114f7d493e280cfc901fedbc6a58e34e472164f4f2e69f1e",
+        "state": {
+          "action_count": 10.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              6.0,
+              1.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              2.0,
+              2.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              2.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 10.0,
+          "pull_count": 0.0,
+          "push_count": 0.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 10.0
       },
       {
-        "type": "move",
-        "direction": "L"
+        "command": {
+          "direction": "D",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              6.0,
+              1.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              6.0,
+              2.0,
+              1.0
+            ],
+            "type": "player_moved"
+          },
+          {
+            "from": [
+              6.0,
+              2.0,
+              1.0
+            ],
+            "id": "box_2",
+            "map_id": "main",
+            "to": [
+              6.0,
+              3.0,
+              1.0
+            ],
+            "type": "box_pushed"
+          }
+        ],
+        "fingerprint": "62a97ebd94a1c2fecc68cf6cf3b08300dcd80ea52be528183987e6653085729b",
+        "state": {
+          "action_count": 11.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              6.0,
+              2.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              2.0,
+              2.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              3.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 11.0,
+          "pull_count": 0.0,
+          "push_count": 1.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 11.0
       },
       {
-        "type": "move",
-        "direction": "L"
+        "command": {
+          "direction": "U",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              6.0,
+              2.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              6.0,
+              1.0,
+              1.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "4f5c5512936e6142939e4116dcb56385b2128cfab272c375d528bdc41e9e8d7c",
+        "state": {
+          "action_count": 12.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              6.0,
+              1.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              2.0,
+              2.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              3.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 12.0,
+          "pull_count": 0.0,
+          "push_count": 1.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 12.0
       },
       {
-        "type": "move",
-        "direction": "L"
+        "command": {
+          "direction": "L",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              6.0,
+              1.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              5.0,
+              1.0,
+              1.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "21f4e2aee8a02bb4607b964a72be9dc86cabd21a8f94214c0f7178d877bd91ba",
+        "state": {
+          "action_count": 13.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              5.0,
+              1.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              2.0,
+              2.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              3.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 13.0,
+          "pull_count": 0.0,
+          "push_count": 1.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 13.0
       },
       {
-        "type": "move",
-        "direction": "L"
+        "command": {
+          "direction": "L",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              5.0,
+              1.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              4.0,
+              1.0,
+              1.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "80441cbf7c17885f58e4704e60347331a4fa46dd751368f91efdde63d49dca83",
+        "state": {
+          "action_count": 14.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              4.0,
+              1.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              2.0,
+              2.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              3.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 14.0,
+          "pull_count": 0.0,
+          "push_count": 1.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 14.0
       },
       {
-        "type": "move",
-        "direction": "L"
+        "command": {
+          "direction": "L",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              4.0,
+              1.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              3.0,
+              1.0,
+              1.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "65cd82f9f1415918c1f063de93a73ddd5c69dbc07398863e5a7a245fc826385a",
+        "state": {
+          "action_count": 15.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              3.0,
+              1.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              2.0,
+              2.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              3.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 15.0,
+          "pull_count": 0.0,
+          "push_count": 1.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 15.0
       },
       {
-        "type": "move",
-        "direction": "D"
+        "command": {
+          "direction": "L",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              3.0,
+              1.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              2.0,
+              1.0,
+              1.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "0cc0a9854db5a6218e0d317e931d6277ab6889bd6ac056657684dbdeb7d7cfec",
+        "state": {
+          "action_count": 16.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              2.0,
+              1.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              2.0,
+              2.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              3.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 16.0,
+          "pull_count": 0.0,
+          "push_count": 1.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 16.0
       },
       {
-        "type": "spring",
-        "direction": "D"
+        "command": {
+          "direction": "D",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              2.0,
+              1.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              2.0,
+              2.0,
+              1.0
+            ],
+            "type": "player_moved"
+          },
+          {
+            "from": [
+              2.0,
+              2.0,
+              1.0
+            ],
+            "id": "box_1",
+            "map_id": "main",
+            "to": [
+              2.0,
+              3.0,
+              1.0
+            ],
+            "type": "box_pushed"
+          },
+          {
+            "from": [
+              2.0,
+              3.0,
+              1.0
+            ],
+            "id": "box_1",
+            "map_id": "main",
+            "path": [
+              [
+                3.0,
+                3.0,
+                1.0
+              ],
+              [
+                4.0,
+                3.0,
+                1.0
+              ]
+            ],
+            "to": [
+              4.0,
+              3.0,
+              1.0
+            ],
+            "type": "box_launched"
+          },
+          {
+            "from": [
+              4.0,
+              3.0,
+              1.0
+            ],
+            "group": "boxes",
+            "id": "box_1",
+            "map_id": "main",
+            "path": [
+              [
+                5.0,
+                3.0,
+                1.0
+              ]
+            ],
+            "to": [
+              5.0,
+              3.0,
+              1.0
+            ],
+            "type": "entity_slid"
+          }
+        ],
+        "fingerprint": "e62b2fd1cb3a35b0e91a1227ca9d5408a39709a7a449564dc0d5c10bd426eed4",
+        "state": {
+          "action_count": 17.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              2.0,
+              2.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              5.0,
+              3.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              3.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 17.0,
+          "pull_count": 0.0,
+          "push_count": 2.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 17.0
       },
       {
-        "type": "move",
-        "direction": "U"
+        "command": {
+          "direction": "U",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              2.0,
+              2.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              2.0,
+              1.0,
+              1.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "0ee4758301ee69488177e875e23722b10049eb02c45eba241bdd09174c4df577",
+        "state": {
+          "action_count": 18.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              2.0,
+              1.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              5.0,
+              3.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              3.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 18.0,
+          "pull_count": 0.0,
+          "push_count": 2.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 18.0
       },
       {
-        "type": "move",
-        "direction": "R"
+        "command": {
+          "direction": "R",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              2.0,
+              1.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              3.0,
+              1.0,
+              1.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "847c6e8f07fed3d63f98664d7b926e00beab59f32ace959c76e4b1eb12b066d9",
+        "state": {
+          "action_count": 19.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              3.0,
+              1.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              5.0,
+              3.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              3.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 19.0,
+          "pull_count": 0.0,
+          "push_count": 2.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 19.0
       },
       {
-        "type": "move",
-        "direction": "R"
+        "command": {
+          "direction": "R",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              3.0,
+              1.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              4.0,
+              1.0,
+              1.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "06afc94750dfa2ab84dd24916d2de583b271cf2fbad5ed94c900755a41359ad1",
+        "state": {
+          "action_count": 20.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              4.0,
+              1.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              5.0,
+              3.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              3.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 20.0,
+          "pull_count": 0.0,
+          "push_count": 2.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 20.0
       },
       {
-        "type": "move",
-        "direction": "R"
+        "command": {
+          "direction": "R",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              4.0,
+              1.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              5.0,
+              1.0,
+              1.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "88c3196b7c19397ca0228a53998f38e40d6a9241630ff7b241a6c5b40321118c",
+        "state": {
+          "action_count": 21.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              5.0,
+              1.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              5.0,
+              3.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              3.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 21.0,
+          "pull_count": 0.0,
+          "push_count": 2.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 21.0
       },
       {
-        "type": "move",
-        "direction": "R"
+        "command": {
+          "direction": "R",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              5.0,
+              1.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              6.0,
+              1.0,
+              1.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "ea5d012d5cc1843e8311ab5a58c868ca7e64f1b47caeff4e52d1565bea3343a4",
+        "state": {
+          "action_count": 22.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              6.0,
+              1.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              5.0,
+              3.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              3.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 22.0,
+          "pull_count": 0.0,
+          "push_count": 2.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 22.0
       },
       {
-        "type": "move",
-        "direction": "R"
+        "command": {
+          "direction": "D",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              6.0,
+              1.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              6.0,
+              2.0,
+              1.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "7fd8e5f6f6153ecb33f4dba89a73f33662e112942fa9a1967831c76a28f63a60",
+        "state": {
+          "action_count": 23.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              6.0,
+              2.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              5.0,
+              3.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              3.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 23.0,
+          "pull_count": 0.0,
+          "push_count": 2.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 23.0
       },
       {
-        "type": "move",
-        "direction": "D"
+        "command": {
+          "direction": "D",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              6.0,
+              2.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              6.0,
+              3.0,
+              1.0
+            ],
+            "type": "player_moved"
+          },
+          {
+            "from": [
+              6.0,
+              3.0,
+              1.0
+            ],
+            "id": "box_2",
+            "map_id": "main",
+            "to": [
+              6.0,
+              4.0,
+              1.0
+            ],
+            "type": "box_pushed"
+          },
+          {
+            "from": [
+              6.0,
+              4.0,
+              1.0
+            ],
+            "group": "boxes",
+            "id": "box_2",
+            "map_id": "main",
+            "pair_id": "route",
+            "to": [
+              8.0,
+              2.0,
+              0.0
+            ],
+            "type": "entity_teleported"
+          }
+        ],
+        "fingerprint": "8d0fcafb3e8c83360d737e2f96164cf7bfc94448d403913b8341e3f3fc829b0e",
+        "state": {
+          "action_count": 24.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              6.0,
+              3.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              5.0,
+              3.0,
+              1.0
+            ],
+            "box_2": [
+              8.0,
+              2.0,
+              0.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 24.0,
+          "pull_count": 0.0,
+          "push_count": 3.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 24.0
       },
       {
-        "type": "move",
-        "direction": "D"
+        "command": {
+          "direction": "U",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              6.0,
+              3.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              6.0,
+              2.0,
+              1.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "bf2986e1de9ffe562b8b4bcbabd5160232a9e018dc6d03e1cb93acd31c5f15a8",
+        "state": {
+          "action_count": 25.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              6.0,
+              2.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              5.0,
+              3.0,
+              1.0
+            ],
+            "box_2": [
+              8.0,
+              2.0,
+              0.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 25.0,
+          "pull_count": 0.0,
+          "push_count": 3.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 25.0
       },
       {
-        "type": "move",
-        "direction": "U"
+        "command": {
+          "direction": "U",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              6.0,
+              2.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              6.0,
+              1.0,
+              1.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "058093ca62881060756531bdab0a43b86350a7742914e60e0f2b05b8093dc334",
+        "state": {
+          "action_count": 26.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              6.0,
+              1.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              5.0,
+              3.0,
+              1.0
+            ],
+            "box_2": [
+              8.0,
+              2.0,
+              0.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 26.0,
+          "pull_count": 0.0,
+          "push_count": 3.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 26.0
       },
       {
-        "type": "move",
-        "direction": "R"
+        "command": {
+          "direction": "R",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              6.0,
+              1.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              7.0,
+              1.0,
+              1.0
+            ],
+            "type": "player_moved"
+          },
+          {
+            "from": [
+              7.0,
+              1.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              7.0,
+              1.0,
+              0.0
+            ],
+            "type": "entity_fell"
+          }
+        ],
+        "fingerprint": "92d7034944e3bcd69a9cb980e52fb8c0008c09254af5fd3fc6aabfbf85737857",
+        "state": {
+          "action_count": 27.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              7.0,
+              1.0,
+              0.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              5.0,
+              3.0,
+              1.0
+            ],
+            "box_2": [
+              8.0,
+              2.0,
+              0.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 27.0,
+          "pull_count": 0.0,
+          "push_count": 3.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 27.0
       },
       {
-        "type": "move",
-        "direction": "U"
+        "command": {
+          "direction": "R",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              7.0,
+              1.0,
+              0.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              8.0,
+              1.0,
+              0.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "15cbc01bf306fa60ff6f2550b434708d16af85647933ebd8124a773fdef1b94b",
+        "state": {
+          "action_count": 28.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              8.0,
+              1.0,
+              0.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              5.0,
+              3.0,
+              1.0
+            ],
+            "box_2": [
+              8.0,
+              2.0,
+              0.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 28.0,
+          "pull_count": 0.0,
+          "push_count": 3.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 28.0
       },
       {
-        "type": "move",
-        "direction": "R"
-      },
-      {
-        "type": "move",
-        "direction": "D"
+        "command": {
+          "direction": "D",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              8.0,
+              1.0,
+              0.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              8.0,
+              2.0,
+              0.0
+            ],
+            "type": "player_moved"
+          },
+          {
+            "from": [
+              8.0,
+              2.0,
+              0.0
+            ],
+            "id": "box_2",
+            "map_id": "main",
+            "to": [
+              8.0,
+              3.0,
+              0.0
+            ],
+            "type": "box_pushed"
+          },
+          {
+            "from": [
+              8.0,
+              2.0,
+              0.0
+            ],
+            "group": "actors",
+            "id": "actor_1",
+            "map_id": "main",
+            "pair_id": "route",
+            "to": [
+              6.0,
+              4.0,
+              1.0
+            ],
+            "type": "entity_teleported"
+          },
+          {
+            "type": "completed"
+          }
+        ],
+        "fingerprint": "e20658af34fb67f8b3cc383b8c4fe263603b16416d26ed39e49180bb961f6bd7",
+        "state": {
+          "action_count": 29.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              6.0,
+              4.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [],
+          "boxes": {
+            "box_1": [
+              5.0,
+              3.0,
+              1.0
+            ],
+            "box_2": [
+              8.0,
+              3.0,
+              0.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": true,
+          "failed": false,
+          "item_use_count": 0.0,
+          "level_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+          "move_count": 29.0,
+          "pull_count": 0.0,
+          "push_count": 4.0,
+          "spring_contacts": {},
+          "status": "completed"
+        },
+        "step": 29.0
       }
     ],
-    "actions": 30,
-    "moves": 29,
-    "pushes": 3,
-    "optimal": false
+    "commands": [
+      {
+        "direction": "D",
+        "type": "move"
+      },
+      {
+        "direction": "R",
+        "type": "move"
+      },
+      {
+        "direction": "R",
+        "type": "move"
+      },
+      {
+        "direction": "U",
+        "type": "move"
+      },
+      {
+        "direction": "U",
+        "type": "move"
+      },
+      {
+        "direction": "U",
+        "type": "move"
+      },
+      {
+        "direction": "U",
+        "type": "move"
+      },
+      {
+        "direction": "R",
+        "type": "move"
+      },
+      {
+        "direction": "R",
+        "type": "move"
+      },
+      {
+        "direction": "R",
+        "type": "move"
+      },
+      {
+        "direction": "D",
+        "type": "move"
+      },
+      {
+        "direction": "U",
+        "type": "move"
+      },
+      {
+        "direction": "L",
+        "type": "move"
+      },
+      {
+        "direction": "L",
+        "type": "move"
+      },
+      {
+        "direction": "L",
+        "type": "move"
+      },
+      {
+        "direction": "L",
+        "type": "move"
+      },
+      {
+        "direction": "D",
+        "type": "move"
+      },
+      {
+        "direction": "U",
+        "type": "move"
+      },
+      {
+        "direction": "R",
+        "type": "move"
+      },
+      {
+        "direction": "R",
+        "type": "move"
+      },
+      {
+        "direction": "R",
+        "type": "move"
+      },
+      {
+        "direction": "R",
+        "type": "move"
+      },
+      {
+        "direction": "D",
+        "type": "move"
+      },
+      {
+        "direction": "D",
+        "type": "move"
+      },
+      {
+        "direction": "U",
+        "type": "move"
+      },
+      {
+        "direction": "U",
+        "type": "move"
+      },
+      {
+        "direction": "R",
+        "type": "move"
+      },
+      {
+        "direction": "R",
+        "type": "move"
+      },
+      {
+        "direction": "D",
+        "type": "move"
+      }
+    ],
+    "content_hash": "76957b6165db86f96e7edcceb7e2a20df9b5babfffda26b7a4b247f9354931f2",
+    "final_fingerprint": "e20658af34fb67f8b3cc383b8c4fe263603b16416d26ed39e49180bb961f6bd7",
+    "initial_fingerprint": "7378970b9b9cb03db1b84b74d97fa469b83bcaa257852c545f9c95b743b79867",
+    "initial_stable": true,
+    "moves": 29.0,
+    "optimal": false,
+    "pushes": 4.0,
+    "revision": 3.0,
+    "status": "verified_public_move"
   },
   "c03_02": {
-    "commands": [
+    "actions": 11.0,
+    "checkpoints": [
       {
-        "type": "move",
-        "direction": "D"
+        "command": {
+          "direction": "U",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              2.0,
+              6.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              2.0,
+              5.0,
+              1.0
+            ],
+            "type": "player_moved"
+          },
+          {
+            "from": [
+              2.0,
+              5.0,
+              1.0
+            ],
+            "id": "box_2",
+            "map_id": "main",
+            "to": [
+              2.0,
+              4.0,
+              1.0
+            ],
+            "type": "box_pushed"
+          },
+          {
+            "id": "box_1",
+            "map_id": "main",
+            "members": [
+              "box_1",
+              "box_2"
+            ],
+            "type": "box_bonded"
+          },
+          {
+            "from": [
+              2.0,
+              3.0,
+              1.0
+            ],
+            "id": "box_1",
+            "map_id": "main",
+            "path": [
+              [
+                3.0,
+                3.0,
+                1.0
+              ],
+              [
+                4.0,
+                3.0,
+                1.0
+              ],
+              [
+                5.0,
+                3.0,
+                1.0
+              ],
+              [
+                6.0,
+                3.0,
+                1.0
+              ]
+            ],
+            "to": [
+              6.0,
+              3.0,
+              1.0
+            ],
+            "type": "box_launched"
+          },
+          {
+            "from": [
+              2.0,
+              4.0,
+              1.0
+            ],
+            "id": "box_2",
+            "map_id": "main",
+            "path": [
+              [
+                3.0,
+                4.0,
+                1.0
+              ],
+              [
+                4.0,
+                4.0,
+                1.0
+              ],
+              [
+                5.0,
+                4.0,
+                1.0
+              ],
+              [
+                6.0,
+                4.0,
+                1.0
+              ]
+            ],
+            "to": [
+              6.0,
+              4.0,
+              1.0
+            ],
+            "type": "box_launched"
+          },
+          {
+            "id": "box_2",
+            "map_id": "main",
+            "members": [
+              "box_2",
+              "box_1"
+            ],
+            "type": "box_released"
+          }
+        ],
+        "fingerprint": "3a6f1a45832830bc7a3bb3696af07036b3b20628c6c247e6cf87f687dd4f7752",
+        "state": {
+          "action_count": 1.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              2.0,
+              5.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              6.0,
+              3.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              4.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0.0,
+          "level_hash": "91b3be6759b6a44985107c49fbf1eaf37394712bce17acc73fc0e3381e5483b0",
+          "move_count": 1.0,
+          "pull_count": 0.0,
+          "push_count": 1.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 1.0
       },
       {
-        "type": "move",
-        "direction": "R"
+        "command": {
+          "direction": "U",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              2.0,
+              5.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              2.0,
+              4.0,
+              1.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "e633b990def72c8a3a7911664f8f61a70ee0aa48c12a9ac2156787b4286f844e",
+        "state": {
+          "action_count": 2.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              2.0,
+              4.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              6.0,
+              3.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              4.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0.0,
+          "level_hash": "91b3be6759b6a44985107c49fbf1eaf37394712bce17acc73fc0e3381e5483b0",
+          "move_count": 2.0,
+          "pull_count": 0.0,
+          "push_count": 1.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 2.0
       },
       {
-        "type": "move",
-        "direction": "R"
+        "command": {
+          "direction": "U",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              2.0,
+              4.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              2.0,
+              3.0,
+              1.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "e5f618aad3df8570d0796a4375d860d7f94daaaf54b41a9752ccfad72e14b5ad",
+        "state": {
+          "action_count": 3.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              2.0,
+              3.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              6.0,
+              3.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              4.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0.0,
+          "level_hash": "91b3be6759b6a44985107c49fbf1eaf37394712bce17acc73fc0e3381e5483b0",
+          "move_count": 3.0,
+          "pull_count": 0.0,
+          "push_count": 1.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 3.0
       },
       {
-        "type": "move",
-        "direction": "U"
+        "command": {
+          "direction": "U",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              2.0,
+              3.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              2.0,
+              2.0,
+              1.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "1ff4ff73b73f0bdac43c3002618bfcf5ef80a2a599cb18677523e6966fd18d50",
+        "state": {
+          "action_count": 4.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              2.0,
+              2.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              6.0,
+              3.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              4.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0.0,
+          "level_hash": "91b3be6759b6a44985107c49fbf1eaf37394712bce17acc73fc0e3381e5483b0",
+          "move_count": 4.0,
+          "pull_count": 0.0,
+          "push_count": 1.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 4.0
       },
       {
-        "type": "move",
-        "direction": "U"
+        "command": {
+          "direction": "R",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              2.0,
+              2.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              3.0,
+              2.0,
+              1.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "27eae6a42e63eb6f8da4c3f2867b9163cc62a7bd381fa271fede7cba318ec960",
+        "state": {
+          "action_count": 5.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              3.0,
+              2.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              6.0,
+              3.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              4.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0.0,
+          "level_hash": "91b3be6759b6a44985107c49fbf1eaf37394712bce17acc73fc0e3381e5483b0",
+          "move_count": 5.0,
+          "pull_count": 0.0,
+          "push_count": 1.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 5.0
       },
       {
-        "type": "move",
-        "direction": "U"
+        "command": {
+          "direction": "R",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              3.0,
+              2.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              4.0,
+              2.0,
+              1.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "c78f678de349be8034c7e23ed0ae4afa6a56978dac4ce78b28920c093907736a",
+        "state": {
+          "action_count": 6.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              4.0,
+              2.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              6.0,
+              3.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              4.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0.0,
+          "level_hash": "91b3be6759b6a44985107c49fbf1eaf37394712bce17acc73fc0e3381e5483b0",
+          "move_count": 6.0,
+          "pull_count": 0.0,
+          "push_count": 1.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 6.0
       },
       {
-        "type": "glue",
-        "direction": "L"
+        "command": {
+          "direction": "R",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              4.0,
+              2.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              5.0,
+              2.0,
+              1.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "577e2503b2446a70aa24b1ab060b1e95540c0db89b28581ab25cdefdfb0238f4",
+        "state": {
+          "action_count": 7.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              5.0,
+              2.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              6.0,
+              3.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              4.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0.0,
+          "level_hash": "91b3be6759b6a44985107c49fbf1eaf37394712bce17acc73fc0e3381e5483b0",
+          "move_count": 7.0,
+          "pull_count": 0.0,
+          "push_count": 1.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 7.0
       },
       {
-        "type": "move",
-        "direction": "D"
+        "command": {
+          "direction": "D",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              5.0,
+              2.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              5.0,
+              3.0,
+              1.0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "dc9a2a35ae67c1128c2f14640c13c8f2d9b1647f0abd4f1eb94b8e297045f61e",
+        "state": {
+          "action_count": 8.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              5.0,
+              3.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              6.0,
+              3.0,
+              1.0
+            ],
+            "box_2": [
+              6.0,
+              4.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0.0,
+          "level_hash": "91b3be6759b6a44985107c49fbf1eaf37394712bce17acc73fc0e3381e5483b0",
+          "move_count": 8.0,
+          "pull_count": 0.0,
+          "push_count": 1.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 8.0
       },
       {
-        "type": "move",
-        "direction": "D"
+        "command": {
+          "direction": "R",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              5.0,
+              3.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              6.0,
+              3.0,
+              1.0
+            ],
+            "type": "player_moved"
+          },
+          {
+            "from": [
+              6.0,
+              3.0,
+              1.0
+            ],
+            "id": "box_1",
+            "map_id": "main",
+            "to": [
+              7.0,
+              3.0,
+              1.0
+            ],
+            "type": "box_pushed"
+          },
+          {
+            "from": [
+              7.0,
+              3.0,
+              1.0
+            ],
+            "id": "box_1",
+            "map_id": "main",
+            "to": [
+              7.0,
+              3.0,
+              0.0
+            ],
+            "type": "entity_fell"
+          }
+        ],
+        "fingerprint": "b65f37b1125fbf94c5d4ea33f2c7dcdd033fb833ed5e021ea3671eb2f2e7ebdc",
+        "state": {
+          "action_count": 9.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              6.0,
+              3.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              7.0,
+              3.0,
+              0.0
+            ],
+            "box_2": [
+              6.0,
+              4.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0.0,
+          "level_hash": "91b3be6759b6a44985107c49fbf1eaf37394712bce17acc73fc0e3381e5483b0",
+          "move_count": 9.0,
+          "pull_count": 0.0,
+          "push_count": 2.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 9.0
       },
       {
-        "type": "move",
-        "direction": "D"
+        "command": {
+          "direction": "D",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              6.0,
+              3.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              6.0,
+              4.0,
+              1.0
+            ],
+            "type": "player_moved"
+          },
+          {
+            "from": [
+              6.0,
+              4.0,
+              1.0
+            ],
+            "id": "box_2",
+            "map_id": "main",
+            "to": [
+              6.0,
+              5.0,
+              1.0
+            ],
+            "type": "box_pushed"
+          }
+        ],
+        "fingerprint": "4d1ce7a5c474c664f836ffca61abf1595162f7815efc7d94de80a58d9c61dd7f",
+        "state": {
+          "action_count": 10.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              6.0,
+              4.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              7.0,
+              3.0,
+              0.0
+            ],
+            "box_2": [
+              6.0,
+              5.0,
+              1.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0.0,
+          "level_hash": "91b3be6759b6a44985107c49fbf1eaf37394712bce17acc73fc0e3381e5483b0",
+          "move_count": 10.0,
+          "pull_count": 0.0,
+          "push_count": 3.0,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 10.0
       },
       {
-        "type": "move",
-        "direction": "L"
-      },
-      {
-        "type": "move",
-        "direction": "L"
-      },
-      {
-        "type": "move",
-        "direction": "U"
-      },
-      {
-        "type": "spring",
-        "direction": "U"
-      },
-      {
-        "type": "move",
-        "direction": "D"
-      },
-      {
-        "type": "move",
-        "direction": "R"
-      },
-      {
-        "type": "move",
-        "direction": "R"
-      },
-      {
-        "type": "climb",
-        "direction": "R"
-      },
-      {
-        "type": "move",
-        "direction": "R"
-      },
-      {
-        "type": "move",
-        "direction": "U"
-      },
-      {
-        "type": "climb",
-        "direction": "U"
-      },
-      {
-        "type": "move",
-        "direction": "U"
-      },
-      {
-        "type": "glue",
-        "direction": "R"
-      },
-      {
-        "type": "move",
-        "direction": "D"
-      },
-      {
-        "type": "move",
-        "direction": "D"
-      },
-      {
-        "type": "move",
-        "direction": "R"
-      },
-      {
-        "type": "move",
-        "direction": "R"
+        "command": {
+          "direction": "D",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              6.0,
+              4.0,
+              1.0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              6.0,
+              5.0,
+              1.0
+            ],
+            "type": "player_moved"
+          },
+          {
+            "from": [
+              6.0,
+              5.0,
+              1.0
+            ],
+            "id": "box_2",
+            "map_id": "main",
+            "to": [
+              6.0,
+              6.0,
+              1.0
+            ],
+            "type": "box_pushed"
+          },
+          {
+            "from": [
+              6.0,
+              6.0,
+              1.0
+            ],
+            "id": "box_2",
+            "map_id": "main",
+            "to": [
+              6.0,
+              6.0,
+              0.0
+            ],
+            "type": "entity_fell"
+          },
+          {
+            "type": "completed"
+          }
+        ],
+        "fingerprint": "d0fb2c8add462f4d5ed646b6f1853dd5209356c6d209e68bb2b8b6476640b310",
+        "state": {
+          "action_count": 11.0,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              6.0,
+              5.0,
+              1.0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              7.0,
+              3.0,
+              0.0
+            ],
+            "box_2": [
+              6.0,
+              6.0,
+              0.0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": true,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0.0,
+          "level_hash": "91b3be6759b6a44985107c49fbf1eaf37394712bce17acc73fc0e3381e5483b0",
+          "move_count": 11.0,
+          "pull_count": 0.0,
+          "push_count": 4.0,
+          "spring_contacts": {},
+          "status": "completed"
+        },
+        "step": 11.0
       }
     ],
-    "actions": 27,
-    "moves": 24,
-    "pushes": 2,
-    "optimal": false
+    "commands": [
+      {
+        "direction": "U",
+        "type": "move"
+      },
+      {
+        "direction": "U",
+        "type": "move"
+      },
+      {
+        "direction": "U",
+        "type": "move"
+      },
+      {
+        "direction": "U",
+        "type": "move"
+      },
+      {
+        "direction": "R",
+        "type": "move"
+      },
+      {
+        "direction": "R",
+        "type": "move"
+      },
+      {
+        "direction": "R",
+        "type": "move"
+      },
+      {
+        "direction": "D",
+        "type": "move"
+      },
+      {
+        "direction": "R",
+        "type": "move"
+      },
+      {
+        "direction": "D",
+        "type": "move"
+      },
+      {
+        "direction": "D",
+        "type": "move"
+      }
+    ],
+    "content_hash": "91b3be6759b6a44985107c49fbf1eaf37394712bce17acc73fc0e3381e5483b0",
+    "final_fingerprint": "d0fb2c8add462f4d5ed646b6f1853dd5209356c6d209e68bb2b8b6476640b310",
+    "initial_fingerprint": "cf5d0587d8e92c7aef47734ededec4ce59f3701734eaad07c89dbf8e0e055b57",
+    "initial_stable": true,
+    "moves": 11.0,
+    "optimal": false,
+    "pushes": 4.0,
+    "revision": 3.0,
+    "status": "verified_public_move"
   },
   "c03_03": {
-    "commands": [
+    "actions": 32,
+    "checkpoints": [
       {
-        "type": "move",
-        "direction": "D"
+        "command": {
+          "direction": "R",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              3,
+              2,
+              1
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              4,
+              2,
+              1
+            ],
+            "type": "player_moved"
+          },
+          {
+            "from": [
+              4,
+              2,
+              1
+            ],
+            "id": "box_1",
+            "map_id": "main",
+            "to": [
+              5,
+              2,
+              1
+            ],
+            "type": "box_pushed"
+          },
+          {
+            "id": "box_2",
+            "map_id": "main",
+            "members": [
+              "box_2",
+              "box_1"
+            ],
+            "type": "box_bonded"
+          },
+          {
+            "from": [
+              5,
+              2,
+              1
+            ],
+            "id": "box_1",
+            "map_id": "main",
+            "path": [
+              [
+                5,
+                3,
+                1
+              ],
+              [
+                5,
+                4,
+                1
+              ],
+              [
+                5,
+                5,
+                1
+              ],
+              [
+                5,
+                6,
+                1
+              ]
+            ],
+            "to": [
+              5,
+              6,
+              1
+            ],
+            "type": "box_launched"
+          },
+          {
+            "from": [
+              6,
+              2,
+              1
+            ],
+            "id": "box_2",
+            "map_id": "main",
+            "path": [
+              [
+                6,
+                3,
+                1
+              ],
+              [
+                6,
+                4,
+                1
+              ],
+              [
+                6,
+                5,
+                1
+              ],
+              [
+                6,
+                6,
+                1
+              ]
+            ],
+            "to": [
+              6,
+              6,
+              1
+            ],
+            "type": "box_launched"
+          },
+          {
+            "from": [
+              5,
+              6,
+              1
+            ],
+            "id": "box_1",
+            "map_id": "main",
+            "to": [
+              5,
+              6,
+              0
+            ],
+            "type": "entity_fell"
+          },
+          {
+            "from": [
+              6,
+              6,
+              1
+            ],
+            "id": "box_2",
+            "map_id": "main",
+            "to": [
+              6,
+              6,
+              0
+            ],
+            "type": "entity_fell"
+          },
+          {
+            "id": "box_1",
+            "map_id": "main",
+            "members": [
+              "box_1",
+              "box_2"
+            ],
+            "type": "box_released"
+          }
+        ],
+        "fingerprint": "9c2420eed96c402fb3a2a5f3950758e95ec49813fdc5ab4a01f2e269b6e609b8",
+        "state": {
+          "action_count": 1,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              4,
+              2,
+              1
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              5,
+              6,
+              0
+            ],
+            "box_2": [
+              6,
+              6,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 1,
+          "pull_count": 0,
+          "push_count": 1,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 1
       },
       {
-        "type": "move",
-        "direction": "R"
+        "command": {
+          "direction": "D",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              4,
+              2,
+              1
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              4,
+              3,
+              1
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "38205bf51a9c91f6a70b28e8c5ac61d2a4e6f5a5c7f0f46d74a2538b8297fa9c",
+        "state": {
+          "action_count": 2,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              4,
+              3,
+              1
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              5,
+              6,
+              0
+            ],
+            "box_2": [
+              6,
+              6,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 2,
+          "pull_count": 0,
+          "push_count": 1,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 2
       },
       {
-        "type": "move",
-        "direction": "R"
+        "command": {
+          "direction": "D",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              4,
+              3,
+              1
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              4,
+              4,
+              1
+            ],
+            "type": "player_moved"
+          },
+          {
+            "from": [
+              4,
+              4,
+              1
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              4,
+              4,
+              0
+            ],
+            "type": "entity_fell"
+          }
+        ],
+        "fingerprint": "888e146959a9ae0ce3ae51d03459d1f368f213c49702d3825e0578591958b84b",
+        "state": {
+          "action_count": 3,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              4,
+              4,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              5,
+              6,
+              0
+            ],
+            "box_2": [
+              6,
+              6,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 3,
+          "pull_count": 0,
+          "push_count": 1,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 3
       },
       {
-        "type": "move",
-        "direction": "U"
+        "command": {
+          "direction": "D",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              4,
+              4,
+              0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              4,
+              5,
+              0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "2a1b89f3bfb1fad39b24efcbc3caeee4197cabc3f7a01537f85beb8afba3c296",
+        "state": {
+          "action_count": 4,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              4,
+              5,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              5,
+              6,
+              0
+            ],
+            "box_2": [
+              6,
+              6,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 4,
+          "pull_count": 0,
+          "push_count": 1,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 4
       },
       {
-        "type": "move",
-        "direction": "U"
+        "command": {
+          "direction": "R",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              4,
+              5,
+              0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              5,
+              5,
+              0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "a0bb3909089610df59adfe53abdba1c42d2e8242a89efb7a79d3d8d6ba5320e7",
+        "state": {
+          "action_count": 5,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              5,
+              5,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              5,
+              6,
+              0
+            ],
+            "box_2": [
+              6,
+              6,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 5,
+          "pull_count": 0,
+          "push_count": 1,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 5
       },
       {
-        "type": "move",
-        "direction": "U"
+        "command": {
+          "direction": "R",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              5,
+              5,
+              0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              6,
+              5,
+              0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "8df39862ded69753cb730fd2ad7c957e5be3ae12cf687e15a405d1a61a694f28",
+        "state": {
+          "action_count": 6,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              6,
+              5,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              5,
+              6,
+              0
+            ],
+            "box_2": [
+              6,
+              6,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 6,
+          "pull_count": 0,
+          "push_count": 1,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 6
       },
       {
-        "type": "glue",
-        "direction": "L"
+        "command": {
+          "direction": "R",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              6,
+              5,
+              0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              7,
+              5,
+              0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "cdee316760d76477f80070060565ba4cf4125e1af16a6744f0bc8e8dad7d3541",
+        "state": {
+          "action_count": 7,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              7,
+              5,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              5,
+              6,
+              0
+            ],
+            "box_2": [
+              6,
+              6,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 7,
+          "pull_count": 0,
+          "push_count": 1,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 7
       },
       {
-        "type": "move",
-        "direction": "D"
+        "command": {
+          "direction": "R",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              7,
+              5,
+              0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              8,
+              5,
+              0
+            ],
+            "type": "player_moved"
+          },
+          {
+            "from": [
+              8,
+              5,
+              0
+            ],
+            "group": "actors",
+            "id": "actor_1",
+            "map_id": "main",
+            "pair_id": "sort",
+            "to": [
+              7,
+              6,
+              0
+            ],
+            "type": "entity_teleported"
+          }
+        ],
+        "fingerprint": "5ab2a0f5252205df5b32df7e2d6e9c968889763461614aca089a655d9cc81f37",
+        "state": {
+          "action_count": 8,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              7,
+              6,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              5,
+              6,
+              0
+            ],
+            "box_2": [
+              6,
+              6,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 8,
+          "pull_count": 0,
+          "push_count": 1,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 8
       },
       {
-        "type": "move",
-        "direction": "D"
+        "command": {
+          "direction": "D",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              7,
+              6,
+              0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              7,
+              7,
+              0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "e6988e378516e841018699479c94640a1e7212407eac5ea4dcf6d89da0e7003e",
+        "state": {
+          "action_count": 9,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              7,
+              7,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              5,
+              6,
+              0
+            ],
+            "box_2": [
+              6,
+              6,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 9,
+          "pull_count": 0,
+          "push_count": 1,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 9
       },
       {
-        "type": "move",
-        "direction": "D"
+        "command": {
+          "direction": "L",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              7,
+              7,
+              0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              6,
+              7,
+              0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "ce4cd049e375a0c7c57039d3e4dcb506e452205a1a7cab40b3534a2da9f0bfea",
+        "state": {
+          "action_count": 10,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              6,
+              7,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              5,
+              6,
+              0
+            ],
+            "box_2": [
+              6,
+              6,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 10,
+          "pull_count": 0,
+          "push_count": 1,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 10
       },
       {
-        "type": "move",
-        "direction": "L"
+        "command": {
+          "direction": "U",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              6,
+              7,
+              0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              6,
+              6,
+              0
+            ],
+            "type": "player_moved"
+          },
+          {
+            "from": [
+              6,
+              6,
+              0
+            ],
+            "id": "box_2",
+            "map_id": "main",
+            "to": [
+              6,
+              5,
+              0
+            ],
+            "type": "box_pushed"
+          }
+        ],
+        "fingerprint": "54a74e384331a5db57e5961db4eec4a8d3f3bf79c27bfcc5e7c82ffd1c11515f",
+        "state": {
+          "action_count": 11,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              6,
+              6,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              5,
+              6,
+              0
+            ],
+            "box_2": [
+              6,
+              5,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 11,
+          "pull_count": 0,
+          "push_count": 2,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 11
       },
       {
-        "type": "move",
-        "direction": "L"
+        "command": {
+          "direction": "D",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              6,
+              6,
+              0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              6,
+              7,
+              0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "84b2d14b88ac504b3f8b009089855537f98d2f9c34a61588256976356c019318",
+        "state": {
+          "action_count": 12,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              6,
+              7,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              5,
+              6,
+              0
+            ],
+            "box_2": [
+              6,
+              5,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 12,
+          "pull_count": 0,
+          "push_count": 2,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 12
       },
       {
-        "type": "move",
-        "direction": "U"
+        "command": {
+          "direction": "L",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              6,
+              7,
+              0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              5,
+              7,
+              1
+            ],
+            "type": "player_climbed"
+          }
+        ],
+        "fingerprint": "77bc0f723bb84dcdff1669c36f4dc9989a4abdad22e9ca0aee8153a2b62f7254",
+        "state": {
+          "action_count": 13,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              5,
+              7,
+              1
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              5,
+              6,
+              0
+            ],
+            "box_2": [
+              6,
+              5,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 13,
+          "pull_count": 0,
+          "push_count": 2,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 13
       },
       {
-        "type": "spring",
-        "direction": "U"
+        "command": {
+          "direction": "L",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              5,
+              7,
+              1
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              4,
+              7,
+              1
+            ],
+            "type": "player_moved"
+          },
+          {
+            "from": [
+              4,
+              7,
+              1
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              4,
+              7,
+              0
+            ],
+            "type": "entity_fell"
+          }
+        ],
+        "fingerprint": "608dda05ba2160210092e04438a9094771d55dad7d87d84ebbc2f2eb21f654b8",
+        "state": {
+          "action_count": 14,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              4,
+              7,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              5,
+              6,
+              0
+            ],
+            "box_2": [
+              6,
+              5,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 14,
+          "pull_count": 0,
+          "push_count": 2,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 14
       },
       {
-        "type": "move",
-        "direction": "D"
+        "command": {
+          "direction": "U",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              4,
+              7,
+              0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              4,
+              6,
+              0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "27e6b63a2fb67de373b3a0277719cdae5b44db51e66318971fb6a76de38a793f",
+        "state": {
+          "action_count": 15,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              4,
+              6,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              5,
+              6,
+              0
+            ],
+            "box_2": [
+              6,
+              5,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 15,
+          "pull_count": 0,
+          "push_count": 2,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 15
       },
       {
-        "type": "move",
-        "direction": "R"
+        "command": {
+          "direction": "U",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              4,
+              6,
+              0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              4,
+              5,
+              0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "a300fdd19fb7b090432d48e7f0938ba5bf55d6e08b07fccfc8ee4bf1b1438618",
+        "state": {
+          "action_count": 16,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              4,
+              5,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              5,
+              6,
+              0
+            ],
+            "box_2": [
+              6,
+              5,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 16,
+          "pull_count": 0,
+          "push_count": 2,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 16
       },
       {
-        "type": "move",
-        "direction": "R"
+        "command": {
+          "direction": "R",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              4,
+              5,
+              0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              5,
+              5,
+              0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "93031317078aa42198096f8e5251fe32f7436cc536ea8e4d926a5792e1407e78",
+        "state": {
+          "action_count": 17,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              5,
+              5,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              5,
+              6,
+              0
+            ],
+            "box_2": [
+              6,
+              5,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 17,
+          "pull_count": 0,
+          "push_count": 2,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 17
       },
       {
-        "type": "climb",
-        "direction": "R"
+        "command": {
+          "direction": "R",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              5,
+              5,
+              0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              6,
+              5,
+              0
+            ],
+            "type": "player_moved"
+          },
+          {
+            "from": [
+              6,
+              5,
+              0
+            ],
+            "id": "box_2",
+            "map_id": "main",
+            "to": [
+              7,
+              5,
+              0
+            ],
+            "type": "box_pushed"
+          }
+        ],
+        "fingerprint": "d976b9583df5127d252f9c07f7dfa1e3a8ec9d766ca641c77687f7ef5e034cf5",
+        "state": {
+          "action_count": 18,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              6,
+              5,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              5,
+              6,
+              0
+            ],
+            "box_2": [
+              7,
+              5,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 18,
+          "pull_count": 0,
+          "push_count": 3,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 18
       },
       {
-        "type": "move",
-        "direction": "R"
+        "command": {
+          "direction": "L",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              6,
+              5,
+              0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              5,
+              5,
+              0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "9dd8e7c7bed280db56357ecbbadebd79397562d15f6d7198b847c11865d0b7a3",
+        "state": {
+          "action_count": 19,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              5,
+              5,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              5,
+              6,
+              0
+            ],
+            "box_2": [
+              7,
+              5,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 19,
+          "pull_count": 0,
+          "push_count": 3,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 19
       },
       {
-        "type": "move",
-        "direction": "U"
+        "command": {
+          "direction": "L",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              5,
+              5,
+              0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              4,
+              5,
+              0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "c1c7069a8237dcf9382ac886df6e598c3a74f1a77e751cb7487c4c78e165210b",
+        "state": {
+          "action_count": 20,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              4,
+              5,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              5,
+              6,
+              0
+            ],
+            "box_2": [
+              7,
+              5,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 20,
+          "pull_count": 0,
+          "push_count": 3,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 20
       },
       {
-        "type": "climb",
-        "direction": "U"
+        "command": {
+          "direction": "D",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              4,
+              5,
+              0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              4,
+              6,
+              0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "de9c5c507332f64034ea6a80d4d7e6698ae54d06fda109b89aaaca441b67dc5f",
+        "state": {
+          "action_count": 21,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              4,
+              6,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              5,
+              6,
+              0
+            ],
+            "box_2": [
+              7,
+              5,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 21,
+          "pull_count": 0,
+          "push_count": 3,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 21
       },
       {
-        "type": "move",
-        "direction": "U"
+        "command": {
+          "direction": "R",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              4,
+              6,
+              0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              5,
+              6,
+              0
+            ],
+            "type": "player_moved"
+          },
+          {
+            "from": [
+              5,
+              6,
+              0
+            ],
+            "id": "box_1",
+            "map_id": "main",
+            "to": [
+              6,
+              6,
+              0
+            ],
+            "type": "box_pushed"
+          }
+        ],
+        "fingerprint": "dbf2e3c98bc949ba25dd4dc9d0f833608e87b87bd75047d2cb3e78fb4e29a845",
+        "state": {
+          "action_count": 22,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              5,
+              6,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              6,
+              6,
+              0
+            ],
+            "box_2": [
+              7,
+              5,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 22,
+          "pull_count": 0,
+          "push_count": 4,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 22
       },
       {
-        "type": "glue",
-        "direction": "R"
+        "command": {
+          "direction": "R",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              5,
+              6,
+              0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              6,
+              6,
+              0
+            ],
+            "type": "player_moved"
+          },
+          {
+            "from": [
+              6,
+              6,
+              0
+            ],
+            "id": "box_1",
+            "map_id": "main",
+            "to": [
+              7,
+              6,
+              0
+            ],
+            "type": "box_pushed"
+          },
+          {
+            "from": [
+              7,
+              6,
+              0
+            ],
+            "group": "boxes",
+            "id": "box_1",
+            "map_id": "main",
+            "pair_id": "sort",
+            "to": [
+              8,
+              5,
+              0
+            ],
+            "type": "entity_teleported"
+          }
+        ],
+        "fingerprint": "4111bb70c1af727cc796333f60360137a26a8817307d2f794b4f63ba1b4c0513",
+        "state": {
+          "action_count": 23,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              6,
+              6,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              8,
+              5,
+              0
+            ],
+            "box_2": [
+              7,
+              5,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 23,
+          "pull_count": 0,
+          "push_count": 5,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 23
       },
       {
-        "type": "move",
-        "direction": "D"
+        "command": {
+          "direction": "D",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              6,
+              6,
+              0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              6,
+              7,
+              0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "7b712e658c64bf28d2e5c77134427a2ddd4f77f6ffd019b1886f5b6730feff05",
+        "state": {
+          "action_count": 24,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              6,
+              7,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              8,
+              5,
+              0
+            ],
+            "box_2": [
+              7,
+              5,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 24,
+          "pull_count": 0,
+          "push_count": 5,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 24
       },
       {
-        "type": "move",
-        "direction": "D"
+        "command": {
+          "direction": "R",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              6,
+              7,
+              0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              7,
+              7,
+              0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "b6aefd9462d3e4c1d724fdf49f1415f2b608c8916fcb0e4e38406de093686935",
+        "state": {
+          "action_count": 25,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              7,
+              7,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              8,
+              5,
+              0
+            ],
+            "box_2": [
+              7,
+              5,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 25,
+          "pull_count": 0,
+          "push_count": 5,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 25
       },
       {
-        "type": "move",
-        "direction": "R"
+        "command": {
+          "direction": "R",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              7,
+              7,
+              0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              8,
+              7,
+              0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "0b01fcb0c850d12e17061ad2c75cdad27eda2cfa0532c166867c1c94dfb9b8b7",
+        "state": {
+          "action_count": 26,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              8,
+              7,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              8,
+              5,
+              0
+            ],
+            "box_2": [
+              7,
+              5,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 26,
+          "pull_count": 0,
+          "push_count": 5,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 26
       },
       {
-        "type": "climb",
-        "direction": "D"
+        "command": {
+          "direction": "R",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              8,
+              7,
+              0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              9,
+              7,
+              0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "6cc72a1df57ef4df3e305db472acee58821565e8b28f13de4773a52d8f6af8b6",
+        "state": {
+          "action_count": 27,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              9,
+              7,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              8,
+              5,
+              0
+            ],
+            "box_2": [
+              7,
+              5,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 27,
+          "pull_count": 0,
+          "push_count": 5,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 27
       },
       {
-        "type": "move",
-        "direction": "R"
+        "command": {
+          "direction": "U",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              9,
+              7,
+              0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              9,
+              6,
+              0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "758c88639b97acc85ec1d85f719bd87f6127cfa938927208831ce88a40c1aee7",
+        "state": {
+          "action_count": 28,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              9,
+              6,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              8,
+              5,
+              0
+            ],
+            "box_2": [
+              7,
+              5,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 28,
+          "pull_count": 0,
+          "push_count": 5,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 28
       },
       {
-        "type": "move",
-        "direction": "R"
+        "command": {
+          "direction": "U",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              9,
+              6,
+              0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              9,
+              5,
+              0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "c0d037b1d8fe644d88ce6a1c37f3e40a87b159fd2676202d8c83ea33e0bc7ac2",
+        "state": {
+          "action_count": 29,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              9,
+              5,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              8,
+              5,
+              0
+            ],
+            "box_2": [
+              7,
+              5,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 29,
+          "pull_count": 0,
+          "push_count": 5,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 29
       },
       {
-        "type": "move",
-        "direction": "R"
+        "command": {
+          "direction": "U",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              9,
+              5,
+              0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              9,
+              4,
+              0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "a101a4ff25d9c0efe73ff400c073ac622cb34fadce0fe450413b6510bfe8fdc0",
+        "state": {
+          "action_count": 30,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              9,
+              4,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              8,
+              5,
+              0
+            ],
+            "box_2": [
+              7,
+              5,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 30,
+          "pull_count": 0,
+          "push_count": 5,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 30
       },
       {
-        "type": "move",
-        "direction": "U"
+        "command": {
+          "direction": "L",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              9,
+              4,
+              0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              8,
+              4,
+              0
+            ],
+            "type": "player_moved"
+          }
+        ],
+        "fingerprint": "aea136fbc330dccb5a4a98096648556d15bc2362dcbfa5da92e455e1a2b48606",
+        "state": {
+          "action_count": 31,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              8,
+              4,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              8,
+              5,
+              0
+            ],
+            "box_2": [
+              7,
+              5,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": false,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 31,
+          "pull_count": 0,
+          "push_count": 5,
+          "spring_contacts": {},
+          "status": "playing"
+        },
+        "step": 31
       },
       {
-        "type": "move",
-        "direction": "U"
-      },
-      {
-        "type": "move",
-        "direction": "L"
-      },
-      {
-        "type": "move",
-        "direction": "D"
+        "command": {
+          "direction": "D",
+          "type": "move"
+        },
+        "events": [
+          {
+            "from": [
+              8,
+              4,
+              0
+            ],
+            "id": "actor_1",
+            "map_id": "main",
+            "to": [
+              8,
+              5,
+              0
+            ],
+            "type": "player_moved"
+          },
+          {
+            "from": [
+              8,
+              5,
+              0
+            ],
+            "id": "box_1",
+            "map_id": "main",
+            "to": [
+              8,
+              6,
+              0
+            ],
+            "type": "box_pushed"
+          },
+          {
+            "from": [
+              8,
+              6,
+              0
+            ],
+            "group": "boxes",
+            "id": "box_1",
+            "map_id": "main",
+            "path": [
+              [
+                8,
+                7,
+                0
+              ]
+            ],
+            "to": [
+              8,
+              7,
+              0
+            ],
+            "type": "entity_slid"
+          },
+          {
+            "from": [
+              8,
+              5,
+              0
+            ],
+            "group": "actors",
+            "id": "actor_1",
+            "map_id": "main",
+            "pair_id": "sort",
+            "to": [
+              7,
+              6,
+              0
+            ],
+            "type": "entity_teleported"
+          },
+          {
+            "type": "completed"
+          }
+        ],
+        "fingerprint": "353b49337d4937bec41e8bdf654a71627eabebd81fce8514c4d8602ddc373cdc",
+        "state": {
+          "action_count": 32,
+          "active_actor_id": "actor_1",
+          "active_map_id": "main",
+          "actors": {
+            "actor_1": [
+              7,
+              6,
+              0
+            ]
+          },
+          "automatic_consumed": [
+            "glue_1",
+            "glue_2"
+          ],
+          "boxes": {
+            "box_1": [
+              8,
+              7,
+              0
+            ],
+            "box_2": [
+              7,
+              5,
+              0
+            ]
+          },
+          "cell_overrides": {
+            "main": {}
+          },
+          "completed": true,
+          "failed": false,
+          "glue_groups": {},
+          "item_use_count": 0,
+          "level_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+          "move_count": 32,
+          "pull_count": 0,
+          "push_count": 6,
+          "spring_contacts": {},
+          "status": "completed"
+        },
+        "step": 32
       }
     ],
-    "actions": 34,
-    "moves": 31,
-    "pushes": 2,
-    "optimal": false
+    "commands": [
+      {
+        "direction": "R",
+        "type": "move"
+      },
+      {
+        "direction": "D",
+        "type": "move"
+      },
+      {
+        "direction": "D",
+        "type": "move"
+      },
+      {
+        "direction": "D",
+        "type": "move"
+      },
+      {
+        "direction": "R",
+        "type": "move"
+      },
+      {
+        "direction": "R",
+        "type": "move"
+      },
+      {
+        "direction": "R",
+        "type": "move"
+      },
+      {
+        "direction": "R",
+        "type": "move"
+      },
+      {
+        "direction": "D",
+        "type": "move"
+      },
+      {
+        "direction": "L",
+        "type": "move"
+      },
+      {
+        "direction": "U",
+        "type": "move"
+      },
+      {
+        "direction": "D",
+        "type": "move"
+      },
+      {
+        "direction": "L",
+        "type": "move"
+      },
+      {
+        "direction": "L",
+        "type": "move"
+      },
+      {
+        "direction": "U",
+        "type": "move"
+      },
+      {
+        "direction": "U",
+        "type": "move"
+      },
+      {
+        "direction": "R",
+        "type": "move"
+      },
+      {
+        "direction": "R",
+        "type": "move"
+      },
+      {
+        "direction": "L",
+        "type": "move"
+      },
+      {
+        "direction": "L",
+        "type": "move"
+      },
+      {
+        "direction": "D",
+        "type": "move"
+      },
+      {
+        "direction": "R",
+        "type": "move"
+      },
+      {
+        "direction": "R",
+        "type": "move"
+      },
+      {
+        "direction": "D",
+        "type": "move"
+      },
+      {
+        "direction": "R",
+        "type": "move"
+      },
+      {
+        "direction": "R",
+        "type": "move"
+      },
+      {
+        "direction": "R",
+        "type": "move"
+      },
+      {
+        "direction": "U",
+        "type": "move"
+      },
+      {
+        "direction": "U",
+        "type": "move"
+      },
+      {
+        "direction": "U",
+        "type": "move"
+      },
+      {
+        "direction": "L",
+        "type": "move"
+      },
+      {
+        "direction": "D",
+        "type": "move"
+      }
+    ],
+    "content_hash": "2c010aed4d2428f24a64a328403f6962784c19032817bd0015ad0b0e003feed0",
+    "final_fingerprint": "353b49337d4937bec41e8bdf654a71627eabebd81fce8514c4d8602ddc373cdc",
+    "initial_fingerprint": "037e931c3a206ce5e819fba555de21d4a04a992924d4bfc6ef11e7818e343970",
+    "initial_stable": true,
+    "moves": 32,
+    "optimal": false,
+    "pushes": 6,
+    "revision": 3,
+    "status": "verified_public_move"
   }
 }

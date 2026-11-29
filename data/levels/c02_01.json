@@ -3,11 +3,13 @@
   "ruleset": "sokoban",
   "rules_version": 2,
   "id": "c02_01",
-  "revision": 1,
+  "revision": 3,
   "title": "借来的台阶",
   "required_features": [
     "voxel_grid",
-    "voxel_height"
+    "voxel_height",
+    "contextual_climbing",
+    "automatic_mechanisms"
   ],
   "root_map_id": "main",
   "maps": [
@@ -1880,11 +1882,13 @@
     }
   },
   "metadata": {
-    "lesson": "先借工具箱登上两层台地，把高货推下接货区并运走，最后回收工具箱。",
+    "lesson": "先借工具箱登上两层台地，把高货推下接货区并运走，最后回收工具箱。。机关满足条件自动结算；爆破点E直接引爆，无需Enter确认。危险移动会被阻挡，可用Z撤销有效动作。",
     "hints": [
       "先看台地有几层；普通走路不会自动攀爬。",
       "工具箱还没到目标，但它的顶面能补中间一层。",
       "先攀上(5,2)工具箱，再攀左侧高台；高货从(3,2)推下，送往(7,5)，最后从(5,1)回收工具箱。"
     ]
-  }
+  },
+  "ladders": [],
+  "stations": []
 }

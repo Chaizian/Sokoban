@@ -1,5 +1,16 @@
 # 统一技术架构
 
+2026-11-29自动保存转为后台单写入事务，活跃/待处理快照各最多1；切关/退出/同步存档入口有等待屏障，失败脏快照可重试。文件协议仍为原版本，完整恢复和撤销不变。见[ADR-0008](decisions/0008-background-autosave.md)及[验证记录](verification/background-save.md)。
+
+
+本轮展示边界：AppRoot统一逻辑UI尺寸，BoardView3D独立按物理显示尺寸设置SubViewport并用TextureRect显示，真实可见几何参与相机取景；同一CellSpace/45°方向不变。TutorialGuide只管当前页面展示，CommandPreview用完整公共命令的副本和真实事件生成路径，缓存副本隔离，不修改RuntimeState或历史；AutomaticRules只抽取magnetic_intents供提交和竞争可视化共用，不改规则版本/关卡身份。EditorDocument.cancel_stroke恢复笔前数据且不改旧历史；见ADR-0007与verification/ui-clarity.md。
+
+2026-11-28自动事务：RuleEngine按automatic_mechanisms能力进入AutomaticRules；HeightRules执行基础动作，元素/重力、双槽胶、接触弹簧、同高磁吸、冰/传送循环至静稳。重复指纹或256轮预算拒绝并返回原态；危险结果同样拒绝。Power.collect在静稳成功后按最终位置执行，提交前纳入同一事务。RuntimeState新增automatic_consumed与spring_contacts，Codec/Session/公共命令恢复与求解使用同一权威态；显示、动画与物理不反推规则。初始化也静稳且0计数，Loader拒绝initial_error。
+
+2026-11-28显式操作位：RuleEngine在explicit_controls下接收operate，StationRules验证真实站位并翻译为原机制动作，由HeightRules执行一次完整事务。Session保留原operate历史，Store/Witness/Solver共享该入口；UI不伪造actor位置、不直接修改棋盘，新版禁止原机关命令绕过站位。Loader严格stations校验；EditorDocument提供place_station/bind_station，草稿可未绑定、可玩文件必须完整。实际结果见verification/explicit-controls.md，正式旧关迁移仍待完成。
+
+2026-11-28攀登切片已集成、验收中：HeightRules在contextual_climbing能力下直接解析move为普通位移/推动/一格攀登，UI不先执行失败推箱再补climb；LevelSolver只枚举公共move，不使用显式climb绕过。VoxelWorld派生ladder_entry/ladder_top，Loader/编辑草稿共享梯面约束，梯面静态数据参与内容hash；完整后果仍由原稳定结算/历史/恢复处理。旧定义保留旧语义。显式操作位/机关统一是后续切片，不能由本次规则变更推断实现。
+
 2026-11-26粘胶增量：GlueRules在HeightRules私有事务内连接/解除，SpringRules整组预检提交；刚性组作为独立重力单元，位置仍唯一在boxes，glue_groups仅记录成员与固定锚点。全部进入快照/hash/命令恢复与求解。数据和13笔刷共用协议；第三章三图使用同一GamePage与Session，章节目录增至三章九关。见glue-design和verification/glue-chapter03。
 
 2026-11-26弹簧/冰面增量：HeightRules在私有事务中调用SpringRules准备完整飞行，再IceRules延续本次水平运动，随后公共重力→危险→胜利；只在最终接受时交给GameSession历史。Loader、hash、命令恢复、公共求解与编辑器同步支持独立能力，视图只消费结果。详见verification/spring-ice.md。

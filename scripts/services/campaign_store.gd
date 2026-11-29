@@ -15,12 +15,26 @@ var _directory: String
 var _catalog_path: String
 var _resume: Dictionary = {}
 var _pending: Dictionary = {}
+## 仅缓存由公共规则重放得到的状态，绝不信任调用方提供的局面。
+## 自动保存复用公共前缀；读盘恢复仍从头校验整个命令见证。
+var _save_replay: RefCounted
+var _save_replay_key: String = ""
+## 控制器安装弱引用屏障，避免服务层其他同步入口与后台槽写入并发。
+var _background_guard: WeakRef
+
+func _await_background() -> void:
+	if _background_guard != null:
+		var coordinator: RefCounted = _background_guard.get_ref()
+		if coordinator != null: coordinator.finish()
 
 func _init(directory: String = "user://", catalog_path: String = "res://data/levels/catalog.json") -> void:
 	_directory = ProjectSettings.globalize_path(directory)
 	_catalog_path = catalog_path
 
 func load_all() -> Dictionary:
+	_await_background()
+	_save_replay = null
+	_save_replay_key = ""
 	last_warning = ""
 	_resume = {}
 	var errors: Array[String] = []
@@ -78,6 +92,10 @@ func load_all() -> Dictionary:
 				_resume = loaded.data
 		elif loaded.error != "missing":
 			last_warning += name + ": " + loaded.error + "，使用内存默认值。\n"
+	for record: Dictionary in profile.completed:
+		if entries.any(func(entry: Dictionary) -> bool: return entry.id == record.level_id) and not _record_is_current(record):
+			last_warning += "部分关卡已更新，旧版记录已保留；新版需重新挑战，旧最佳成绩不沿用。\n"
+			break
 	if not _resume.is_empty() and not _resume.get("empty", false) and not restore_session().ok:
 		last_warning += "恢复局面无效，请重新开始。\n"
 	return {"ok": errors.is_empty(), "errors": errors}
@@ -131,26 +149,57 @@ func has_resume() -> bool:
 	return restore_session().ok
 
 func save_session(index: int, session: RefCounted) -> Dictionary:
+	_await_background()
 	if not _matches(index, session):
 		return _failure("关卡与会话不匹配")
 	if session.state.completed:
 		return clear_resume()
 	var data: Dictionary = _session_data(index, session)
-	var replay: Dictionary = _replay(data, false)
+	var replay: Dictionary = _verify_save_incrementally(index, data)
 	if not replay.ok:
 		return replay
 	_resume = data
 	return _write("resume", _resume)
 
 func restore_session() -> Dictionary:
+	_await_background()
 	return _replay(_resume, false)
 
+func _verify_save_incrementally(index: int, data: Dictionary) -> Dictionary:
+	if not _valid_document("resume", data):
+		return _failure("没有有效恢复槽")
+	var identity: String = data.level_id + ":" + data.level_hash
+	if _save_replay == null or identity != _save_replay_key:
+		_save_replay = Session.new()
+		_save_replay.configure(entries[index].definition)
+		_save_replay_key = identity
+	var common: int = 0
+	var limit: int = mini(_save_replay.commands.size(), data.commands.size())
+	while common < limit and _save_replay.commands[common] == data.commands[common]:
+		common += 1
+	# 撤销、重开及分叉均退回最后一个公共状态，再只验证新后缀。
+	while _save_replay.commands.size() > common:
+		_save_replay.undo()
+	for offset: int in range(common, data.commands.size()):
+		if _save_replay.state.completed or not _save_replay.perform(data.commands[offset]).accepted:
+			return _failure("恢复命令无效或提前完成")
+	if _save_replay.state.completed or Rules.fingerprint(_save_replay.state) != data.final_state_hash:
+		return _failure("恢复状态校验失败")
+	for key: String in COUNTERS:
+		if _save_replay.state[key] != data[key]:
+			return _failure("恢复计数不一致")
+	return {"ok": true, "error": ""}
+
 func clear_resume() -> Dictionary:
+	_await_background()
 	# 空对象是明确的空槽标记；同样原子保存，防止旧备份复活已结算局面。
+	_save_replay = null
+	_save_replay_key = ""
 	_resume = {"schema_version": 3, "empty": true}
 	return _write("resume", _resume)
 
 func record_complete(index: int, session: RefCounted) -> Dictionary:
+	_await_background()
 	if not _matches(index, session) or not session.state.completed:
 		return _failure("会话尚未完成或关卡不匹配")
 	var data: Dictionary = _session_data(index, session)
@@ -174,6 +223,7 @@ func record_complete(index: int, session: RefCounted) -> Dictionary:
 	return clear_resume()
 
 func save_settings(values: Dictionary) -> Dictionary:
+	_await_background()
 	var next: Dictionary = settings.duplicate(true)
 	for key: Variant in values:
 		if key == "schema_version" or not next.has(key):
@@ -246,7 +296,7 @@ func _read_json(path: String) -> Dictionary:
 	var parser := JSON.new()
 	if read_error not in [OK, ERR_FILE_EOF] or parser.parse(text) != OK or not parser.data is Dictionary:
 		return {"ok": false, "data": {}, "error": "文件损坏"}
-	return {"ok": true, "data": parser.data, "error": ""}
+	return {"ok": true, "data": parser.data, "error": "", "text": text}
 
 func _read_local(name: String) -> Dictionary:
 	var path: String = _directory.path_join(name + ".json")
@@ -299,6 +349,8 @@ func _valid_document(name: String, data: Dictionary) -> bool:
 			if not _number(data[key]):
 				return false
 		for command: Variant in data.commands:
+			if command is Dictionary and command.size() == 2 and command.get("type") == "operate" and command.get("station_id") is String: continue
+			if command is Dictionary and command == {"type": "power_push"}: continue
 			if not command is Dictionary or not _keys(command, ["type", "direction"]) or command.type not in ["move", "climb", "wall_bomb", "spring", "glue", "magnet"] or command.direction not in ["U", "D", "L", "R"]:
 				return false
 		return true
@@ -335,6 +387,7 @@ func _hash(value: Variant) -> bool:
 	return true
 
 func _write(name: String, data: Dictionary) -> Dictionary:
+	_await_background()
 	if not _valid_document(name, data):
 		return _failure("拒绝保存无效数据")
 	_pending[name] = data.duplicate(true)
@@ -344,6 +397,8 @@ func has_pending() -> bool:
 	return not _pending.is_empty()
 
 func flush_pending() -> Dictionary:
+	_await_background()
+	var resume_pending: bool = _pending.has("resume")
 	var failures: Array[String] = []
 	# 进度、设置和恢复槽各自保留脏快照，不能因当前会话撤销而丢失。
 	for name: String in ["profile", "settings", "resume"]:
@@ -351,9 +406,14 @@ func flush_pending() -> Dictionary:
 			continue
 		var result: Dictionary = _write_file(name, _pending[name])
 		if result.ok:
+			# 后台失败后只移交脏快照；重试成功时恢复槽内存也必须与磁盘同步。
+			if name == "resume": _resume = _pending[name].duplicate(true)
 			_pending.erase(name)
 		else:
 			failures.append(name + "：" + result.error)
+	if failures.is_empty() and resume_pending and _background_guard != null:
+		var coordinator: RefCounted = _background_guard.get_ref()
+		if coordinator != null: coordinator.acknowledge_sync_save()
 	return {"ok": failures.is_empty(), "error": "\n".join(failures)}
 
 func _write_file(name: String, data: Dictionary) -> Dictionary:
@@ -371,7 +431,8 @@ func _write_file(name: String, data: Dictionary) -> Dictionary:
 	var file := FileAccess.open(temp, FileAccess.WRITE)
 	if file == null:
 		return _failure("打开临时文件失败：" + error_string(FileAccess.get_open_error()))
-	var stored: bool = file.store_string(JSON.stringify(data))
+	var payload: String = JSON.stringify(data)
+	var stored: bool = file.store_string(payload)
 	file.flush()
 	var write_error: Error = file.get_error()
 	file.close()
@@ -380,7 +441,8 @@ func _write_file(name: String, data: Dictionary) -> Dictionary:
 		return _failure("临时文件读写失败：" + error_string(write_error))
 	if not _valid_document(name, verified.data):
 		return _failure("临时文件结构校验失败：" + name)
-	if _canonical(verified.data) != _canonical(data):
+	# 核对实际写入文本即可证明完整性，无需在主线程反复递归排序整个命令历史。
+	if verified.text != payload:
 		return _failure("临时文件内容校验失败：" + name)
 	# 新槽覆盖前保留旧规则原始字节；同名档案不同内容时使用摘要区分。
 	if name == "resume":
@@ -396,7 +458,7 @@ func _write_file(name: String, data: Dictionary) -> Dictionary:
 		if copy_error != OK:
 			return _failure("备份失败：" + error_string(copy_error))
 		var copied: Dictionary = _read_json(path + ".bak")
-		if not copied.ok or not _valid_document(name, copied.data) or _canonical(copied.data) != _canonical(old.data):
+		if not copied.ok or not _valid_document(name, copied.data) or copied.text != old.text:
 			return _failure("备份校验失败")
 	var replace_error: Error = DirAccess.rename_absolute(temp, path)
 	if replace_error != OK:

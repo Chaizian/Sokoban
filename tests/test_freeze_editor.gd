@@ -13,7 +13,7 @@ func _initialize() -> void:
 	call_deferred("_run")
 func _run() -> void:
 	var doc := Document.new()
-	doc.new_level()
+	doc.new_level(9, 7, false, false, false)
 	var before: Dictionary = doc.export_definition()
 	check(not before.required_features.has("ice_elements") and not before.boxes[0].has("element"), "legacy box unchanged")
 	doc.begin_stroke()

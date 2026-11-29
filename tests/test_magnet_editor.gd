@@ -6,7 +6,7 @@ func check(ok: bool, label: String) -> void:
 	if not ok: failures += 1; print("FAIL: " + label)
 func _initialize() -> void:
 	var doc = load("res://scripts/editor/editor_document.gd").new()
-	doc.new_level()
+	doc.new_level(9, 7, false, false, false)
 	check(doc.place(Vector3i(4,3,0),"metal_box").ok,"metal brush")
 	check(doc.place(Vector3i(5,3,0),"magnet_attract").ok,"attract brush")
 	check(doc.place(Vector3i(6,3,0),"magnet_repel").ok,"repel brush")

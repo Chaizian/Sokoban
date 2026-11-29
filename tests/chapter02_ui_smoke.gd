@@ -24,8 +24,8 @@ func _run() -> void:
 	await _spawn()
 	if OS.get_cmdline_user_args().has("--minimum"):
 		root.size = Vector2i(960, 540)
-	check(app._store.entries.size() == 12, "four chapters contain twelve levels")
-	if app._store.entries.size() != 12:
+	check(app._store.entries.size() == 17, "five chapters contain seventeen levels")
+	if app._store.entries.size() != 17:
 		quit(1)
 		return
 	check(not app._store.is_unlocked(3), "second chapter initially locked")

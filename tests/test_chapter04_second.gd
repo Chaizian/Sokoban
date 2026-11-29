@@ -11,7 +11,7 @@ func _initialize() -> void:
 	if not loaded.ok:
 		quit(1)
 		return
-	var witness: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://docs/chapter04/c04_02-witness.json"))
+	var witness: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/chapter04_revision1/c04_02-witness.json"))
 	var session := Session.new()
 	session.configure(loaded.definition)
 	var hashes: Array[String] = [Rules.fingerprint(session.state)]

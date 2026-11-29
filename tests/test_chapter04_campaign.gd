@@ -63,26 +63,27 @@ func finish(store: RefCounted, index: int) -> RefCounted:
 func _run() -> void:
 	var store := Store.new(directory)
 	check(store.load_all().ok, "production catalog loads")
-	check(store.entries.size() == 12, "production catalog expected12 got%d" % store.entries.size())
-	if store.entries.size() != 12: return
+	check(store.entries.size() == 17, "production catalog expected17 got%d" % store.entries.size())
+	if store.entries.size() != 17: return
 	for name: String in OLD_FILE_HASHES:
-		check(FileAccess.get_sha256("res://data/levels/" + name) == OLD_FILE_HASHES[name], "old source bytes unchanged " + name)
+		check(FileAccess.get_sha256((("res://tests/fixtures/chapter" + name.substr(1,2) + "_revision1/") if not name.begins_with("c01_") else "res://data/levels/") + name) == OLD_FILE_HASHES[name], "old source bytes unchanged " + name)
 	check(store.profile.completed.is_empty() and store.first_unfinished() == 0, "fresh profile")
 	check(store.chapter_indices("c04") == [9, 10, 11], "fourth chapter ordered indices")
 	check(store.chapter_indices("missing").is_empty(), "unknown chapter has no indices")
 	for index: int in range(12):
 		check(store.is_chapter_end(index) == (index % 3 == 2), "chapter end %d" % index)
 		check(store.is_unlocked(index) == (index == 0), "fresh unlock %d" % index)
-	check(not store.is_unlocked(-1) and not store.is_unlocked(12) and not store.is_chapter_end(12) and not store.is_chapter_end(-1), "boundary indices rejected")
+	check(not store.is_unlocked(-1) and not store.is_unlocked(17) and not store.is_chapter_end(17) and not store.is_chapter_end(-1), "boundary indices rejected")
 	for offset: int in range(3):
 		var entry: Dictionary = store.entries[9 + offset]
-		check(entry.id == "c04_0%d" % (offset + 1) and entry.definition.revision == 1 and entry.chapter_title == "第四章 · 元素回廊", "fourth identity and revision")
+		check(entry.id == "c04_0%d" % (offset + 1) and entry.definition.revision == 3 and entry.chapter_title == "第四章 · 元素回廊", "fourth identity and revision")
 		check(entry.requires == ["c03_03" if offset == 0 else "c04_0%d" % offset], "fourth prerequisite")
 	_old_catalog_roundtrip(store)
 	_free_select()
 	for index: int in range(9, 12):
 		check(store.first_unfinished() == index and store.is_unlocked(index), "next real unfinished %d" % index)
 		if index < 11: check(not store.is_unlocked(index + 1), "next remains locked before completion")
+		print("C04_CAMPAIGN restoring all prefixes level=", index)
 		var session: RefCounted = _resume_every_prefix(store, index)
 		var report: Dictionary = read_json("res://docs/chapter04/c04_0%d-witness.json" % (index - 8))
 		check(session.state.action_count == report.actions and session.state.move_count == report.moves and session.state.push_count == report.pushes, "formal witness exact counters")
@@ -98,9 +99,9 @@ func _run() -> void:
 		check(session.undo() and not session.state.completed and store.is_completed(index), "undo completion preserves earned record")
 		check(store.save_session(index, session).ok and store.restore_session().ok, "post-completion undo resumes")
 		check(store.clear_resume().ok, "clear test resume")
-	check(store.first_unfinished() == -1 and store.profile.completed.size() == 12, "all twelve complete no next index")
-	check(store.is_chapter_end(11) and not store.is_unlocked(12), "final chapter boundary")
-	check(store.load_all().ok and store.first_unfinished() == -1 and not store.has_resume() and store.last_warning.is_empty(), "final restart clean")
+	check(store.first_unfinished() == 12 and store.profile.completed.size() == 12, "all twelve complete no next index")
+	check(store.is_chapter_end(11) and store.is_unlocked(12), "final chapter boundary")
+	check(store.load_all().ok and store.first_unfinished() == 12 and not store.has_resume() and store.last_warning.is_empty(), "final restart clean")
 	_preview_isolation(store)
 
 func _old_catalog_roundtrip(store: RefCounted) -> void:
@@ -181,6 +182,7 @@ func _preview_isolation(store: RefCounted) -> void:
 		if not loaded.ok: continue
 		var session := Session.new()
 		session.configure(loaded.definition)
-		for command: Dictionary in commands(9 + offset): check(session.perform(command).accepted, "preview witness")
+		var preview_report: Dictionary = read_json("res://tests/fixtures/chapter04_revision1/c04_0%d-witness.json" % (offset + 1))
+		for command: Dictionary in preview_report.commands: check(session.perform(command).accepted, "preview witness")
 		check(session.state.completed and not store.record_complete(9 + offset, session).ok and not store.save_session(9 + offset, session).ok, "preview cannot become formal record or resume")
 	check(store.profile == before, "preview rejected without profile mutation")

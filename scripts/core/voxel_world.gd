@@ -10,12 +10,14 @@ var _rock_maps: Dictionary = {}
 var _box_maps: Dictionary = {}
 var _state: Dictionary
 var _nozzles: Dictionary = {}
+var _ladders: Array = []
 var _root_id: String
 
 func _init(definition: Dictionary, state: Dictionary) -> void:
 	if definition.required_features.has("hazard_jets"):
 		for hazard: Dictionary in definition.hazards:
 			_nozzles[hazard.map_id + str(Space.from_array(hazard.position))] = true
+	_ladders = definition.get("ladders", [])
 	_state = state
 	_root_id = definition.root_map_id
 	for map: Dictionary in definition.maps:
@@ -73,3 +75,13 @@ func has_support(map_id: String, position: Vector3i) -> bool:
 	if _nozzles.has(map_id + str(below)):
 		return false
 	return is_solid(map_id, below) or not box_at(map_id, below).is_empty()
+
+func ladder_top(map_id: String, position: Vector3i) -> bool:
+	for ladder: Dictionary in _ladders:
+		if ladder.map_id == map_id and Space.from_array(ladder.position) + Space.UP_HEIGHT == position and cell_at(map_id, position - Space.UP_HEIGHT) == "wall": return true
+	return false
+
+func ladder_entry(map_id: String, wall: Vector3i, direction: Vector3i) -> bool:
+	for ladder: Dictionary in _ladders:
+		if ladder.map_id == map_id and Space.from_array(ladder.position) == wall and Space.DIRECTIONS[ladder.direction] == direction: return true
+	return false

@@ -138,7 +138,7 @@ func _run() -> void:
 	var baseline: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://docs/verification/tagged-goals-baseline.json"))
 	check(baseline.size() == 12, "pre-tag twelve-level identity baseline")
 	for id: String in baseline:
-		var loaded: Dictionary = Loader.load_file("res://data/levels/" + id + ".json")
+		var loaded: Dictionary = Loader.load_file((("res://tests/fixtures/chapter" + id.substr(1,2) + "_revision1/") if not id.begins_with("c01_") else "res://data/levels/") + id + ".json")
 		check(loaded.ok, "old level validates " + id)
 		if loaded.ok:
 			check(Codec.content_hash(loaded.definition) == baseline[id].content_hash, "old content identity unchanged " + id)

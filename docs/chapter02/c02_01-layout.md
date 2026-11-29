@@ -174,3 +174,7 @@
 ```
 
 全部精确数据以对应data/levels JSON为运行来源。图只表示初态，落下后的动态位置由公共规则结算。
+
+## revision2迁移（2026-11-28）
+
+几何与初始对象不变。revision2追加contextual_climbing+explicit_controls，ladders=[]；公共move判定攀登，E不再选择攀箱。stations=[]。

@@ -19,6 +19,12 @@ static func prepare(definition: Dictionary, state: Dictionary, command: Dictiona
 			break
 	if spring.is_empty():
 		return _reject(state, "no_spring")
+	return launch(definition, state, spring)
+
+static func launch(definition: Dictionary, state: Dictionary, spring: Dictionary) -> Dictionary:
+	var map_id: String = spring.map_id
+	var anchor: Vector3i = Space.from_array(spring.position)
+	var world := World.new(definition, state)
 	if not Space.DIRECTIONS.has(spring.get("direction")) or not _bounded(spring.get("range")) or not _bounded(spring.get("capacity")):
 		return _reject(state, "invalid_spring")
 	var direction: Vector3i = Space.DIRECTIONS[spring.direction]
