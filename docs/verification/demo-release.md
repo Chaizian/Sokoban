@@ -11,3 +11,13 @@
 迁移中的旧chapter04_first_ui_smoke第一次未开启developer_tools，旧菜单断言失败并访问null；属于测试未迁移，修复为显式开启后重跑，保留原日志verify_84d80a1d31514b548af31dc94e4305c7。未为满足旧断言恢复玩家菜单的开发入口。
 
 原有113入口验证属于上轮；本轮只改展示与字体，主线数据/core未动。Demo不是原完整产品全部验收：其他设备/真人理解/完整扩展/最终音画与长局性能边界仍见tasks.md和相关verification。冻结仅本地提交，不推送远端。
+
+## 最终收尾证据
+
+19个界面入口全部PASS（verify_fb88714ce6b04d33a30c17ffe38b040e），包括三关开发预览、正常章节流程、字体最低窗口、后台保存与Demo菜单。176脚本0损坏。源码本地冻结9e69f30db3251faf689d0b9fbcd1c19d96634fd8；只含源工程/资源/必要配置，无EXE/PCK/缓存/个人存档。git diff --cached --check通过，提交前未发现输出文件或敏感路径。
+
+直接本地clone遇到源仓库所有者保护；未关闭全局安全检查，改用本地git bundle再clone。干净克隆demo_clean_e0e993a4e8214223ae9bc1cf093badfb无.godot缓存，导入exit0、176脚本0损坏、存档290/0。没有把前两次失败的clone当通过。
+
+发布包在工作区releases/KuroSokoban-Demo-0.1.0.zip，VERSION.json固定上述源码提交。SHA256SUMS所有摘要与ZIP白名单校验通过；包含正式EXE/PCK、引擎/字体许可、字体来源、试玩说明/反馈表和版本摘要，不包含QA程序。解压目录的正式EXE从空目录启动exit0，demo-package-main.log无脚本/引擎错误。
+
+换机/真人试玩由用户明确安排，本轮跳过；反馈表保留未测，未编造反馈或标记外机通过。源码冻结和发布包完成，本轮最后按5h5%警戒收尾，不为耗尽最后余额新增工作。未购买、重置或推送远端。
