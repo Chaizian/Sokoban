@@ -29,10 +29,11 @@ func _run() -> void:
 	var other := Store.new(directory)
 	check(other.load_all().ok and other.settings.master_volume == 0.5, "volume persists across store reload")
 	app._show_settings("menu")
-	var volumes: Array[Node] = app._screen.find_children("*", "SpinBox", true, false)
-	check(volumes.size() == 1 and volumes[0].value == 50, "settings volume widget reflects persisted value")
+	var volumes: Array[Node] = app._screen.find_children("*", "HSlider", true, false)
+	check(volumes.size() == 2 and volumes[0].value == 50, "settings volume widget reflects persisted value")
 	if not volumes.is_empty(): volumes[0].value = 25
-	check(app._store.settings.master_volume == 0.25 and is_equal_approx(AudioServer.get_bus_volume_db(0), linear_to_db(0.0625)), "settings widget updates live master gain")
+	check(is_equal_approx(AudioServer.get_bus_volume_db(0), linear_to_db(0.0625)), "settings widget updates live master gain")
+	await create_timer(0.3).timeout
 	other = Store.new(directory)
 	check(other.load_all().ok and other.settings.master_volume == 0.25, "widget adjustment persists on disk")
 	app._open_height_demo("spring_demo")

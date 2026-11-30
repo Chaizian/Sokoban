@@ -8,8 +8,9 @@ func _material(color: Color, metal: bool = false, glow: bool = false) -> Standar
 	if not _materials.has(key):
 		var value := StandardMaterial3D.new()
 		value.albedo_color = color
-		value.roughness = 0.38 if metal else 0.82
-		value.metallic = 0.65 if metal else 0.0
+		# 无环境反射贴图时保留足够漫反射，让金属箱侧面与顶标均可读。
+		value.roughness = 0.48 if metal else 0.82
+		value.metallic = 0.35 if metal else 0.0
 		if glow: value.emission_enabled = true; value.emission = color*0.45
 		_materials[key] = value
 	return _materials[key]
@@ -66,7 +67,7 @@ func box_asset(entry: Dictionary) -> Node3D:
 	# 所有箱体统一体积和包角；主色、顶盖和图标属于同一色系。
 	_part(root,"Body",Vector3(0.72,0.70,0.72),Vector3(0,-0.07,0),colors[0],metallic)
 	_part(root,"Lid",Vector3(0.79,0.08,0.79),Vector3(0,0.33,0),colors[1],metallic)
-	_part(root,"Foot",Vector3(0.78,0.08,0.78),Vector3(0,-0.45,0),colors[0].darkened(0.14),metallic)
+	_part(root,"Foot",Vector3(0.78,0.08,0.78),Vector3(0,-0.45,0),colors[0].darkened(0.28),metallic)
 	for x: float in [-0.35,0.35]:
 		for z: float in [-0.35,0.35]: _part(root,"Corner",Vector3(0.13,0.72,0.13),Vector3(x,-0.07,z),colors[1],metallic)
 	_part(root,"IconPlate",Vector3(0.61,0.022,0.61),Vector3(0,0.386,0),colors[0].darkened(0.10))
@@ -102,6 +103,53 @@ func box_asset(entry: Dictionary) -> Node3D:
 	if int(entry.get("weight",1)) == 2:
 		_part(root,"HeavyFoot",Vector3(0.88,0.10,0.88),Vector3(0,-0.44,0),colors[0].darkened(0.22),true)
 	return root
+
+func terrain_marker(kind: int) -> MeshInstance3D:
+	# 地面符号合为单网格，避免逐格文字与目标中心相互遮挡。
+	var key: String = "terrain_marker:%d" % kind
+	if not _meshes.has(key):
+		var strokes: Array[PackedVector2Array] = []
+		if kind == 6:
+			strokes.append(PackedVector2Array([Vector2(-0.22,0.32),Vector2(-0.08,0.08),Vector2(-0.22,-0.08),Vector2(0.04,-0.16),Vector2(0.14,-0.32)]))
+			strokes.append(PackedVector2Array([Vector2(-0.08,0.08),Vector2(0.28,0.18)]))
+			strokes.append(PackedVector2Array([Vector2(-0.22,-0.08),Vector2(-0.32,-0.25)]))
+		elif kind == 8:
+			for y: float in [-0.22,0.0,0.22]:
+				var path := PackedVector2Array()
+				for x: int in range(5): path.append(Vector2(-0.32+x*0.16,y+(0.04 if x%2==0 else -0.04)))
+				strokes.append(path)
+		elif kind == 7:
+			for axis: Vector2 in [Vector2.RIGHT,Vector2(0.5,0.866),Vector2(-0.5,0.866)]:
+				strokes.append(PackedVector2Array([-axis*0.32,axis*0.32]))
+		elif kind == 9:
+			for y: float in [-0.13,0.13]:
+				strokes.append(PackedVector2Array([Vector2(-0.3,y),Vector2(0.3,y)]))
+			strokes.append(PackedVector2Array([Vector2(-0.13,-0.28),Vector2(-0.3,-0.13),Vector2(-0.13,0.02)]))
+			strokes.append(PackedVector2Array([Vector2(0.13,-0.02),Vector2(0.3,0.13),Vector2(0.13,0.28)]))
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for path: PackedVector2Array in strokes:
+			for i: int in range(path.size()-1):
+				var a: Vector2 = path[i]
+				var b: Vector2 = path[i+1]
+				var edge: Vector2 = (b-a).orthogonal().normalized()*0.023
+				for point: Vector2 in [a-edge,a+edge,b+edge,a-edge,b+edge,b-edge]:
+					surface.set_normal(Vector3.UP)
+					surface.add_vertex(Vector3(point.x,0.0,point.y))
+		_meshes[key] = surface.commit()
+	if not _materials.has(key):
+		var material := StandardMaterial3D.new()
+		material.albedo_color = {6:Color("ffe7a3"),7:Color("e0fbff"),8:Color("c3f0ff"),9:Color("efffff")}[kind]
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_materials[key] = material
+	var marker := MeshInstance3D.new()
+	marker.name = "TerrainMarker"
+	marker.mesh = _meshes[key]
+	marker.material_override = _materials[key]
+	marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	marker.set_meta("terrain_kind",kind)
+	return marker
 
 func _polygon(root: Node3D, name: String, points: PackedVector2Array, color: Color, height: float = 0.414) -> void:
 	var key: String = "icon:"+str(points)

@@ -21,8 +21,13 @@ $checks = @(
     'tests/test_voxel_core.gd',
     'tests/test_chapter01_voxel.gd',
     'tests/test_campaign_store.gd',
+    'tests/test_boxworld.gd',
+    'tests/test_resume_summary.gd',
+    'tests/test_restore_job.gd',
+    'tests/test_deferred_resume.gd',
     'tests/test_save_scaling.gd',
     'tests/test_background_save.gd',
+    'tests/test_save_cache_handoff.gd',
     'tests/test_height_rules.gd',
     'tests/test_wall_climb.gd',
     'tests/test_spring_rules.gd',
@@ -94,6 +99,7 @@ $checks = @(
     'tests/editor_data_safety.gd',
     'tests/test_level_solver.gd',
     'tests/test_custom_scores.gd'
+    'tests/test_terrain_markers.gd'
 )
 if ($Graphics) {
     $checks += @('tests/app_smoke.gd', 'tests/chapter02_ui_smoke.gd', 'tests/editor_ui_smoke.gd', 'tests/jets_ui_smoke.gd', 'tests/simplified_controls.gd', 'tests/spring_ui_smoke.gd', 'tests/ice_ui_smoke.gd', 'tests/portal_ui_smoke.gd', 'tests/witness_ui_smoke.gd', 'tests/glue_ui_smoke.gd', 'tests/chapter03_ui_smoke.gd', 'tests/group_materials_ui_smoke.gd', 'tests/impact_ui_smoke.gd', 'tests/water_ui_smoke.gd', 'tests/fire_ui_smoke.gd', 'tests/freeze_ui_smoke.gd', 'tests/magnet_ui_smoke.gd', 'tests/chapter04_first_ui_smoke.gd', 'tests/chapter04_second_ui_smoke.gd', 'tests/chapter04_third_ui_smoke.gd')
@@ -108,6 +114,21 @@ if ($Graphics) { $checks += 'tests/chapter05_ui.gd'; $graphicsOnly += 'tests/cha
 if ($Graphics) { $checks += 'tests/save_frame_profile.gd'; $graphicsOnly += 'tests/save_frame_profile.gd' }
 if ($Graphics) { $checks += 'tests/background_save_ui.gd'; $graphicsOnly += 'tests/background_save_ui.gd' }
 if ($Graphics) { $checks += 'tests/demo_menu_ui.gd'; $graphicsOnly += 'tests/demo_menu_ui.gd' }
+if ($Graphics) { $checks += @('tests/settings_menu_v2.gd','tests/editor_palette_access_ui.gd','tests/player_guidance_ui.gd'); $graphicsOnly += @('tests/settings_menu_v2.gd','tests/editor_palette_access_ui.gd','tests/player_guidance_ui.gd') }
+if ($Graphics) { $checks += @('tests/demo_navigation_polish_ui.gd','tests/editor_canvas_navigation_ui.gd','tests/demo_visual_quality.gd'); $graphicsOnly += @('tests/demo_navigation_polish_ui.gd','tests/editor_canvas_navigation_ui.gd','tests/demo_visual_quality.gd') }
+if ($Graphics) { $checks += 'tests/demo_play_polish_ui.gd'; $graphicsOnly += 'tests/demo_play_polish_ui.gd' }
+if ($Graphics) { $checks += 'tests/terrain_readability_ui.gd'; $graphicsOnly += 'tests/terrain_readability_ui.gd' }
+if ($Graphics) { $checks += 'tests/demo_continue_safety_ui.gd'; $graphicsOnly += 'tests/demo_continue_safety_ui.gd' }
+if ($Graphics) { $checks += 'tests/editor_shortcuts_ui.gd'; $graphicsOnly += 'tests/editor_shortcuts_ui.gd' }
+if ($Graphics) { $checks += 'tests/game_shortcut_isolation_ui.gd'; $graphicsOnly += 'tests/game_shortcut_isolation_ui.gd' }
+if ($Graphics) { $checks += @('tests/settings_first_use_ui.gd','tests/window_settings_geometry_ui.gd','tests/editor_overview_ui.gd','tests/inspection_readability_ui.gd','tests/inspection_mechanisms_ui.gd'); $graphicsOnly += @('tests/settings_first_use_ui.gd','tests/window_settings_geometry_ui.gd','tests/editor_overview_ui.gd','tests/inspection_readability_ui.gd','tests/inspection_mechanisms_ui.gd') }
+if ($Graphics) { $checks += 'tests/inspection_glue_ui.gd'; $graphicsOnly += 'tests/inspection_glue_ui.gd' }
+if ($Graphics) { $checks += 'tests/editor_file_dialog_ui.gd'; $graphicsOnly += 'tests/editor_file_dialog_ui.gd' }
+if ($Graphics) { $checks += 'tests/restore_loading_ui.gd'; $graphicsOnly += 'tests/restore_loading_ui.gd' }
+if ($Graphics) { $checks += 'tests/deferred_resume_ui.gd'; $graphicsOnly += 'tests/deferred_resume_ui.gd' }
+if ($Graphics) { $checks += 'tests/quit_save_failure_ui.gd'; $graphicsOnly += 'tests/quit_save_failure_ui.gd' }
+if ($Graphics) { $checks += 'tests/hud_visual_polish_ui.gd'; $graphicsOnly += 'tests/hud_visual_polish_ui.gd' }
+if ($Graphics) { $checks += 'tests/boxworld_ui.gd'; $graphicsOnly += 'tests/boxworld_ui.gd' }
 if ($FromScript -ne '') {
     $startIndex = [array]::IndexOf($checks, $FromScript)
     if ($startIndex -lt 0) { throw "Unknown check for this invocation: $FromScript" }

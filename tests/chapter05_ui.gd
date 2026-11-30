@@ -43,7 +43,7 @@ func run() -> void:
 		await process_frame
 		var page: Control = app._game
 		var id: String = page._session.definition.id
-		check(page._rules_intro.visible and page._rules_intro.text.contains("没有新规则"),"rules "+id)
+		check(not page._rule_card.visible and not page._lesson_details.text.is_empty(),"rules "+id)
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://../.dev-logs/"+id+"-start-"+str(root.size.x)+".png"))
 		var reference := Session.new()

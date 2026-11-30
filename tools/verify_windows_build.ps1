@@ -18,6 +18,8 @@ New-Item -ItemType Directory -Path $copyProject, $emptyDirectory, $outputDirecto
 $isolatedAppData = Join-Path $runRoot 'appdata'
 New-Item -ItemType Directory -Path $isolatedAppData -Force | Out-Null
 Get-ChildItem -LiteralPath $sourceProject -Force | Where-Object { $_.Name -notin @('.git', '.godot', '.dev-logs', '.dev-checks', 'build', 'builds') } | Copy-Item -Destination $copyProject -Recurse
+# QA准备会替换主场景，提前记录普通游戏的原始工程配置摘要。
+(Get-FileHash -LiteralPath (Join-Path $copyProject 'project.godot') -Algorithm SHA256).Hash.ToLowerInvariant() | Set-Content -LiteralPath (Join-Path $runRoot 'SOURCE-PROJECT.sha256') -Encoding ascii
 function Invoke-NativeStage([string]$stage, [string]$program, [string[]]$engineArguments) {
     $logPath = Join-Path $runRoot ($stage + '.log')
     $logArguments = @('--log-file', ('"' + $logPath + '"'))

@@ -31,7 +31,7 @@ func _run() -> void:
 	directory = ProjectSettings.globalize_path("res://../.dev-logs/v1-app-" + str(Time.get_ticks_usec()))
 	await _spawn()
 	await _capture("menu")
-	check(_text("整理有序，步步为营"), "menu entry")
+	check(_find_button("开始挑战") != null and _find_button("选择关卡") != null, "menu entry")
 	check(_find_button("继续上次作业").disabled, "new profile cannot continue")
 	await _click("选择关卡")
 	var second: Button = _find_button_contains("02  ")
@@ -39,7 +39,12 @@ func _run() -> void:
 	await _click("返回主菜单")
 	await _click("开始挑战")
 	check(_text("01  /  站到另一边"), "chapter demo first entry")
-	check(app._game._board._viewport is SubViewport and app._game._board.get_child(0) is TextureRect, "game uses real 3D viewport")
+	var viewport: SubViewport = app._game._board._viewport
+	var visible_surface: bool = false
+	for child: Node in app._game._board.get_children():
+		if child is TextureRect and child.texture == viewport.get_texture():
+			visible_surface = child.is_visible_in_tree() and child.size.x > 0 and child.size.y > 0
+	check(viewport is SubViewport and visible_surface, "game uses real 3D viewport")
 	check(not app._game._help_details.visible, "help starts concise")
 	var before_help: String = Rules.fingerprint(app._game._session.state)
 	await _click("操作与图例 ＋")
@@ -122,23 +127,23 @@ func _run() -> void:
 	app.queue_free()
 	await process_frame
 	await _spawn()
-	check(_text("第一章 · 仓库作业 · 已完成 3 / 3"), "completion persists")
+	check(app._store.is_completed(0) and app._store.is_completed(1) and app._store.is_completed(2), "completion persists without menu progress text")
 	await _click("设置")
 	for node: Node in app.find_children("*", "CheckButton", true, false):
 		var toggle := node as CheckButton
-		if toggle.text == "自由选关":
+		if toggle.text == "自由选择关卡":
 			toggle.button_pressed = true
 	await process_frame
-	await _click("返回")
+	await _click("返回主菜单")
 	app.queue_free()
 	await process_frame
 	await _spawn()
 	await _click("设置")
 	for node: Node in app.find_children("*", "CheckButton", true, false):
 		var toggle := node as CheckButton
-		if toggle.text == "自由选关":
+		if toggle.text == "自由选择关卡":
 			check(toggle.button_pressed, "setting persists")
-	await _click("返回")
+	await _click("返回主菜单")
 	print("APP_SMOKE: %d checks, %d failed; isolated directory %s" % [checks, failed, directory])
 	app.queue_free()
 	await process_frame

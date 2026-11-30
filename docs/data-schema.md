@@ -1,5 +1,16 @@
 # 统一数据协议：体素运行时
 
+## 设置协议v2（2026-11-29，已实现）
+
+设置独立于关卡协议；schema_version由1升为2，严格保留原free_select、reduce_motion、window_mode、master_volume，并新增以下字段：
+
+| 字段 | 类型与合法值 | 默认 |
+| --- | --- | --- |
+| sfx_volume | 数值，0～1 | 1.0 |
+| window_size | auto / 960x540 / 1280x720 / 1600x900 / 1920x1080 | auto |
+
+合法旧v1设置读取时补齐上述默认值，不覆盖原有偏好；原v1文件可保留为有效备份。未知高版本及非法音量/尺寸拒绝写入。auto保留当前窗口尺寸，全屏时禁用尺寸选择。合法v2例：`{"schema_version":2,"free_select":false,"reduce_motion":false,"window_mode":"windowed","master_volume":1.0,"sfx_volume":0.5,"window_size":"1280x720"}`；sfx_volume=-1或window_size="8K"为非法。验证入口tests/settings_menu_v2.gd及test_campaign_store.gd。
+
 2026-11-29自动保存转为后台单写入事务，活跃/待处理快照各最多1；切关/退出/同步存档入口有等待屏障，失败脏快照可重试。文件协议仍为原版本，完整恢复和撤销不变。见[ADR-0008](decisions/0008-background-autosave.md)及[验证记录](verification/background-save.md)。
 
 
@@ -227,3 +238,8 @@ ice_elements为fire_elements之后末尾后缀，依赖voxel_height；box.elemen
 magnetic_tools位于ice_elements之后的末尾能力后缀，可省之前元素能力，依赖voxel_height。箱material可选wood/metal，仅磁力能力下允许；材质与element/目标tag分开。features新增magnet，精确字段id/kind/map_id/position/direction/mode，mode为attract/repel，固定射程3，不接收range。机关须锚在wall/stone，与其他机关互斥，数量1～16。命令`{"type":"magnet","direction":"U"}`选择玩家上方磁体，作用轴读机关direction，不能混淆。未知模式/材质/能力次序拒绝，失败动作不改态。新规则条件hash，旧无能力关保持；具体实现与测试见magnet-design.md及verification/magnet.md。
 
 2026-11-27编辑器范围修正：为了与第四章低槽数据兼容，编辑文档最低min_h允许-2（此前-1），最高站立范围仍到4、每图height最多6；这仅统一创作/草稿边界，不更改公共规则、schema版本或已有内容hash。默认新建min_h仍-1。
+# 2026-11-30 经典模式增补
+
+状态：已实现、专项已验证。BoxWorld使用同一schema3/rules2/voxel_grid协议，独立目录data/levels/boxworld_catalog.json；稳定ID为boxworld_001～boxworld_100，全部requires为空，保持历史编号。schema3箱子上限从12增至64，以覆盖最多46箱的经典地图；仍要求箱目标数量相等，旧schema2导入限制不变。规则与存档版本不变，已有内容hash不变。
+
+经典存档位于user://classic_boxworld/，沿用原profile/resume事务与校验，主线文件位置不变；全局设置仍由主目录settings.json负责。切换模式先完成保存/线程屏障，恢复只在当前模式目录中查找。证据见verification/boxworld.md。

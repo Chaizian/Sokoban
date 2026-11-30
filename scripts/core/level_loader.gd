@@ -130,8 +130,8 @@ static func _validate_voxel(data: Dictionary) -> Dictionary:
 			errors.append("当前尚不支持：" + field)
 	if data.maps.size() != 1 or data.actors.size() != 1:
 		errors.append("本演示只支持单图单角色")
-	if data.boxes.is_empty() or data.boxes.size() > 12 or data.goals.size() != data.boxes.size():
-		errors.append("须有1～12箱，且箱目标数量相等")
+	if data.boxes.is_empty() or data.boxes.size() > 64 or data.goals.size() != data.boxes.size():
+		errors.append("须有1～64箱，且箱目标数量相等")
 	if not errors.is_empty():
 		return _result({}, errors)
 	if not data.maps[0] is Dictionary:

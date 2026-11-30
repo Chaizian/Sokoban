@@ -22,6 +22,12 @@ static func set_master(gain: float) -> void:
 	AudioServer.set_bus_mute(0, gain <= 0.0)
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(gain * gain, 0.0001)))
 
+static func set_effects(gain: float) -> void:
+	ensure_bus()
+	var index: int = AudioServer.get_bus_index(&"SFX")
+	AudioServer.set_bus_mute(index,gain<=0.0)
+	AudioServer.set_bus_volume_db(index,linear_to_db(maxf(gain*gain,0.0001)))
+
 static func result_kind(result: Dictionary) -> String:
 	if not result.get("accepted", false): return ""
 	var events: Array = result.get("events", [])

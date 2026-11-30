@@ -71,12 +71,12 @@ func _run() -> void:
 	check(editor.document.validate().ok and editor._tag.item_count == 4, "graphical tag selector and import")
 	editor._palette_tabs.current_tab = 1
 	await process_frame
-	await _click("货箱")
+	await _click("箱子")
 	check(not editor._tag.disabled, "box palette enables tag selection")
 	editor._tag.select(2)
 	editor._grid.painted.emit(Vector3i(2, 2, 0), false)
 	check(editor.document.export_definition().boxes[0].tag == "triangle" and not editor.document.validate().ok, "graphical tag brush changes box and reports imbalance")
-	await _click("目标")
+	await _click("目标点")
 	editor._grid.painted.emit(Vector3i(4, 3, 0), false)
 	check(editor.document.validate().ok, "graphical target brush restores balance")
 	await _click("撤销")

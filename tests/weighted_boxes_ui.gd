@@ -58,7 +58,7 @@ func _run() -> void:
 	check(editor.document.export_definition().actors[0].base_strength == 2 and editor._view._entities["actors:actor_1"].get_node("Strength").visible, "strong actor authoring and visible badge")
 	editor._palette_tabs.current_tab = 1
 	await process_frame
-	await _click("货箱")
+	await _click("箱子")
 	editor._grid.painted.emit(Vector3i(3, 2, 0), false)
 	check(editor.document.export_definition().boxes[0].weight == 1 and editor.document.export_definition().boxes[0].material == "metal", "light brush preserves material")
 	await _click("撤销")
@@ -67,7 +67,7 @@ func _run() -> void:
 	editor._tag.select(2)
 	editor._grid.painted.emit(Vector3i(3, 2, 0), false)
 	check(editor.document.export_definition().boxes[0].tag == "triangle" and editor.document.export_definition().boxes[0].weight == 2, "heavy brush edits tag without reducing weight")
-	await _click("目标")
+	await _click("目标点")
 	editor._grid.painted.emit(Vector3i(2, 2, 0), false)
 	var draft: String = Codec.canonical(editor.document.export_definition())
 	var content_hash: String = Codec.content_hash(editor.document.export_definition())

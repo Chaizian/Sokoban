@@ -35,6 +35,9 @@ func _run() -> void:
 	var painted: bool = true
 	for x: int in range(1, 7):
 		painted = painted and editor.document.definition.maps[0].voxels.any(func(v: Dictionary) -> bool: return v.position == [x, 4, 0] and v.kind == "wall")
+	if not painted:
+		print("EDITOR_DRAG geometry=",canvas.get_global_rect()," cell=",canvas.cell_size," hover=",canvas._hover," transform=",root.get_final_transform())
+		print("EDITOR_DRAG walls=",editor.document.definition.maps[0].voxels.filter(func(v: Dictionary) -> bool: return v.kind == "wall" and int(v.position[2]) == 0))
 	check(painted, "viewport mouse drag places continuous wall stroke")
 	await _click("撤销")
 	check(Codec.canonical(editor.document.export_definition()) == initial, "mouse stroke undoes as single edit")

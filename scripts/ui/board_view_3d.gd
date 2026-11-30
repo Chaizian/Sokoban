@@ -4,10 +4,17 @@ signal camera_changed
 signal inspected(details: Dictionary)
 signal direction_previewed(direction: String)
 const DISPLAY_FONT = preload("res://assets/fonts/NotoSansCJKsc-Regular.otf")
+const TERRAIN_SHADER = preload("res://assets/shaders/board_terrain.gdshader")
 const AssetFactory = preload("res://scripts/ui/voxel_asset_factory.gd")
 const GoalRules = preload("res://scripts/core/goal_rules.gd")
 const TAG_LABELS: Dictionary = {"circle": "○ 圆", "triangle": "△ 三角", "square": "□ 方"}
 const TAG_COLORS: Dictionary = {"circle": Color("ffcb75"), "triangle": Color("8ed8ff"), "square": Color("e6b3ff")}
+const TERRAIN_INFO: Dictionary = {
+	6:{"title":"岩浆", "body":"不能直接踏入；水箱接触后会冷却成石块。"},
+	7:{"title":"冰障", "body":"阻挡通行并支撑上方物体；火箱接触后会融化。"},
+	8:{"title":"水域", "body":"不能直接踏入；冰箱接触后会冻成可滑行的冰面。"},
+	9:{"title":"冻面", "body":"可以通行，进入后沿原方向滑行；火箱接触会融回危险水域。"}
+}
 
 var camera_quadrant: int = 0
 var camera_preset: String = "gameplay"
@@ -30,6 +37,7 @@ var _entities: Dictionary = {}
 var _meshes: Dictionary = {}
 var _assets := AssetFactory.new()
 var _materials: Dictionary = {}
+var _terrain_materials: Dictionary = {}
 var _break_preview: Node3D
 var _spring_display: Node3D
 var _hazard_display: Node3D
@@ -95,6 +103,17 @@ func _ready() -> void:
 		inspected.emit({})
 		_hover_direction = ""
 		direction_previewed.emit(""))
+	# 画面作为完整棋盘面板，不再用与UI割裂的纯色矩形填满背景。
+	var stage := Panel.new()
+	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var stage_style := StyleBoxFlat.new()
+	stage_style.bg_color = Color("182a34")
+	stage_style.border_color = Color("304a55")
+	stage_style.set_border_width_all(1)
+	stage_style.set_corner_radius_all(12)
+	stage.add_theme_stylebox_override("panel",stage_style)
+	add_child(stage)
+	stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var surface := TextureRect.new()
 	surface.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	surface.stretch_mode = TextureRect.STRETCH_SCALE
@@ -103,6 +122,7 @@ func _ready() -> void:
 	surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_viewport = SubViewport.new()
 	_viewport.own_world_3d = true
+	_viewport.transparent_bg = true
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_viewport.msaa_3d = Viewport.MSAA_4X
 	add_child(_viewport)
@@ -116,16 +136,28 @@ func _ready() -> void:
 	settings.background_color = Color("182733")
 	settings.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	settings.ambient_light_color = Color("bdd5e2")
-	settings.ambient_light_energy = 0.65
+	settings.ambient_light_energy = 0.46
 	settings.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.environment = settings
 	_world.add_child(environment)
 	var light := DirectionalLight3D.new()
 	light.rotation_degrees = Vector3(-55, -35, 0)
 	light.light_color = Color("fff0d5")
-	light.light_energy = 1.35
+	light.light_energy = 1.10
 	light.shadow_enabled = true
+	# 正交镜头距棋盘约40单位；保留级联覆盖并缩短远景范围，集中阴影精度。
+	light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	light.directional_shadow_max_distance = 60.0
+	light.shadow_blur = 1.0
 	_world.add_child(light)
+	# 无阴影冷补光只抬起背光面；不新增阴影贴图或逐帧重建。
+	var fill := DirectionalLight3D.new()
+	fill.name = "BoardFillLight"
+	fill.rotation_degrees = Vector3(-32, 145, 0)
+	fill.light_color = Color("b7d5ed")
+	fill.light_energy = 0.22
+	fill.shadow_enabled = false
+	_world.add_child(fill)
 	_camera = Camera3D.new()
 	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	_camera.keep_aspect = Camera3D.KEEP_HEIGHT
@@ -159,7 +191,8 @@ func _ready() -> void:
 			dimensions.y = 0.28
 			offset.y = -0.36
 			color = Color("a9c0c6") if i == 1 else Color("bed1d0")
-		library.set_item_mesh(i, _box_mesh("terrain%d" % i, dimensions, _material("terrain%d" % i, color)))
+		var material: Material = _terrain_material(i) if i in [0,3,5] else _material("terrain%d" % i,color)
+		library.set_item_mesh(i, _box_mesh("terrain%d" % i, dimensions, material))
 		library.set_item_mesh_transform(i, Transform3D(Basis.IDENTITY, offset))
 	_grid.mesh_library = library
 	_world.add_child(_grid)
@@ -170,17 +203,31 @@ func _inspect_at(position: Vector2) -> void:
 	if _last_definition.is_empty() or not is_instance_valid(_camera): return
 	var best: Dictionary = {}
 	var distance: float = 30.0
-	for category: String in ["boxes","goals","actors","features"]:
+	for category: String in ["boxes","goals","actors","features","rocks","hazards","ladders"]:
 		for entry: Dictionary in _last_definition.get(category,[]):
 			if entry.map_id != _last_state.active_map_id: continue
 			var cell: Vector3i = Space.from_array(entry.position)
-			if category in ["boxes","actors"]: cell = _last_state[category][entry.id]
+			if category in ["boxes","actors","rocks"]:
+				var placements: Dictionary = _last_state.get(category,{})
+				if not placements.has(entry.id): continue
+				cell = placements[entry.id]
 			var point: Vector3 = _world_position(cell) + Vector3(0,0.15,0)
 			var projected: Vector2 = _camera.unproject_position(point) * size / Vector2(_viewport.size)
 			var gap: float = projected.distance_to(position)
 			if gap >= distance: continue
 			distance = gap
 			best = _inspection(entry,category,cell)
+	if best.is_empty():
+		for grid_cell: Vector3i in _cells:
+			if not TERRAIN_INFO.has(_cells[grid_cell]): continue
+			var point := Vector3(grid_cell.x+0.5,grid_cell.y+1.03,grid_cell.z+0.5)
+			var projected: Vector2 = _camera.unproject_position(point)*size/Vector2(_viewport.size)
+			var gap: float = projected.distance_to(position)
+			if gap >= minf(24.0,distance): continue
+			distance = gap
+			best = TERRAIN_INFO[_cells[grid_cell]].duplicate()
+			best.cell = Vector3i(grid_cell.x,grid_cell.z,grid_cell.y+1)
+			best.body = "高度 %d 层\n" % best.cell.z + best.body
 	inspected.emit(best)
 	if not _last_state.actors.has(_last_state.active_actor_id):
 		_hover_direction = ""
@@ -204,20 +251,63 @@ func _inspection(entry: Dictionary, category: String, cell: Vector3i) -> Diction
 	var operation: String = "站在操作位按 E" if _last_definition.required_features.has("explicit_controls") else "在作用面旁按 E"
 	if category == "features":
 		match entry.kind:
-			"spring": title = "弹簧面"; body = ("接触箭头前一格后弹射" if automatic else operation+"预览弹射") + "\n距离 %d 格 · 承载 %d" % [entry.range,entry.capacity]
+			"spring": title = "弹簧面"; body = ("箱子进入箭头前的作用格，自动弹射" if automatic else operation+"预览弹射") + "\n距离 %d 格 · 承载 %d" % [entry.range,entry.capacity]
 			"glue":
 				title = {"bond":"胶合面","split":"拆胶面","anchor":"固定胶"}.get(entry.mode,"胶面")
-				body = "这处胶面已经耗尽" if _last_state.get("automatic_consumed",[]).has(entry.id) else ("两箱占满双槽后自动生效" if automatic else operation+"连接/释放")
-			"magnet": title = "吸引磁体" if entry.mode == "attract" else "排斥磁体"; body = "同高金属箱 · 射程 %d 格\n普通箱和墙体会遮挡" % int(entry.get("range",3))
-			"portal": title = "传送格"; body = "配对：" + str(entry.pair_id) + "\n出口被占用时不能通过"
+				if _last_state.get("automatic_consumed",[]).has(entry.id): body = "这处胶面已用过，不能再次触发"
+				elif automatic: body = "一次性：已粘合的组合占满双槽后自动拆开" if entry.mode == "split" else "一次性：两箱占满双槽后自动粘合"
+				else: body = operation+"连接/释放"
+			"magnet": title = "吸引磁体" if entry.mode == "attract" else "排斥磁体"; body = ("持续自动作用" if automatic else operation+"启动") + "\n同高金属箱 · 射程 %d 格\n非金属箱和地形会遮挡；目的格须空闲" % (int(entry.get("range",3)) if automatic else 3)
+			"portal": title = "传送格"; body = "进入后到达配对传送格；出口被占用时不能通过"
 			"ice": title = "冰面"; body = "沿进入方向滑行，遇阻停下"
 	elif category == "boxes":
 		title = {"water":"水箱","fire":"火箱","ice":"冰箱"}.get(entry.get("element","none"),"金属箱" if entry.get("material") == "metal" else "货箱")
-		body = "重量 %d" % int(entry.get("weight",1))
-		if entry.get("material") == "metal": body += " · 可受磁力影响"
-	elif category == "goals": title = "目标位"; body = "箱子放到这里；匹配要求见图形"
+		body = "%s · %s · 重量 %d\n图形标签：%s" % [{"water":"水元素","fire":"火元素","ice":"冰元素"}.get(entry.get("element","none"),"无元素"), "金属" if entry.get("material","wood") == "metal" else "木质", int(entry.get("weight",1)), TAG_LABELS.get(entry.get("tag","neutral"),"无图形标签")]
+		body += _glue_inspection(str(entry.id))
+		for goal: Dictionary in _last_definition.goals:
+			if goal.map_id == entry.map_id and Space.from_array(goal.position) == cell:
+				body += "\n" + _goal_inspection(goal)
+	elif category == "goals": title = "目标位"; body = _goal_inspection(entry)
 	elif category == "actors": title = "搬运员"; body = "方向移动 / 推箱 · Z 撤销"
+	elif category == "rocks": title = "落石"; body = "不能直接推动；失去支撑后会下落。\n可以承重，也会占住通道。"
+	elif category == "hazards": title = "喷口"; body = "沿箭头发出危险喷流 · 最远 %d 格\n同高度的箱子可挡住喷流。" % int(entry.range)
+	elif category == "ladders": title = "梯子面"; body = "站在梯子这一侧，朝墙移动可攀登。\n入口侧：" + _screen_direction_label(str(entry.direction))
+	if title.is_empty(): return {}
+	body = "高度 %d 层\n" % cell.z + body
+	if category in ["features","hazards"] and entry.has("direction"):
+		body += "\n作用方向：" + _screen_direction_label(str(entry.direction))
+	var footing := Vector3i(cell.x,cell.z-1,cell.y)
+	if category in ["boxes","goals","actors"] and TERRAIN_INFO.has(_cells.get(footing,-1)):
+		var ground: Dictionary = TERRAIN_INFO[_cells[footing]]
+		body += "\n脚下是%s：%s" % [ground.title, {6:"危险；水箱可冷却",7:"阻挡；火箱可融化",8:"危险；冰箱可冻结",9:"滑行；火箱可融回水域"}[_cells[footing]]]
 	return {} if title.is_empty() else {"title":title,"body":body,"cell":cell}
+
+func _glue_inspection(box_id: String) -> String:
+	# 只报告当前真实组合；不推断承载、推动资格或永久组合的寿命。
+	for group: Dictionary in _last_state.get("glue_groups", {}).values():
+		var members: Array = group.get("members", [])
+		if not members.has(box_id): continue
+		var weight: int = 0
+		for box: Dictionary in _last_definition.boxes:
+			if members.has(box.id): weight += int(box.get("weight", 1))
+		var summary: String = "\n粘合组合：%d 箱 · 总重量 %d" % [members.size(), weight]
+		if not str(group.get("anchor", "")).is_empty(): summary += " · 固定胶面"
+		if group.has("turns_left"): summary += "\n剩余 %d 个有效动作回合" % int(group.turns_left)
+		return summary
+	return ""
+
+func _goal_inspection(goal: Dictionary) -> String:
+	var description: String = "目标要求：" + str(TAG_LABELS.get(goal.get("accept_tag","neutral"),"无图形标签"))
+	for box: Dictionary in _last_definition.boxes:
+		if box.map_id == goal.map_id and _last_state.boxes.get(box.id) == Space.from_array(goal.position):
+			return description + (" · 已归位" if GoalRules.box_matches_goal(box,goal) else " · 标签不匹配，未归位")
+	return description + " · 尚未归位"
+
+func _screen_direction_label(world_direction: String) -> String:
+	for screen: String in ["U","D","L","R"]:
+		if screen_direction(screen) == world_direction:
+			return {"U":"↑ 画面上方","D":"↓ 画面下方","L":"← 画面左方","R":"→ 画面右方"}[screen]
+	return ""
 
 func show_move_preview(report: Dictionary) -> void:
 	if is_instance_valid(_move_preview):
@@ -308,6 +398,24 @@ func _material(key: String, color: Color) -> StandardMaterial3D:
 		material.roughness = 0.82
 		_materials[key] = material
 	return _materials[key]
+
+func _terrain_material(kind: int) -> ShaderMaterial:
+	if not _terrain_materials.has(kind):
+		var material := ShaderMaterial.new()
+		material.shader = TERRAIN_SHADER
+		var top: Color = Color("9aafa6")
+		var side: Color = Color("526b78")
+		if kind == 3:
+			top = Color("c2c9b9")
+			side = Color("69808a")
+		elif kind == 5:
+			top = Color("344e5b")
+			side = Color("273d4c")
+		material.set_shader_parameter("top_tint",top)
+		material.set_shader_parameter("side_tint",side)
+		material.set_shader_parameter("panel_detail",1.0 if kind == 0 else 0.0)
+		_terrain_materials[kind] = material
+	return _terrain_materials[kind]
 
 func _show_wall_edges(footprints: Dictionary) -> void:
 	if footprints == _wall_footprints: return
@@ -446,6 +554,9 @@ func _make_entity(kind: String) -> Node3D:
 		strength.visible = false
 		node.add_child(strength)
 	else:
+		# 深色嵌板与亮色目标框形成明暗对照，浅地板上仍能一眼识别。
+		var socket := _part(node,"goal_socket",Vector3(0.86,0.018,0.86),Vector3(0,-0.492,0),Color("244e47"))
+		socket.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for x in [-0.43, 0.43]:
 			_part(node, "goal_side", Vector3(0.07, 0.035, 0.91), Vector3(x, -0.475, 0), Color("8cf2cb"))
 		for z in [-0.43, 0.43]:
@@ -813,15 +924,17 @@ func _show_springs(definition: Dictionary, state: Dictionary) -> void:
 		_spring_display.queue_free()
 	_spring_display = Node3D.new()
 	_world.add_child(_spring_display)
-	# 热面除颜色外使用锯齿标记，冷却后标记随真实地形消失。
+	# 元素地形用单网格平面符号；与目标共格时缩到内侧角落，留出目标中心。
 	for cell: Vector3i in _cells:
 		if _cells[cell] not in [6, 7, 8, 9]: continue
-		var mark := Label3D.new()
-		mark.font = DISPLAY_FONT
-		mark.text = {6:"≋ 热", 7:"❄ 冰障", 8:"≈ 水域", 9:"⇄ 冻面"}[_cells[cell]]
-		mark.font_size = 40
-		mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		mark.position = Vector3(cell.x + 0.5, cell.y + 1.02, cell.z + 0.5)
+		var mark: MeshInstance3D = _assets.terrain_marker(_cells[cell])
+		mark.position = Vector3(cell.x + 0.5, cell.y + 1.025, cell.z + 0.5)
+		var has_goal: bool = definition.goals.any(func(goal: Dictionary) -> bool:
+			return goal.map_id == state.active_map_id and Space.from_array(goal.position) == Vector3i(cell.x,cell.z,cell.y+1))
+		mark.set_meta("goal_shared",has_goal)
+		if has_goal:
+			mark.scale = Vector3.ONE * 0.45
+			mark.position += Vector3(0.23,0,0.23)
 		_spring_display.add_child(mark)
 	for spring: Dictionary in definition.get("features", []):
 		if spring.map_id != state.active_map_id: continue

@@ -5,14 +5,18 @@ signal stroke_started
 signal stroke_cancelled
 signal stroke_ended
 signal hovered(cell: Vector3i)
+signal zoom_requested(steps: int, anchor: Vector2)
+signal pan_requested(delta: Vector2)
 var definition: Dictionary = {}
 var layer: int = 0
 var cell_size: float = 32.0
+var input_offset: Vector2 = Vector2.ZERO
 var _dragging: bool = false
 var _erase: bool = false
 var _last: Vector2i = Vector2i(-1, -1)
 var _hover: Vector2i = Vector2i(-1, -1)
 var _visited: Dictionary = {}
+var _panning: bool = false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -21,7 +25,9 @@ func _ready() -> void:
 		finish_stroke()
 		queue_redraw())
 	visibility_changed.connect(func() -> void:
-		if not is_visible_in_tree(): finish_stroke())
+		if not is_visible_in_tree():
+			_panning = false
+			finish_stroke())
 
 func display(data: Dictionary, height: int, zoom: float) -> void:
 	if height != layer or zoom != cell_size: finish_stroke()
@@ -40,9 +46,21 @@ func finish_stroke() -> void:
 	stroke_ended.emit()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT: finish_stroke()
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_panning = false
+		finish_stroke()
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE and _panning:
+		_panning = false
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE and not event.pressed:
+		_panning = false
+	if event is InputEventMouseMotion and _panning:
+		pan_requested.emit(event.relative)
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE and _dragging:
 		_dragging = false
 		_last = Vector2i(-1,-1)
@@ -52,11 +70,26 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton and not event.pressed and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		if get_viewport().gui_get_hovered_control() == self:
-			_sample(get_local_mouse_position())
+			# 全局输入阶段使用本次释放事件的位置，避免系统指针缓存较旧时补出长线。
+			_sample(get_global_transform_with_canvas().affine_inverse() * event.position)
 		finish_stroke()
 
 func _gui_input(event: InputEvent) -> void:
 	if definition.is_empty(): return
+	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		finish_stroke()
+		zoom_requested.emit(1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1,event.position)
+		accept_event()
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE:
+		finish_stroke()
+		_panning = event.pressed
+		accept_event()
+		return
+	if _panning:
+		# 导航期间的左/右键不能开启画笔，松开中键后也必须重新按下才能绘制。
+		accept_event()
+		return
 	if event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		if event.pressed:
 			finish_stroke()
@@ -72,7 +105,8 @@ func _gui_input(event: InputEvent) -> void:
 
 func _sample(point: Vector2) -> void:
 	var bounds: Dictionary = definition.maps[0].bounds
-	var cell := Vector2i(floori(point.x / cell_size), floori(point.y / cell_size))
+	var adjusted: Vector2 = point+input_offset
+	var cell := Vector2i(floori(adjusted.x / cell_size), floori(adjusted.y / cell_size))
 	if cell.x < 0 or cell.y < 0 or cell.x >= int(bounds.width) or cell.y >= int(bounds.depth):
 		finish_stroke()
 		_hover = Vector2i(-1, -1)
@@ -110,6 +144,19 @@ static func line_cells(start: Vector2i, finish: Vector2i) -> Array[Vector2i]:
 	return cells
 
 static func draw_tool(target: CanvasItem, rect: Rect2, tool: String, direction: String = "R") -> void:
+	# 总览只保留轮廓；固定像素内缩在小格下会产生负尺寸。
+	if minf(rect.size.x, rect.size.y) < 16.0:
+		var center: Vector2 = rect.get_center()
+		var radius: float = rect.size.x * 0.3
+		if tool == "goal":
+			target.draw_circle(center, rect.size.x * 0.43, Color("92df82"), false, 1.0)
+		elif tool in ["actor", "strong_actor"]:
+			target.draw_circle(center, radius, Color("62d9d3"))
+		elif tool != "air":
+			var box: bool = tool.contains("box")
+			target.draw_rect(Rect2(center - Vector2.ONE * radius, Vector2.ONE * radius * 2.0), Color("e8b65e") if box else Color("8297a6"))
+			if box: target.draw_line(center - Vector2.ONE * radius, center + Vector2.ONE * radius, Color("243b49"), 1.0)
+		return
 	if tool in ["heavy_box", "strong_actor"]:
 		draw_tool(target, rect, "box" if tool == "heavy_box" else "actor", direction)
 		draw_weight_marker(target, rect, tool == "strong_actor")
@@ -165,7 +212,11 @@ static func draw_tool(target: CanvasItem, rect: Rect2, tool: String, direction: 
 	elif tool in ["actor", "goal"]:
 		target.draw_circle(center, radius if tool == "actor" else rect.size.x * 0.44, color, tool == "actor", -1.0 if tool == "actor" else 2.0)
 		if tool == "actor": target.draw_circle(center - Vector2(0, radius * 0.4), radius * 0.3, Color("173442"))
-		else: target.draw_circle(center, radius * 0.45, color, false, 2.0)
+		else:
+			# 靶心与四向刻度区别于传送格双环，也不依赖颜色辨认。
+			target.draw_circle(center, radius * 0.3, color)
+			for axis: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
+				target.draw_line(center + axis * radius * 0.7, center + axis * radius * 1.35, color, 2.0)
 	elif tool == "glue":
 		var axis: Vector2 = {"R": Vector2.RIGHT, "D": Vector2.DOWN, "L": Vector2.LEFT, "U": Vector2.UP}[direction]
 		target.draw_line(center - axis * radius, center + axis * radius, color, 4.0)
@@ -251,7 +302,7 @@ func _draw_entity(entity: Dictionary, tool: String) -> void:
 
 	if entity.get("weight", 1) == 2 or entity.get("base_strength", 1) == 2:
 		draw_weight_marker(self, Rect2(Vector2(entity.position[0], entity.position[1]) * cell_size, Vector2.ONE * cell_size), entity.has("base_strength"))
-	if tool == "portal":
+	if tool == "portal" and cell_size >= 16.0:
 		var label: String = str(entity.pair_id).trim_prefix("pair_").left(4)
 		var origin := Vector2(entity.position[0], entity.position[1]) * cell_size
 		draw_string(ThemeDB.fallback_font, origin + Vector2(3, cell_size - 3), label, HORIZONTAL_ALIGNMENT_LEFT, cell_size - 6, 10, Color("ead7ff"))
@@ -270,6 +321,7 @@ static func draw_tag(target: CanvasItem, rect: Rect2, tag: String, goal: bool = 
 
 # 下沿独立徽记，不与上沿箱/目标标签重叠。
 static func draw_weight_marker(target: CanvasItem, rect: Rect2, actor: bool) -> void:
+	if rect.size.x < 16.0: return
 	var badge := Rect2(rect.position + Vector2(3, rect.size.y * 0.57), Vector2(rect.size.x * 0.65, rect.size.y * 0.4))
 	target.draw_rect(badge, Color("111d26"))
 	if not actor:

@@ -28,10 +28,13 @@ func submit(index: int, session: RefCounted) -> Dictionary:
 
 func _start_next() -> Dictionary:
 	if _queued.is_empty(): return {"ok":true,"error":""}
+	# 启动前独占移交；运行期间owner不持有可变验证Session。
+	_move_save_cache(_owner, _worker)
 	_thread = Thread.new()
 	var error: Error = _thread.start(_worker.save_session.bind(_queued.index,_queued.session),Thread.PRIORITY_LOW)
 	if error != OK:
 		_thread = null
+		_move_save_cache(_worker, _owner)
 		_last_result = {"ok":false,"error":"无法启动后台保存："+error_string(error)}
 		return _last_result
 	_queued = {}
@@ -50,11 +53,21 @@ func _join() -> void:
 	_last_result = _thread.wait_to_finish()
 	_thread = null
 	# join是数据所有权交接点，读取工作线程数据前必须完成它。
+	# 写盘失败也保留已重放前缀；后续保存仍走原身份/命令/指纹验证。
+	_move_save_cache(_worker, _owner)
 	if _last_result.ok:
 		_owner._resume = _worker._resume.duplicate(true)
 		_owner._pending.erase("resume")
 	elif _worker._pending.has("resume"):
 		_owner._pending["resume"] = _worker._pending.resume.duplicate(true)
+
+func _move_save_cache(source: RefCounted, target: RefCounted) -> void:
+	assert(_thread == null)
+	assert(target._save_replay == null)
+	target._save_replay = source._save_replay
+	target._save_replay_key = source._save_replay_key
+	source._save_replay = null
+	source._save_replay_key = ""
 
 func finish() -> Dictionary:
 	while is_busy():
@@ -67,6 +80,13 @@ func acknowledge_sync_save() -> void:
 	assert(_thread == null)
 	_queued = {}
 	_worker._pending.erase("resume")
+	# 重开/完整撤销已经同步保存时，旧长历史不再有可复用前缀，释放空闲缓存。
+	if _owner._resume.get("empty", false) or _owner._resume.get("commands", []).is_empty():
+		_owner._save_replay = null
+		_owner._save_replay_key = ""
+		_worker._save_replay = null
+		_worker._save_replay_key = ""
+		_worker._resume = _owner._resume.duplicate(true)
 	_last_result = {"ok":true,"error":""}
 
 func _notification(what: int) -> void:

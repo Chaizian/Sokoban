@@ -13,7 +13,7 @@ const Game = preload("res://scripts/ui/game_page.gd")
 const Style = preload("res://scripts/ui/ui_style.gd")
 const Solver = preload("res://scripts/editor/level_solver.gd")
 const TOOLS: Array[String] = ["air", "stone", "wall", "breakable", "actor", "box", "goal", "rock", "jet", "spring", "ice", "portal", "glue", "lava", "water_box", "frost", "fire_box", "pond", "ice_box", "metal_box", "magnet_attract", "magnet_repel", "heavy_box", "strong_actor", "power_charge", "wall_bomb", "ladder", "station_spring", "station_glue", "station_magnet", "station_wall_bomb", "station_power_push", "glue_split"]
-const NAMES: Array[String] = ["擦除", "地板石块", "墙", "可破坏支撑", "角色", "货箱", "目标", "落石", "喷口", "弹簧墙", "冰面", "传送格", "粘胶", "岩浆", "水箱", "冰障", "火箱", "水格", "冰箱", "金属箱", "吸引磁体", "排斥磁体", "重箱", "强力角色", "强化补给", "炸弹补给", "墙梯面", "弹射操作位", "胶操作位", "磁力操作位", "起爆操作位", "强化操作位", "拆胶面"]
+const NAMES: Array[String] = ["擦除", "地板石块", "墙", "可破坏支撑", "角色", "箱子", "目标点", "落石", "喷口", "弹簧墙", "冰面", "传送格", "粘胶", "岩浆", "水箱", "冰障", "火箱", "水格", "冰箱", "金属箱", "吸引磁体", "排斥磁体", "重箱", "强力角色", "强化补给", "炸弹补给", "墙梯面", "弹射操作位", "胶操作位", "磁力操作位", "起爆操作位", "强化操作位", "拆胶面"]
 var save_directory: String = "user://custom_levels"
 var document: Document
 var repository: RefCounted
@@ -23,6 +23,7 @@ var _proof_panel: Control
 var _replay_view: Control
 var _workspace: VBoxContainer
 var _palette_buttons: Array[Button] = []
+var _basic_buttons: Dictionary = {}
 var _palette_tabs: TabContainer
 var _coordinate: Label
 var _grid: Control
@@ -64,6 +65,7 @@ var _preview_original: CheckButton
 var _compact: bool = false
 var _format_automatic: bool = false
 var _zoom: HSlider
+var _zoom_label: Label
 var _solver: RefCounted
 var _solving: bool = false
 var _solve_status: Label
@@ -72,6 +74,34 @@ var _pending_exit: String = ""
 var _search_definition: Dictionary = {}
 var _checked_definition: Dictionary = {}
 var _score_error: String = ""
+var _brush_help: Label
+var _canvas_scroll_queued: bool = false
+var _pending_canvas_scroll: Vector2 = Vector2.ZERO
+var _zoom_document_id: String = ""
+const BRUSH_HELP: Dictionary = {
+	"stone":"填入实体方块。平面关卡的地板放在高度-1，玩家、箱子和目标点放在高度0；抬高地板即可搭建台阶。",
+	"wall":"填入不可穿过的墙。墙与地板都是实体；墙只有设置梯子的一面能攀登。",
+	"actor":"放置玩家角色。地图上已有角色时会移动它；角色脚下需要地板或可站立物体。",
+	"box":"放置普通箱子。每只箱子都要有同图形的目标点；可在现有箱子上修改图形。",
+	"goal":"放在玩家可站立的格子上，可与箱子或角色同格。箱子与目标点图形相同才算归位。",
+	"air":"擦除当前高度这一格的内容。拖动可连续擦除，撤销会恢复整笔操作。",
+	"spring":"装在实体方块侧面，朝向是弹射方向。箱子接触推板会自动弹射；射程与承载可在下方调整。",
+	"glue":"装在实体方块侧面，前方两个槽位各有箱子时会自动粘合，使用一次后失效。",
+	"glue_split":"装在实体方块侧面，将占据双槽的粘合箱组拆开。此面同样只能使用一次。",
+	"magnet_attract":"装在实体方块侧面，持续吸引正前方同高度的金属箱；墙壁与其他物体会挡住吸引路径。",
+	"portal":"在同一高度放置两个同组传送格。配对名称相同才能连通；只放一端时可保存草稿。",
+	"ice":"铺在可站立的地面上，进入后会沿原方向滑行；用墙、箱子或普通地面安排停靠点。",
+	"ladder":"放在实体墙面上，朝向表示可攀登的一侧；上下落脚处应留出安全空间。",
+	"lava":"危险实体，玩家不能直接踏入。可用水箱冷却，或用安全的上层结构跨过。",
+	"pond":"危险水格。冰箱可把它冻成可滑行的冰面；玩家不能直接走入水中。",
+	"frost":"冰障会阻挡去路；火箱相邻时可以融化，地面的滑行冰面不会因此消失。",
+	"breakable":"可破坏的支撑方块；破坏后上方物体会下落。外边框不能使用这种方块。",
+	"water_box":"水箱能冷却相邻岩浆。图形、重量与金属属性是额外特性，仍需运到匹配目标。",
+	"fire_box":"火箱能融化相邻冰障，也会将冻住的水格融回危险水面。火、冰同时作用于同一格时，会抵消这一次转换。",
+	"ice_box":"冰箱能冻结相邻水格。冻结后的地面可通行，并会让物体沿原方向滑动。",
+	"metal_box":"金属箱会受到磁体吸引；可与元素属性组合。请留意磁体射程内的运输顺序。",
+	"heavy_box":"重箱需要更大的推动力量。可与不同元素或金属属性组合，重量显示在箱体上。"
+}
 
 func _ready() -> void:
 	theme = Style.create_theme()
@@ -85,6 +115,8 @@ func _ready() -> void:
 func _button(parent: Node, label: String, callback: Callable) -> Button:
 	var button := Button.new()
 	button.text = label
+	if label in ["撤销","重做","保存草稿"]:
+		button.tooltip_text = {"撤销":"撤销地图编辑 · Ctrl+Z", "重做":"重做地图编辑 · Ctrl+Y / Ctrl+Shift+Z", "保存草稿":"保存当前草稿 · Ctrl+S"}[label]
 	button.add_theme_font_size_override("font_size", 16)
 	button.pressed.connect(func() -> void:
 		if is_instance_valid(_grid): _grid.finish_stroke()
@@ -97,6 +129,23 @@ func _row(parent: Node) -> HBoxContainer:
 	row.add_theme_constant_override("separation", 8)
 	parent.add_child(row)
 	return row
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	# 只处理GUI尚未消费的快捷键，让名称和数值输入保留原生文本撤销。
+	if not event is InputEventKey or not event.pressed or event.echo or not event.ctrl_pressed or event.alt_pressed: return
+	if _game != null or not is_instance_valid(_scroll) or not _scroll.is_visible_in_tree(): return
+	if _confirm.visible or _import_dialog.visible or _export_dialog.visible: return
+	var code: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
+	if code not in [KEY_Z,KEY_Y,KEY_S]: return
+	get_viewport().set_input_as_handled()
+	_grid.finish_stroke()
+	if code == KEY_S:
+		_save_draft()
+		return
+	var redo: bool = code == KEY_Y or event.shift_pressed
+	var changed: bool = document.redo() if redo else document.undo()
+	_refresh()
+	_status.text = ("已重做。" if redo else "已撤销。") if changed else ("没有可重做的编辑。" if redo else "没有可撤销的编辑。")
 
 func _label(parent: Node, label: String) -> Label:
 	var node := Label.new()
@@ -145,7 +194,7 @@ func _build() -> void:
 	row = _row(_workspace)
 	_button(row, "撤销", func() -> void: document.undo(); _refresh())
 	_button(row, "重做", func() -> void: document.redo(); _refresh())
-	_button(row, "结构校验", _validate)
+	_button(row, "检查布局", _validate)
 	_button(row, "保存草稿", _save_draft)
 	_button(row, "恢复草稿", func() -> void: _discard_then(_restore_draft))
 	_button(row, "加入自定义关卡", _save_level)
@@ -178,10 +227,11 @@ func _build() -> void:
 	_button(row, "导入JSON", func() -> void: _discard_then(func() -> void: _import_dialog.popup_centered(Vector2i(800, 500))))
 	_button(row, "导出JSON", func() -> void:
 		if document.validate().ok: _export_dialog.popup_centered(Vector2i(800, 500))
-		else: _status.text = "导出前必须通过结构校验，未完成布局请保存草稿。")
+		else: _status.text = "导出前请先检查布局并修复问题；未完成的布局可以保存为草稿。")
 	row = _row(_workspace)
 	_label(row, "绘制高度层")
 	_layer = _spin(row, -1, 4, 0)
+	_layer.tooltip_text = "当前绘制的高度。平面关卡：地板-1，玩家、箱子和目标点0。"
 	_layer.value_changed.connect(func(_value: float) -> void: _refresh())
 	_power_permission = CheckButton.new()
 	_power_permission.text = "强化许可"
@@ -203,12 +253,14 @@ func _build() -> void:
 	row.add_child(_direction)
 	_label(row, "网格缩放")
 	_zoom = HSlider.new()
-	_zoom.min_value = 24
+	_zoom.min_value = 4
 	_zoom.max_value = 48
-	_zoom.step = 4
+	_zoom.step = 1
 	_zoom.value = 32
 	_zoom.custom_minimum_size.x = 100
-	_zoom.value_changed.connect(func(_value: float) -> void: _refresh())
+	_zoom.value_changed.connect(func(_value: float) -> void:
+		_grid.display(document.export_definition(), int(_layer.value), _zoom.value)
+		if _zoom_label != null: _zoom_label.text = "%d%%" % roundi(_zoom.value / 32.0 * 100.0))
 	row.add_child(_zoom)
 	_tag_fields = _row(row)
 	_label(_tag_fields, "图形标签")
@@ -251,7 +303,14 @@ func _build() -> void:
 	grid_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(grid_scroll)
 	_grid = BuildCanvas.new()
+	_grid.tooltip_text = "左键拖动布置，右键擦除。滚轮缩放，按住中键拖动画布。"
 	grid_scroll.add_child(_grid)
+	grid_scroll.mouse_force_pass_scroll_events = false
+	_grid.zoom_requested.connect(_zoom_canvas)
+	_grid.pan_requested.connect(func(delta: Vector2) -> void:
+		grid_scroll.scroll_horizontal -= roundi(delta.x)
+		grid_scroll.scroll_vertical -= roundi(delta.y)
+		if _canvas_scroll_queued: _pending_canvas_scroll -= delta)
 	_grid.stroke_started.connect(document.begin_stroke)
 	_grid.stroke_ended.connect(document.end_stroke)
 	_grid.stroke_cancelled.connect(func() -> void:
@@ -264,7 +323,7 @@ func _build() -> void:
 	_view.custom_minimum_size = Vector2(240, 180)
 	_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(_view)
-	_status = _label(_workspace, "草稿可暂时不合法；结构校验不代表已证明可解。")
+	_status = _label(_workspace, "先放地板、角色、箱子和目标点，再检查布局或试玩；随时可以保存草稿。")
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.custom_minimum_size.x = 0
 	_solve_status = _label(_workspace, "可解性：尚未检查。预算3000局面/2秒，超限为未知。")
@@ -274,7 +333,7 @@ func _build() -> void:
 		if _solving: _solve_status.text = "正在搜索：已展开%d局面，可取消。" % _solver.explored)
 	add_child(_solve_timer)
 	_label(_workspace, "圆环目标可与货箱/角色共格；角色笔刷移动唯一角色。")
-	_label(_workspace, "绘制层只显示该高度；立体预览只读。试玩后返回原草稿，含工具、高度层和视图。")
+	_label(_workspace, "左侧摆放方块，右侧查看全图。试玩不会改动草稿。")
 	_initial_preview_status = _label(_workspace, "")
 	_initial_preview_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label(_workspace, "本机自定义关卡（与内置章节进度隔离）")
@@ -318,7 +377,7 @@ func _fix_workspace(body: HBoxContainer, grid_scroll: ScrollContainer, advanced:
 	var old_rows: Array[Node] = _workspace.get_children()
 	var top := _row(_workspace)
 	_workspace.move_child(top, 0)
-	_button(top, "工具", func() -> void: _tools_panel.visible = not _tools_panel.visible)
+	_button(top, "完整工具分类", func() -> void: _tools_panel.visible = not _tools_panel.visible)
 	_button(top, "文件 / 高级", func() -> void: advanced.visible = not advanced.visible; _properties_panel.show())
 	_button(top, "属性", func() -> void: _properties_panel.visible = not _properties_panel.visible)
 	_button(top, "保存草稿", _save_draft)
@@ -338,6 +397,11 @@ func _fix_workspace(body: HBoxContainer, grid_scroll: ScrollContainer, advanced:
 	_property_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_properties_panel.add_child(_property_content)
 	_label(_property_content, "画笔属性")
+	_brush_help = _label(_property_content, "")
+	_brush_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_brush_help.custom_minimum_size.x = 220
+	_brush_help.add_theme_font_size_override("font_size",15)
+	_brush_help.add_theme_color_override("font_color",Color("b4c9c8"))
 	_direction_fields = _row(_property_content)
 	_label(_direction_fields, "朝向")
 	_direction.reparent(_direction_fields)
@@ -377,6 +441,11 @@ func _fix_workspace(body: HBoxContainer, grid_scroll: ScrollContainer, advanced:
 	_layer.reparent(layer_bar)
 	_label(layer_bar, "缩放")
 	_zoom.reparent(layer_bar)
+	_zoom_label = _label(layer_bar, "100%")
+	_zoom_label.custom_minimum_size.x = 48
+	_button(layer_bar, "总览", _fit_canvas).tooltip_text = "适应画布：显示完整地图，不修改草稿。"
+	_button(layer_bar, "100%", _reset_canvas_view).tooltip_text = "恢复每格32像素，保留当前视图中心。"
+	_zoom.tooltip_text = "也可在画布内使用滚轮缩放，中键拖动查看地图。"
 	_tool.reparent(layer_bar)
 	# 文件行原来过宽；仅二级区纵向排列。
 	for node: Node in advanced.get_children():
@@ -407,6 +476,27 @@ func _fix_workspace(body: HBoxContainer, grid_scroll: ScrollContainer, advanced:
 	_title.focus_exited.connect(_rename)
 	_title.text_submitted.connect(func(_name: String) -> void: _rename())
 	_dirty_mark = _label(layer_bar,"未保存")
+	# 常用画笔独立于可收起的分类栏，窄窗口也无需寻找标签。
+	var basics := HFlowContainer.new()
+	_workspace.add_child(basics)
+	_workspace.move_child(basics, 3)
+	for index: int in [1, 2, 4, 5, 6, 0]:
+		var button := Button.new()
+		button.text = "地板" if index == 1 else NAMES[index]
+		button.toggle_mode = true
+		button.custom_minimum_size = Vector2(100, 52)
+		_style_brush_button(button)
+		button.alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		button.tooltip_text = "目标点：箱子推到这里即可归位；可与箱子或角色共格。" if index == 6 else NAMES[index]
+		basics.add_child(button)
+		button.draw.connect(func() -> void: BuildCanvas.draw_tool(button, Rect2(6, (button.size.y - 26) * 0.5, 26, 26), TOOLS[index]))
+		button.pressed.connect(func() -> void:
+			_grid.finish_stroke()
+			_binding_station = ""
+			_tool.select(index)
+			_sync_palette())
+		_basic_buttons[index] = button
+	_sync_palette()
 	_adapt_workspace()
 
 func _adapt_workspace() -> void:
@@ -415,6 +505,62 @@ func _adapt_workspace() -> void:
 		_compact = compact
 		_properties_panel.visible = not compact
 		_tools_panel.visible = not compact
+
+func _zoom_canvas(steps: int, anchor: Vector2) -> void:
+	_set_canvas_zoom(_zoom.value+steps*4.0,anchor)
+
+func _set_canvas_zoom(wanted: float, anchor: Vector2) -> void:
+	var before: float = _zoom.value
+	var after: float = clampf(wanted,_zoom.min_value,_zoom.max_value)
+	if is_equal_approx(before,after): return
+	var scroll: ScrollContainer = _grid.get_parent() as ScrollContainer
+	var offset := Vector2(scroll.scroll_horizontal,scroll.scroll_vertical)
+	var id: String = str(document.definition.id)
+	if _canvas_scroll_queued and _zoom_document_id != id: _canvas_scroll_queued = false
+	var projected_offset: Vector2 = _pending_canvas_scroll if _canvas_scroll_queued else offset
+	# 一帧可能收到多个滚轮事件；容器尚未滚动时，也要使用上次排队的虚拟偏移。
+	_pending_canvas_scroll = projected_offset + (anchor + projected_offset - offset) * (after / before - 1.0)
+	_zoom_document_id = id
+	_zoom.value = after
+	_grid.input_offset = _pending_canvas_scroll-offset
+	# 等容器更新滚动范围后再固定指针下的格子；不进入Document历史。
+	if not _canvas_scroll_queued:
+		_canvas_scroll_queued = true
+		call_deferred("_restore_canvas_scroll")
+
+func _fit_canvas() -> void:
+	_grid.finish_stroke()
+	_canvas_scroll_queued = false
+	_grid.input_offset = Vector2.ZERO
+	var scroll: ScrollContainer = _grid.get_parent() as ScrollContainer
+	var bounds: Dictionary = document.definition.maps[0].bounds
+	# 预留滚动条及边缘空间，向下取整保证所有边界格可见。
+	var available: Vector2 = scroll.size - Vector2(20, 20)
+	var fitted: float = minf(available.x / int(bounds.width), available.y / int(bounds.depth))
+	_zoom.value = clampf(floorf(fitted), _zoom.min_value, 32.0)
+	scroll.scroll_horizontal = 0
+	scroll.scroll_vertical = 0
+
+func _reset_canvas_view() -> void:
+	_grid.finish_stroke()
+	var scroll: ScrollContainer = _grid.get_parent() as ScrollContainer
+	var center: Vector2 = Vector2(scroll.scroll_horizontal, scroll.scroll_vertical) + scroll.size * 0.5
+	_set_canvas_zoom(32.0,center)
+
+func _restore_canvas_scroll() -> void:
+	if not _canvas_scroll_queued: return
+	_canvas_scroll_queued = false
+	if is_instance_valid(_grid): _grid.input_offset = Vector2.ZERO
+	if not is_instance_valid(_grid) or not _grid.is_inside_tree() or str(document.definition.id) != _zoom_document_id: return
+	var scroll: ScrollContainer = _grid.get_parent() as ScrollContainer
+	scroll.scroll_horizontal = roundi(_pending_canvas_scroll.x)
+	scroll.scroll_vertical = roundi(_pending_canvas_scroll.y)
+
+func _cancel_canvas_navigation() -> void:
+	_canvas_scroll_queued = false
+	if is_instance_valid(_grid):
+		_grid.finish_stroke()
+		_grid.input_offset = Vector2.ZERO
 
 func _refresh() -> void:
 	if _dirty_mark != null: _dirty_mark.text = "未保存" if document.is_dirty() or _has_pending_name() else "已保存"
@@ -445,7 +591,7 @@ func _refresh() -> void:
 	if normalized.has("initial_error"):
 		_initial_preview_status.text = "开场自动机关无法稳定：%s。请修改布局，当前不能发布。" % str(normalized.initial_error)
 	else:
-		_initial_preview_status.text = "立体预览为开场自动结算后的局面（0步）；已有%d个胶合/拆胶面耗尽，绘制层保留原摆放。" % normalized.get("automatic_consumed", []).size()
+		_initial_preview_status.text = "预览显示机关触发后的样子，已有%d处胶面被使用。可切换查看原始摆放。" % normalized.get("automatic_consumed", []).size()
 	_view.display(data, _raw_preview(data) if _preview_original.button_pressed else normalized)
 	_group_palette(data.required_features.has("automatic_mechanisms"))
 	_sync_palette()
@@ -453,6 +599,7 @@ func _refresh() -> void:
 func _build_palette() -> void:
 	_palette_tabs = TabContainer.new()
 	_palette_tabs.custom_minimum_size.y = 100
+	_palette_tabs.get_tab_bar().scrolling_enabled = true
 	_palette_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_workspace.add_child(_palette_tabs)
 	_palette_buttons.resize(TOOLS.size())
@@ -470,6 +617,7 @@ func _build_palette() -> void:
 			var button := Button.new()
 			button.text = "\n" + NAMES[index]
 			button.toggle_mode = true
+			_style_brush_button(button)
 			button.custom_minimum_size = Vector2(112, 64)
 			button.add_theme_font_size_override("font_size", 16)
 			button.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -487,6 +635,19 @@ func _build_palette() -> void:
 	_sync_palette()
 	_palette_tabs.tab_changed.connect(_select_palette_tab)
 
+func _style_brush_button(button: Button) -> void:
+	# 持续选中与鼠标悬停分开：亮边框和勾号在指针移开后仍可辨认。
+	var selected: StyleBoxFlat = Style.panel(Color("335449"),12)
+	selected.border_color = Color("efc77f")
+	selected.set_border_width_all(2)
+	button.add_theme_stylebox_override("pressed",selected)
+	button.add_theme_stylebox_override("hover_pressed",selected)
+	button.draw.connect(func() -> void:
+		if not button.button_pressed: return
+		var corner := Vector2(button.size.x-16,6)
+		button.draw_line(corner+Vector2(0,3),corner+Vector2(3,6),Color("fff0c9"),2,true)
+		button.draw_line(corner+Vector2(3,6),corner+Vector2(9,0),Color("fff0c9"),2,true))
+
 func _raw_preview(data: Dictionary) -> Dictionary:
 	var original: Dictionary = data.duplicate(true)
 	original.required_features.erase("automatic_mechanisms")
@@ -497,7 +658,7 @@ func _group_palette(automatic: bool) -> void:
 	_format_automatic = automatic
 	var groups: Array = [[0,1,2,3,13,15,17], [4,5,14,16,18,19,22,23], [7,8,9,10,11,12,20,21,26,27,28,29,31,32], [6,24,25,30]] if automatic else [[0,1,2,3,13,15,17], [4,5,6,14,16,18,19,22,23,24,25], [7,8,9,10,11,12,20,21,26,32], [27,28,29,30,31]]
 	for category: int in range(4):
-		_palette_tabs.set_tab_title(category, (["地形", "物体", "机关", "目标补给"] if automatic else ["地形", "物体", "机关", "操作位"])[category])
+		_palette_tabs.set_tab_title(category, (["地形与支撑", "角色与箱子", "自动机关", "目标点与补给"] if automatic else ["地形与支撑", "角色、箱子与目标点", "机关与传送", "操作位与技能"])[category])
 		var cards: Node = _palette_tabs.get_child(category).get_child(0)
 		for index: int in groups[category]:
 			_palette_buttons[index].reparent(cards)
@@ -513,6 +674,9 @@ func _select_palette_tab(index: int) -> void:
 	_sync_palette()
 
 func _sync_palette() -> void:
+	if _brush_help != null:
+		var tool: String = TOOLS[_tool.selected]
+		_brush_help.text = str(BRUSH_HELP.get(tool,"选择朝向和相关属性后，在当前高度的格子上放置。试玩会检查地面支撑与机关布置。"))
 	if _palette_tabs != null and _palette_buttons[_tool.selected] != null:
 		var selected_tab: Node = _palette_buttons[_tool.selected].get_parent().get_parent()
 		_palette_tabs.current_tab = selected_tab.get_index()
@@ -523,11 +687,22 @@ func _sync_palette() -> void:
 	_glue_fields.visible = TOOLS[_tool.selected] == "glue"
 	_spring_fields.visible = TOOLS[_tool.selected] == "spring" or (TOOLS[_tool.selected] == "magnet_attract" and document.definition.required_features.has("automatic_mechanisms"))
 	var automatic: bool = document.definition.get("required_features", []).has("automatic_mechanisms")
+	if not automatic and _brush_help != null:
+		var operation: String = "在操作位按E" if document.definition.required_features.has("explicit_controls") else "在作用面旁按E"
+		var manual_help: Dictionary = {
+			"spring":operation+"触发弹射。箭头表示弹射方向，可调整射程与承载。",
+			"glue":operation+"连接或解除。可选择组合胶台或固定胶墙；回合设为0时持续生效。",
+			"magnet_attract":operation+"吸引同高金属箱。墙体和普通箱会阻挡磁力路径。",
+			"magnet_repel":operation+"排斥同高金属箱。箭头表示磁力作用方向。"
+		}
+		if manual_help.has(TOOLS[_tool.selected]): _brush_help.text = manual_help[TOOLS[_tool.selected]]
 	_glue_fields.visible = _glue_fields.visible and not automatic
 	_spring_capacity.visible = TOOLS[_tool.selected] == "spring"
 	if _spring_capacity.get_parent().get_child_count() > 2: _spring_capacity.get_parent().get_child(2).visible = _spring_capacity.visible
 	if _direction_fields != null: _direction_fields.visible = TOOLS[_tool.selected] in ["jet", "spring", "glue", "glue_split", "magnet_attract", "magnet_repel", "ladder"]
 	_impact_enabled.visible = not automatic
+	for index: int in _basic_buttons:
+		_basic_buttons[index].set_pressed_no_signal(index == _tool.selected)
 	for index: int in range(_palette_buttons.size()):
 		_palette_buttons[index].visible = (index not in [21,27,28,29,31]) if automatic else index != 32
 		_palette_buttons[index].set_pressed_no_signal(index == _tool.selected)
@@ -580,6 +755,7 @@ func _rename() -> void:
 	if _apply_pending_name(): _status.text = "名称已更新。"
 
 func _new() -> void:
+	_cancel_canvas_navigation()
 	document.new_level(int(_width.value), int(_depth.value))
 	_layer.value = 0
 	_refresh()
@@ -601,7 +777,7 @@ func request_exit(target: String) -> void:
 
 func _validate() -> void:
 	var result: Dictionary = document.validate()
-	_status.text = "结构校验通过；未进行自动求解，仍需试玩。" if result.ok else "\n".join(PackedStringArray(result.errors))
+	_status.text = "布局检查通过。接下来可以试玩，或检查可解性。" if result.ok else "\n".join(PackedStringArray(result.errors))
 
 func _save_draft() -> void:
 	if not _apply_pending_name(): return
@@ -614,6 +790,7 @@ func _restore_draft() -> void:
 	var result: Dictionary = repository.load_draft()
 	var recovered: bool = bool(result.get("recovered", false))
 	if result.ok: result = document.load_draft(result.definition)
+	if result.ok: _cancel_canvas_navigation()
 	_status.text = ("主草稿不可用，已从有效备份恢复。" if recovered else "草稿已恢复。") if result.ok else str(result.get("error", "无法恢复草稿。"))
 	_refresh()
 
@@ -657,6 +834,7 @@ func _selected() -> Dictionary:
 
 func _load_level(data: Dictionary) -> void:
 	var result: Dictionary = document.load_definition(data)
+	if result.ok: _cancel_canvas_navigation()
 	_status.text = "关卡已载入编辑。" if result.ok else str(result.get("error", "导入失败。"))
 	_refresh()
 
@@ -681,7 +859,7 @@ func _export_path(path: String) -> void:
 
 func _play_draft() -> void:
 	var result: Dictionary = document.validate()
-	if not result.ok: _status.text = "试玩前需要通过结构校验。"; return
+	if not result.ok: _status.text = "请先检查布局并修复问题，再开始试玩。"; return
 	_play(result.definition)
 
 func _play(data: Dictionary) -> void:
@@ -755,9 +933,9 @@ func _solve() -> void:
 		_solve_status.text = "草稿已改变，旧搜索结果不适用于当前布局。"
 		return
 	_checked_definition = snapshot.duplicate(true)
-	_solve_status.text = {"solved": "找到解", "unsolvable": "无解", "unknown": "未知", "invalid": "结构错误", "unsupported": "尚不支持"}[result.status] + "：" + result.reason
+	_solve_status.text = {"solved": "找到解", "unsolvable": "无解", "unknown": "未知", "invalid": "布局有误", "unsupported": "尚不支持"}[result.status] + "：" + result.reason
 	if result.status == "solved":
-		_solve_status.text += "  见证%d动作，已展开%d局面。" % [result.commands.size(), result.explored]
+		_solve_status.text += "  解法共%d步，已搜索%d种局面。" % [result.commands.size(), result.explored]
 		await _proof_panel.capture(snapshot, result.commands)
 
 func _exit_tree() -> void:

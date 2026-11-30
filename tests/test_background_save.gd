@@ -145,6 +145,7 @@ func _barriers() -> void:
 	_check(not saver.is_busy() and saver._worker.calls.size() == 2, "clear_resume自动排空活动及排队快照")
 	saver.acknowledge_sync_save()
 	await process_frame
+	_check(saver._worker._save_replay == null and saver._worker._resume.get("empty",false), "清槽同步成功后释放空闲worker旧历史")
 	_check(not saver.poll().changed and not saver.is_busy() and not store.has_resume(), "清槽后旧任务不复活")
 	var reader := Store.new(store._directory, CATALOG)
 	_check(reader.load_all().ok and not reader.has_resume(), "磁盘清槽持久化")
@@ -159,6 +160,20 @@ func _barriers() -> void:
 	_check(saver.submit(1, next).ok, "切关后可继续后台保存")
 	await _drain(saver)
 	_assert_saved(store, next, 1)
+	_check(saver.submit(0, live).ok, "准备非空后台验证历史")
+	await _drain(saver)
+	_check(store._save_replay != null and not store._save_replay.commands.is_empty(), "join后owner确有旧前缀")
+	_check(store.save_session(0, live).ok, "非空历史同步保存")
+	saver.acknowledge_sync_save()
+	_check(store._save_replay != null and saver._worker._save_replay == null, "非空历史保留owner独占增量缓存")
+	live.restart()
+	_check(store.save_session(0, live).ok, "重开空历史同步保存")
+	saver.acknowledge_sync_save()
+	_check(saver._worker._save_replay == null and saver._worker._resume.commands.is_empty(), "有效空命令恢复槽同样释放旧缓存")
+	_move(live, "U")
+	_check(saver.submit(0, live).ok, "释放后可继续后台保存")
+	await _drain(saver)
+	_assert_saved(store, live)
 
 func _failure_retry() -> void:
 	var store: RefCounted = _fresh("failure_retry")

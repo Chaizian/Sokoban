@@ -1,6 +1,7 @@
 class_name CampaignStore
 extends RefCounted
 
+const RestoreTask = preload("res://scripts/services/restore_job.gd")
 const Codec = preload("res://scripts/core/state_codec.gd")
 const Loader = preload("res://scripts/core/level_loader.gd")
 const Session = preload("res://scripts/game/game_session.gd")
@@ -8,17 +9,22 @@ const Rules = preload("res://scripts/core/rule_engine.gd")
 const COUNTERS: Array[String] = ["action_count", "move_count", "push_count", "pull_count", "item_use_count"]
 const MAX_BYTES: int = 4 * 1024 * 1024
 var entries: Array[Dictionary] = []
-var settings: Dictionary = {"schema_version": 1, "free_select": false, "reduce_motion": false, "window_mode": "windowed", "master_volume": 1.0}
+var settings: Dictionary = {"schema_version": 2, "sfx_volume": 1.0, "window_size": "auto", "free_select": false, "reduce_motion": false, "window_mode": "windowed", "master_volume": 1.0}
 var profile: Dictionary = {"schema_version": 2, "completed": []}
 var last_warning: String = ""
 var _directory: String
 var _catalog_path: String
 var _resume: Dictionary = {}
+## 读取拒绝的槽仍须保护覆盖；不改变原文件/备份策略。
+var _resume_load_error: String = ""
 var _pending: Dictionary = {}
 ## 仅缓存由公共规则重放得到的状态，绝不信任调用方提供的局面。
 ## 自动保存复用公共前缀；读盘恢复仍从头校验整个命令见证。
 var _save_replay: RefCounted
 var _save_replay_key: String = ""
+## 仅供菜单使用的派生摘要，不保留/返回可变Session；内容或关卡变化后重新公共重放。
+var _resume_summary_key: String = ""
+var _resume_summary_cache: Dictionary = {}
 ## 控制器安装弱引用屏障，避免服务层其他同步入口与后台槽写入并发。
 var _background_guard: WeakRef
 
@@ -31,12 +37,15 @@ func _init(directory: String = "user://", catalog_path: String = "res://data/lev
 	_directory = ProjectSettings.globalize_path(directory)
 	_catalog_path = catalog_path
 
-func load_all() -> Dictionary:
+func load_all(validate_resume: bool = true) -> Dictionary:
 	_await_background()
 	_save_replay = null
 	_save_replay_key = ""
+	_resume_summary_key = ""
+	_resume_summary_cache = {}
 	last_warning = ""
 	_resume = {}
+	_resume_load_error = ""
 	var errors: Array[String] = []
 	var mkdir_error: Error = DirAccess.make_dir_recursive_absolute(_directory)
 	if mkdir_error != OK:
@@ -90,13 +99,13 @@ func load_all() -> Dictionary:
 				profile = loaded.data
 			else:
 				_resume = loaded.data
-		elif loaded.error != "missing":
-			last_warning += name + ": " + loaded.error + "，使用内存默认值。\n"
-	for record: Dictionary in profile.completed:
-		if entries.any(func(entry: Dictionary) -> bool: return entry.id == record.level_id) and not _record_is_current(record):
-			last_warning += "部分关卡已更新，旧版记录已保留；新版需重新挑战，旧最佳成绩不沿用。\n"
-			break
-	if not _resume.is_empty() and not _resume.get("empty", false) and not restore_session().ok:
+		elif loaded.error != "missing" or (name == "resume" and FileAccess.file_exists(_directory.path_join("resume.json.bak"))):
+			if name == "resume": _resume_load_error = loaded.error if loaded.error != "missing" else "恢复槽备份无效"
+			var label: String = {"settings":"设置", "profile":"关卡进度", "resume":"继续记录"}[name]
+			var detail: String = _resume_load_error if name == "resume" else str(loaded.error)
+			last_warning += label + "：" + detail + "，使用默认值。\n"
+	# 旧关卡成绩的资格由查询时判定；版本差异不是玩家需要处理的读取错误。
+	if validate_resume and not _resume.is_empty() and not _resume.get("empty", false) and not resume_summary().ok:
 		last_warning += "恢复局面无效，请重新开始。\n"
 	return {"ok": errors.is_empty(), "errors": errors}
 
@@ -146,7 +155,48 @@ func best_label(index: int) -> String:
 	return "最佳：%d步 / %d推" % [record.best_moves, record.best_pushes]
 
 func has_resume() -> bool:
-	return restore_session().ok
+	return resume_summary().ok
+
+## 只报告存在性和已有证明；绝不为菜单构造Session或公共重放。
+func resume_presence() -> Dictionary:
+	_await_background()
+	var result: Dictionary = {"exists": false, "index": -1, "status": "absent", "error": ""}
+	if _valid_document("resume", _resume) and _resume.get("empty", false):
+		return result
+	if _resume.is_empty() and _resume_load_error.is_empty():
+		return result
+	result.exists = true
+	result.status = "invalid"
+	result.error = _resume_load_error if _resume.is_empty() else "没有有效恢复槽"
+	for candidate: int in range(entries.size()):
+		if entries[candidate].id == _resume.get("level_id", ""): result.index = candidate
+	if not _valid_document("resume", _resume) or JSON.stringify(_resume).to_utf8_buffer().size() > MAX_BYTES:
+		return result
+	if result.index < 0 or content_hash(entries[result.index].definition) != _resume.level_hash:
+		result.error = "恢复关卡内容已改变"
+		return result
+	result.status = "unverified"
+	result.error = ""
+	if _restore_identity() == _resume_summary_key and not _resume_summary_cache.is_empty():
+		result.status = "valid" if _resume_summary_cache.ok else "invalid"
+		result.error = str(_resume_summary_cache.get("error", ""))
+	return result
+
+func resume_summary() -> Dictionary:
+	_await_background()
+	var index: int = -1
+	var level_id: String = str(_resume.get("level_id", ""))
+	for candidate: int in range(entries.size()):
+		if entries[candidate].id == level_id: index = candidate; break
+	var level_hash: String = content_hash(entries[index].definition) if index >= 0 else "missing"
+	# 序列化摘要仍核对完整命令/计数，不能只以末步或历史长度判断相同。
+	var key: String = JSON.stringify(_resume).sha256_text() + ":" + str(index) + ":" + level_hash
+	if key != _resume_summary_key:
+		var replay: Dictionary = _replay(_resume, false)
+		_resume_summary_cache = {"ok":replay.ok, "error":str(replay.get("error", ""))}
+		if replay.ok: _resume_summary_cache.index = replay.index
+		_resume_summary_key = key
+	return _resume_summary_cache.duplicate(true)
 
 func save_session(index: int, session: RefCounted) -> Dictionary:
 	_await_background()
@@ -195,6 +245,7 @@ func clear_resume() -> Dictionary:
 	# 空对象是明确的空槽标记；同样原子保存，防止旧备份复活已结算局面。
 	_save_replay = null
 	_save_replay_key = ""
+	_resume_load_error = ""
 	_resume = {"schema_version": 3, "empty": true}
 	return _write("resume", _resume)
 
@@ -246,27 +297,30 @@ func _session_data(index: int, session: RefCounted) -> Dictionary:
 		data[key] = session.state[key]
 	return data
 
-func _replay(data: Dictionary, completed: bool) -> Dictionary:
-	if not _valid_document("resume", data) or data.has("empty"):
-		return _failure("没有有效恢复槽")
+## 先完成后台写入屏障，任务只持有独立纯数据快照。
+func begin_restore() -> RefCounted:
+	_await_background()
+	return _new_restore_job(_resume, false)
+
+func is_restore_current(job: RefCounted) -> bool:
+	_await_background()
+	return job is RestoreTask and job.owner_ref.get_ref() == self and job.identity == _restore_identity()
+
+func _restore_identity() -> String:
 	var index: int = -1
-	for i: int in range(entries.size()):
-		if entries[i].id == data.level_id:
-			index = i
-	if index < 0 or content_hash(entries[index].definition) != data.level_hash:
-		return _failure("恢复关卡内容已改变")
-	var session := Session.new()
-	session.configure(entries[index].definition)
-	for command: Variant in data.commands:
-		if session.state.completed or not command is Dictionary or not session.perform(command).accepted:
-			return _failure("恢复命令无效或提前完成")
-	if session.state.completed != completed or Rules.fingerprint(session.state) != data.final_state_hash:
-		return _failure("恢复状态校验失败")
-	for key: String in COUNTERS:
-		if session.state[key] != data[key]:
-			return _failure("恢复计数不一致")
-	session.used_hint = data.used_hint
-	return {"ok": true, "error": "", "index": index, "session": session}
+	for candidate: int in range(entries.size()):
+		if entries[candidate].id == _resume.get("level_id", ""): index = candidate
+	var level_hash: String = content_hash(entries[index].definition) if index >= 0 else "missing"
+	return JSON.stringify(_resume).sha256_text() + ":" + str(index) + ":" + level_hash
+
+func _new_restore_job(data: Dictionary, completed: bool) -> RefCounted:
+	return RestoreTask.new(data, entries, func(snapshot: Dictionary) -> bool: return _valid_document("resume", snapshot), completed, weakref(self), _restore_identity(), MAX_BYTES)
+
+func _replay(data: Dictionary, completed: bool) -> Dictionary:
+	var job: RefCounted = _new_restore_job(data, completed)
+	while not job.done:
+		job.step(64, 0)
+	return job.result
 
 func _valid_index(index: int) -> bool:
 	return index >= 0 and index < entries.size()
@@ -305,6 +359,7 @@ func _read_local(name: String) -> Dictionary:
 		return {"ok": false, "data": {}, "error": "未来版本，禁止覆盖"}
 	if name == "resume" and main.ok and main.data.get("schema_version") == 2:
 		return {"ok": false, "data": {}, "error": "旧规则不可恢复；保存新槽时将保留旧文件"}
+	if name == "settings" and main.ok and _settings_v1(main.data): main.data = _upgrade_settings(main.data)
 	if main.ok and _valid_document(name, main.data):
 		return main
 	var backup: Dictionary = _read_json(path + ".bak")
@@ -312,16 +367,33 @@ func _read_local(name: String) -> Dictionary:
 		return {"ok": false, "data": {}, "error": "未来版本备份，禁止覆盖"}
 	if name == "resume" and backup.ok and backup.data.get("schema_version") == 2:
 		return {"ok": false, "data": {}, "error": "旧规则不可恢复；保存新槽时将保留旧备份"}
+	if name == "settings" and backup.ok and _settings_v1(backup.data): backup.data = _upgrade_settings(backup.data)
 	if backup.ok and _valid_document(name, backup.data):
-		last_warning += name + "主文件损坏，已读取备份。\n"
+		last_warning += str({"settings":"设置", "profile":"关卡进度", "resume":"继续记录"}[name]) + "主文件损坏，已读取备份。\n"
 		return backup
 	if main.ok:
 		main.ok = false
 		main.error = "文件结构无效"
 	return main
 
+func _gain(value: Variant) -> bool:
+	return (value is float or value is int) and is_finite(float(value)) and value >= 0 and value <= 1
+
+func _settings_values(data: Dictionary) -> bool:
+	return data.free_select is bool and data.reduce_motion is bool and data.window_mode in ["windowed","fullscreen"] and _gain(data.master_volume)
+
+func _settings_v1(data: Dictionary) -> bool:
+	return data.get("schema_version")==1 and _keys(data,["schema_version","free_select","reduce_motion","window_mode","master_volume"]) and _settings_values(data)
+
+func _upgrade_settings(data: Dictionary) -> Dictionary:
+	var next: Dictionary = data.duplicate(true)
+	next.schema_version=2
+	next.sfx_volume=1.0
+	next.window_size="auto"
+	return next
+
 func _version(name: String) -> int:
-	return 1 if name == "settings" else (3 if name == "resume" else 2)
+	return 2 if name == "settings" else (3 if name == "resume" else 2)
 
 func _future(name: String, data: Dictionary) -> bool:
 	var version: Variant = data.get("schema_version")
@@ -337,7 +409,7 @@ func _valid_document(name: String, data: Dictionary) -> bool:
 	if data.get("schema_version") != _version(name):
 		return false
 	if name == "settings":
-		return _keys(data, ["schema_version", "free_select", "reduce_motion", "window_mode", "master_volume"]) and data.free_select is bool and data.reduce_motion is bool and data.window_mode in ["windowed", "fullscreen"] and (data.master_volume is float or data.master_volume is int) and is_finite(float(data.master_volume)) and data.master_volume >= 0 and data.master_volume <= 1
+		return _keys(data, ["schema_version", "free_select", "reduce_motion", "window_mode", "master_volume", "sfx_volume", "window_size"]) and _settings_values(data) and data.window_size in ["auto","960x540","1280x720","1600x900","1920x1080"] and _gain(data.sfx_volume)
 	if name == "resume":
 		if _keys(data, ["schema_version", "empty"]) and data.empty == true:
 			return data.empty is bool
@@ -453,12 +525,12 @@ func _write_file(name: String, data: Dictionary) -> Dictionary:
 				if not preserved.ok:
 					return preserved
 	# 只复制结构有效的主文件，绝不以坏主文件覆盖有效备份。
-	if old.ok and _valid_document(name, old.data):
+	if old.ok and (_valid_document(name, old.data) or (name=="settings" and _settings_v1(old.data))):
 		var copy_error: Error = DirAccess.copy_absolute(path, path + ".bak")
 		if copy_error != OK:
 			return _failure("备份失败：" + error_string(copy_error))
 		var copied: Dictionary = _read_json(path + ".bak")
-		if not copied.ok or not _valid_document(name, copied.data) or copied.text != old.text:
+		if not copied.ok or not (_valid_document(name, copied.data) or (name=="settings" and _settings_v1(copied.data))) or copied.text != old.text:
 			return _failure("备份校验失败")
 	var replace_error: Error = DirAccess.rename_absolute(temp, path)
 	if replace_error != OK:

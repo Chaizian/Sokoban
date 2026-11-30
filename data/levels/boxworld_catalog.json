@@ -1,0 +1,511 @@
+{
+  "schema_version": 2,
+  "chapters": [
+    {
+      "id": "boxworld",
+      "title": "经典模式 · BoxWorld",
+      "levels": [
+        {
+          "id": "boxworld_001",
+          "path": "res://data/levels/boxworld/boxworld_001.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_002",
+          "path": "res://data/levels/boxworld/boxworld_002.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_003",
+          "path": "res://data/levels/boxworld/boxworld_003.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_004",
+          "path": "res://data/levels/boxworld/boxworld_004.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_005",
+          "path": "res://data/levels/boxworld/boxworld_005.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_006",
+          "path": "res://data/levels/boxworld/boxworld_006.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_007",
+          "path": "res://data/levels/boxworld/boxworld_007.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_008",
+          "path": "res://data/levels/boxworld/boxworld_008.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_009",
+          "path": "res://data/levels/boxworld/boxworld_009.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_010",
+          "path": "res://data/levels/boxworld/boxworld_010.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_011",
+          "path": "res://data/levels/boxworld/boxworld_011.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_012",
+          "path": "res://data/levels/boxworld/boxworld_012.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_013",
+          "path": "res://data/levels/boxworld/boxworld_013.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_014",
+          "path": "res://data/levels/boxworld/boxworld_014.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_015",
+          "path": "res://data/levels/boxworld/boxworld_015.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_016",
+          "path": "res://data/levels/boxworld/boxworld_016.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_017",
+          "path": "res://data/levels/boxworld/boxworld_017.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_018",
+          "path": "res://data/levels/boxworld/boxworld_018.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_019",
+          "path": "res://data/levels/boxworld/boxworld_019.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_020",
+          "path": "res://data/levels/boxworld/boxworld_020.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_021",
+          "path": "res://data/levels/boxworld/boxworld_021.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_022",
+          "path": "res://data/levels/boxworld/boxworld_022.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_023",
+          "path": "res://data/levels/boxworld/boxworld_023.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_024",
+          "path": "res://data/levels/boxworld/boxworld_024.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_025",
+          "path": "res://data/levels/boxworld/boxworld_025.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_026",
+          "path": "res://data/levels/boxworld/boxworld_026.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_027",
+          "path": "res://data/levels/boxworld/boxworld_027.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_028",
+          "path": "res://data/levels/boxworld/boxworld_028.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_029",
+          "path": "res://data/levels/boxworld/boxworld_029.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_030",
+          "path": "res://data/levels/boxworld/boxworld_030.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_031",
+          "path": "res://data/levels/boxworld/boxworld_031.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_032",
+          "path": "res://data/levels/boxworld/boxworld_032.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_033",
+          "path": "res://data/levels/boxworld/boxworld_033.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_034",
+          "path": "res://data/levels/boxworld/boxworld_034.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_035",
+          "path": "res://data/levels/boxworld/boxworld_035.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_036",
+          "path": "res://data/levels/boxworld/boxworld_036.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_037",
+          "path": "res://data/levels/boxworld/boxworld_037.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_038",
+          "path": "res://data/levels/boxworld/boxworld_038.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_039",
+          "path": "res://data/levels/boxworld/boxworld_039.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_040",
+          "path": "res://data/levels/boxworld/boxworld_040.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_041",
+          "path": "res://data/levels/boxworld/boxworld_041.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_042",
+          "path": "res://data/levels/boxworld/boxworld_042.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_043",
+          "path": "res://data/levels/boxworld/boxworld_043.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_044",
+          "path": "res://data/levels/boxworld/boxworld_044.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_045",
+          "path": "res://data/levels/boxworld/boxworld_045.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_046",
+          "path": "res://data/levels/boxworld/boxworld_046.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_047",
+          "path": "res://data/levels/boxworld/boxworld_047.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_048",
+          "path": "res://data/levels/boxworld/boxworld_048.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_049",
+          "path": "res://data/levels/boxworld/boxworld_049.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_050",
+          "path": "res://data/levels/boxworld/boxworld_050.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_051",
+          "path": "res://data/levels/boxworld/boxworld_051.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_052",
+          "path": "res://data/levels/boxworld/boxworld_052.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_053",
+          "path": "res://data/levels/boxworld/boxworld_053.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_054",
+          "path": "res://data/levels/boxworld/boxworld_054.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_055",
+          "path": "res://data/levels/boxworld/boxworld_055.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_056",
+          "path": "res://data/levels/boxworld/boxworld_056.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_057",
+          "path": "res://data/levels/boxworld/boxworld_057.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_058",
+          "path": "res://data/levels/boxworld/boxworld_058.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_059",
+          "path": "res://data/levels/boxworld/boxworld_059.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_060",
+          "path": "res://data/levels/boxworld/boxworld_060.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_061",
+          "path": "res://data/levels/boxworld/boxworld_061.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_062",
+          "path": "res://data/levels/boxworld/boxworld_062.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_063",
+          "path": "res://data/levels/boxworld/boxworld_063.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_064",
+          "path": "res://data/levels/boxworld/boxworld_064.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_065",
+          "path": "res://data/levels/boxworld/boxworld_065.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_066",
+          "path": "res://data/levels/boxworld/boxworld_066.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_067",
+          "path": "res://data/levels/boxworld/boxworld_067.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_068",
+          "path": "res://data/levels/boxworld/boxworld_068.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_069",
+          "path": "res://data/levels/boxworld/boxworld_069.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_070",
+          "path": "res://data/levels/boxworld/boxworld_070.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_071",
+          "path": "res://data/levels/boxworld/boxworld_071.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_072",
+          "path": "res://data/levels/boxworld/boxworld_072.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_073",
+          "path": "res://data/levels/boxworld/boxworld_073.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_074",
+          "path": "res://data/levels/boxworld/boxworld_074.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_075",
+          "path": "res://data/levels/boxworld/boxworld_075.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_076",
+          "path": "res://data/levels/boxworld/boxworld_076.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_077",
+          "path": "res://data/levels/boxworld/boxworld_077.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_078",
+          "path": "res://data/levels/boxworld/boxworld_078.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_079",
+          "path": "res://data/levels/boxworld/boxworld_079.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_080",
+          "path": "res://data/levels/boxworld/boxworld_080.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_081",
+          "path": "res://data/levels/boxworld/boxworld_081.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_082",
+          "path": "res://data/levels/boxworld/boxworld_082.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_083",
+          "path": "res://data/levels/boxworld/boxworld_083.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_084",
+          "path": "res://data/levels/boxworld/boxworld_084.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_085",
+          "path": "res://data/levels/boxworld/boxworld_085.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_086",
+          "path": "res://data/levels/boxworld/boxworld_086.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_087",
+          "path": "res://data/levels/boxworld/boxworld_087.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_088",
+          "path": "res://data/levels/boxworld/boxworld_088.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_089",
+          "path": "res://data/levels/boxworld/boxworld_089.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_090",
+          "path": "res://data/levels/boxworld/boxworld_090.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_091",
+          "path": "res://data/levels/boxworld/boxworld_091.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_092",
+          "path": "res://data/levels/boxworld/boxworld_092.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_093",
+          "path": "res://data/levels/boxworld/boxworld_093.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_094",
+          "path": "res://data/levels/boxworld/boxworld_094.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_095",
+          "path": "res://data/levels/boxworld/boxworld_095.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_096",
+          "path": "res://data/levels/boxworld/boxworld_096.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_097",
+          "path": "res://data/levels/boxworld/boxworld_097.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_098",
+          "path": "res://data/levels/boxworld/boxworld_098.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_099",
+          "path": "res://data/levels/boxworld/boxworld_099.json",
+          "requires": []
+        },
+        {
+          "id": "boxworld_100",
+          "path": "res://data/levels/boxworld/boxworld_100.json",
+          "requires": []
+        }
+      ]
+    }
+  ]
+}

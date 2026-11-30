@@ -41,7 +41,7 @@ func _initialize() -> void:
 	check(current.is_completed(0),"unchanged record preserved")
 	check(not current.is_completed(base_index) and current.best_label(base_index).is_empty(),"old score not applied to new layout")
 	check(not current.has_resume() and not current.restore_session().ok,"old scene not replayed onto new definition")
-	check(current.last_warning.contains("旧版记录已保留"),"update is explained")
+	check(not current.last_warning.contains("旧版记录已保留"),"score compatibility details stay out of player warnings")
 	check(FileAccess.get_sha256(profile_path)==profile_hash and FileAccess.get_sha256(resume_path)==resume_hash,"loading leaves both old files intact")
 	print("CHAPTER_MIGRATION chapter=", chapter_number, " failures=",failures)
 	quit(1 if failures else 0)

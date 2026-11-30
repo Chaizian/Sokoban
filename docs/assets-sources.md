@@ -1,5 +1,7 @@
 # 资源来源与占位美术
 
+2026-11-30新增第三方关卡BoxWorld100关：地图、来源归档SHA256、复刻数据差异见boxworld/source.json；验证和解法来源见verification/boxworld.md。关卡归属Thinking Rabbit历史集合，收录程序为Jeng-Long Jiang的BoxWorld，数据静态取自Nenad Rakocevic的Re-Box并与Sokoban.cn及Matthias Selle公开复刻核对。未使用原作美术/音频。关卡再分发许可尚未确认，公开源码程序的许可不能代替第三方关卡许可；本轮源工程迭代没有发布或上传。
+
 2026-11-29原创程序化模型：scripts/ui/voxel_asset_factory.gd为统一箱体、顶盖图标及弹簧/胶合/拆胶/磁体的源资产；BoardView3D负责接入。由本项目开发Agent按用户方向编写，无外部素材、生成图片或新增字体依赖。各类型/色系/状态及技术预算清单见art-direction.md，实际GPU样张入口tests/assets_visual_smoke.gd。栅格资源报告不适用于这些原生几何；验证见verification/top-icons-assets.md。
 
 

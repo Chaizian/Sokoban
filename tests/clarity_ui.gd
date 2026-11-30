@@ -1,4 +1,5 @@
 extends SceneTree
+const Guide = preload("res://scripts/ui/tutorial_guide.gd")
 const App = preload("res://scenes/main.tscn")
 const Harness = preload("res://tests/ui_harness.gd")
 const Rules = preload("res://scripts/core/rule_engine.gd")
@@ -24,8 +25,8 @@ func run() -> void:
 		await process_frame
 		await process_frame
 		var page: Control = app._game
-		check(page._rules_intro.visible and not page._rules_intro.text.is_empty(), "opening rules visible " + str(index))
-		check(page._rules_intro.get_global_rect().end.y <= page.size.y, "rules within window " + str(index))
+		check(page._rule_card.visible == not Guide.opening_for(page._session.definition).is_empty(), "first-encounter opening only " + str(index))
+		check(not page._rule_card.visible or page._rule_card.get_global_rect().end.y <= page.size.y, "rules within window " + str(index))
 		check(page._lesson_details.text.contains("本关规则"), "rules remain in help " + str(index))
 		var board: Control = page._board
 		var internal: Vector2i = board._viewport.size
@@ -58,7 +59,7 @@ func check_teaching(page: Control) -> void:
 	await Harness.press(self,KEY_ESCAPE)
 	check(not page._drawer_backdrop.visible and Rules.fingerprint(page._session.state)==start,"drawer Esc closes without action")
 	await Harness.press(self,Harness.screen_key(page,"D"))
-	check(not page._rules_intro.visible,"opening rules collapse after successful move")
+	check(page._rule_card.visible,"opening remains until player dismisses")
 	check(page._lesson.text.contains("箱后"),"walk advances to pushing cue")
 	await Harness.press(self,KEY_Z)
 	check(not page._lesson.text.contains("方向键") and Rules.fingerprint(page._session.state)==start,"undo does not replay stale move cue")
@@ -66,9 +67,9 @@ func check_teaching(page: Control) -> void:
 	check(page._lesson.text.contains("Z"),"first push teaches optional undo")
 	await Harness.press(self,KEY_Z)
 	page._tutorial_button.pressed.emit()
-	check(not page._lesson.visible and page._goal_progress.visible,"skip keeps objective")
+	check(page._lesson.text.is_empty() and not page._rule_card.visible and page._goal_progress.visible,"skip keeps objective")
 	page._tutorial_button.pressed.emit()
-	check(page._lesson.visible,"teaching can be redisplayed")
+	check(page._rule_card.visible,"teaching can be redisplayed")
 	var box: Vector3i = page._session.state.boxes.box_1
 	var point: Vector3 = Vector3(box.x+0.5,box.z+0.65,box.y+0.5)
 	var local: Vector2 = page._board._camera.unproject_position(point)*page._board.size/Vector2(page._board._viewport.size)

@@ -4,45 +4,74 @@ extends RefCounted
 const Space = preload("res://scripts/core/cell_space.gd")
 const World = preload("res://scripts/core/voxel_world.gd")
 const REASONS: Dictionary = {
+	"history_full": "本局操作已达上限，请按 Z 撤销或 R 重开。",
 	"blocked_wall": "前方墙体挡路，无法移动", "blocked_box": "箱后空间不足，无法推动",
 	"blocked_actor": "前方角色占位，无法移动", "unsupported_cell": "前方没有支撑，无法落脚",
 	"insufficient_strength": "箱子过重，当前力量不足", "loaded_box": "箱顶有物体，暂不能推动",
 	"blocked_climb": "攀登路径或落脚处被挡住", "unclimbable_wall": "此处没有可用的攀登面",
-	"lava_contact": "落点接触熔岩，无法前进", "hazard_contact": "落点处于喷流危险范围",
+	"lava_contact": "落点接触岩浆，无法前进", "hazard_contact": "落点处于喷流危险范围",
 	"blocked_portal_exit": "传送出口被占用，无法通过", "group_requires_transport": "组合箱需要借助机关运输",
 	"glued_box": "箱子已被胶固定，无法推动", "no_station": "当前位置没有可用操作点",
 	"group_too_heavy": "组合箱过重，当前力量不足", "blocked_fall": "下落路径被挡住，无法落脚",
 	"crushed": "落物会压住角色，动作取消", "fell_out": "将跌出地图边界，动作取消",
 	"invalid_landing": "落脚位置不合法，无法前进", "no_step": "前方没有可用的登高落脚点",
 	"no_wall_bomb": "爆破次数已耗尽，无法引爆", "invalid_bomb_center": "附近没有可爆破的支撑块",
-	"unsupported_command": "当前规则不支持这个动作", "station_required": "需要站在对应操作点使用",
-	"unsafe_automatic_result": "机关连锁结果不安全，已取消", "automatic_budget": "机关连锁超过处理上限",
-	"element_resolution_budget": "元素连锁超过处理上限", "element_resolution_cycle": "元素连锁出现循环，已取消",
+	"unsupported_command": "这里无法使用这个动作", "station_required": "需要站在对应操作点使用",
+	"unsafe_automatic_result": "机关连锁结果不安全，已取消", "automatic_budget": "机关反复触发，本步已取消",
+	"element_resolution_budget": "元素反复变化，本步已取消", "element_resolution_cycle": "元素反复变化，本步已取消",
 	"automatic_command_required": "此机关自动运行，无需操作"}
 # 逐关首次规则清单：不包含解法，所有说明均可在操作与图例重看。
 const LEVEL_RULES: Dictionary = {
-	"c05_01": ["没有新规则：水箱冷却低槽支撑，弹簧接触触发，冰面遇阻才停止。", "货箱需要再次换面交付；工具箱和水箱最后都要回收。"],
-	"c05_02": ["没有新规则：E爆破支撑，落石会占住旧路；火箱接触霜障开新路。", "同高箱体可挡喷流，不能直接走进危险区；挡流箱最后向源头方向回收。"],
-	"c05_03": ["没有新规则：胶合与拆胶双槽各一次，组合靠弹簧运输；拆开后再用磁力与传送。", "磁体持续吸引金属，木箱可以挡磁；留出侧向取货站位。"],
-	"c05_04": ["没有新规则：火冰同时影响同格会抵消；让冰接触水面形成支撑，火接触冰会融化。", "先取得稳定路线，再移开挡磁木箱；金属从侧面取出，远端目标先交付。"],
-	"c05_05": ["没有新规则：先准备水火冰通路，再用一次胶合/拆胶与弹簧运输。", "爆破改路、木箱挡磁、传送与同高挡流会联动；先交货，最后回收低槽工具箱。"],
+	"c05_01": ["水箱接触岩浆会冷却成石路；箱子接触弹簧会弹射，进入冰面会滑行。", "所有带目标的货箱都要归位，包括用于铺路和运输的工具箱。"],
+	"c05_02": ["E爆破支撑，落石会占住旧路；火箱接触冰障后将它融化。", "同高箱体可挡喷流，不能直接走进危险区；作为挡板的货箱也需要归位。"],
+	"c05_03": ["胶合与拆胶双槽各一次，组合靠弹簧运输；拆开后再用磁力与传送。", "磁体持续吸引金属，木箱可以挡磁；留出侧向取货站位。"],
+	"c05_04": ["火冰同时影响同格会抵消；冰箱接触水面会结冰，火箱接触冻面会融回水域。", "先取得稳定路线，再移开挡磁木箱；金属从侧面取出，远端目标先交付。"],
+	"c05_05": ["先准备水火冰通路，再用一次胶合/拆胶与弹簧运输。", "爆破改路、木箱挡磁、传送与同高挡流会联动；先交货，最后回收低槽工具箱。"],
 	"c01_01": ["方向键/WASD移动，站在箱后推动；每次只能推一箱，不能拉箱。", "把所有箱子送进目标框；Z撤销，R重开，Esc暂停。"],
-	"c01_02": ["本关没有新规则：先为自己留出绕到箱后的位置，再决定推动顺序。"],
-	"c01_03": ["本关没有新规则：箱子只能从背后推；送到目标前，先留出最后一推的站位。"],
+	"c01_02": ["先为自己留出绕到箱后的位置，再决定推动顺序。"],
+	"c01_03": ["箱子只能从背后推；送到目标前，先留出最后一推的站位。"],
 	"c02_01": ["箱后有固定墙阻挡、无法推动时，继续朝箱子方向走可爬上箱顶；普通面不能爬墙，墙需梯子面。", "箱子可以垫脚、推落到低处；人和箱子需要支撑，箱顶有物体时不能推动底箱。"],
-	"c02_02": ["站在爆破操作点按E直接引爆，消耗一次爆破；预览亮出的支撑块会消失。", "失去支撑的石块会下落并占位，不会随支撑一起消失；危险落物会使整步取消，Z可撤销。"],
+	"c02_02": ["站在爆破操作点按E直接引爆，消耗一次爆破；标记范围内的支撑块会消失。", "失去支撑的石块会下落并占位，不会随支撑一起消失；危险落物会使整步取消，Z可撤销。"],
 	"c02_03": ["喷流沿箭头方向传播；同高度的箱子可以挡住喷流，不同高度挡不住。", "移开挡流箱会改变危险区；会让角色触险的整步动作直接取消，无需确认。"],
 	"c03_01": ["箱子接触弹簧的作用面就自动沿箭头弹射，数字是射程；不需要按开关。", "进入冰面后持续滑行，遇阻停止；进入传送格会到配对出口，出口被占会阻挡。"],
 	"c03_02": ["两箱占满绿色胶面的双槽后自动粘合；组合占满橙色拆胶双槽后分开，两种胶面各只能用一次。", "组合箱不能当普通单箱推动，需要借助弹簧整体运输；先看清双槽与箭头。"],
-	"c03_03": ["本关没有新规则：组合仍整体运输；拆开后再分别利用冰面与成对传送格。"],
-	"c04_01": ["水滴箱接触熔岩会把它冷却成石路；火焰箱接触霜块会融掉霜块。", "反应由相邻面接触自动发生，包括上下接触；不能直接走进熔岩，推箱后也要检查支撑。"],
+	"c03_03": ["组合仍整体运输；拆开后再分别利用冰面与成对传送格。"],
+	"c04_01": ["水滴箱接触岩浆会把它冷却成石路；火焰箱接触冰障会使它融化。", "反应由相邻面接触自动发生，包括上下接触；不能直接走进岩浆，推箱后也要检查支撑。"],
 	"c04_02": ["雪花箱接触水面会结成可支撑的冰；同样由接触自动触发。", "U形磁体一直开启，只吸作用线射程内的金属箱，木箱会挡磁力；无须按键，可以从侧面取货。"],
-	"c04_03": ["火箱使冰融成水，冰箱使水结冰；火与冰同时影响同一格时反应抵消，该格保持原样。", "融冰会改变支撑；先分开冷热影响，再安排运输。"]}
+	"c04_03": ["火箱融化结冰的水面，冰箱使水结冰；两者同时影响同一格时反应抵消，该格保持原样。", "融冰会改变支撑；先分开冷热影响，再安排运输。"]}
 
 static func rules_for(definition: Dictionary) -> PackedStringArray:
 	var lines := PackedStringArray()
 	for text: String in LEVEL_RULES.get(str(definition.get("id", "")), []): lines.append(text)
 	return lines
+
+# 复习关保留完整帮助，但不在开场重复讲解。
+const REVIEW_LEVELS: PackedStringArray = ["c01_02", "c01_03", "c03_03", "c05_01", "c05_02", "c05_03", "c05_04", "c05_05"]
+
+const OPENING_TIPS: Dictionary = {
+	"c01_01": "方向键 / WASD 移动、推箱。\n箱子只能推，不能拉。\n把所有箱子推到目标框。\nZ 撤销 · R 重开",
+	"c02_01": "箱后有固定挡块时，朝箱子方向走可登顶；墙需梯面。\n箱子可以垫脚或推落；箱顶有物体时不能推底箱。",
+	"c02_02": "站在爆破点按 E 直接引爆，消耗一次爆破。\n支撑消失后石块会下落占位；危险动作会取消，Z 可撤销。",
+	"c02_03": "同高度的箱子可以挡住喷流。\n移开箱子会改变危险区；让角色触险的动作会取消。",
+	"c03_01": "箱子碰到弹簧作用面就沿箭头弹射，数字是射程。\n冰面会滑行；双环格互相传送，出口需留空。",
+	"c03_02": "两箱占满绿色双槽自动粘合，组合占满橙色双槽拆开；各用一次。\n组合箱需借助弹簧整体运输。",
+	"c04_01": "水箱碰岩浆会冷却成石路，火箱碰冰障会使它融化。\n上下接触也会反应；留意支撑，角色不能进入岩浆。",
+	"c04_02": "冰箱碰水面会结冰。\n磁体常开，只吸作用线内的金属箱；木箱挡磁，可从侧面取货。",
+	"c04_03": "火箱能融化结冰水面；冷热同时影响一格时相消。\n融冰会失去支撑，先分开冷热影响再运输。"
+}
+
+const TOPIC_TITLES: Dictionary = {
+	"c01_01":"推箱入门", "c02_01":"箱顶与梯面", "c02_02":"爆破与落石",
+	"c02_03":"同高挡喷流", "c03_01":"弹簧·冰面·传送", "c03_02":"粘合与拆胶",
+	"c04_01":"水火与冰障", "c04_02":"结冰与磁力", "c04_03":"冷热抵消"
+}
+
+static func heading_for(definition: Dictionary) -> String:
+	var id: String = str(definition.get("id", ""))
+	return str(TOPIC_TITLES.get(id,"规则回顾" if REVIEW_LEVELS.has(id) else "规则说明"))
+
+static func opening_for(definition: Dictionary) -> String:
+	return str(OPENING_TIPS.get(str(definition.get("id", "")), ""))
 
 var _level: String = ""
 var _walked: bool = false
@@ -107,7 +136,7 @@ func _mechanism(definition: Dictionary, state: Dictionary, at: Vector3i) -> Dict
 	for feature: Dictionary in nearby:
 		var position: Vector3i = Space.from_array(feature.position)
 		if feature.kind == "glue" and definition.id == "c03_02":
-			if state.get("automatic_consumed", []).has(feature.id): return _card("这处胶面已耗尽，不能再用", "glue_spent", position)
+			if state.get("automatic_consumed", []).has(feature.id): return _card("这处胶面已用过，不能再次触发", "glue_spent", position)
 			return _card("两箱占满双槽，就会粘合" if feature.mode == "bond" else "组合到达拆胶双槽后分开", "glue", position)
 		if feature.kind == "magnet" and definition.id == "c04_02":
 			var world := World.new(definition, state)

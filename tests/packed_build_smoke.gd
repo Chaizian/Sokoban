@@ -42,11 +42,35 @@ func _run() -> void:
 	check(app._ready_ok and app._store.entries.size() == 17, "packed catalog and seventeen definitions load")
 	check(not FileAccess.file_exists("res://docs/product.md") and not FileAccess.file_exists("res://tests/ui_harness.gd") and not FileAccess.file_exists("res://tools/verify_project.ps1"), "developer files excluded from pack")
 	check(app._store.save_settings({"free_select": true}).ok, "packed settings writable in isolated storage")
+	app._show_settings("menu")
+	await process_frame
+	var volume_controls: Array[Node] = app.find_children("*","HSlider",true,false)
+	check(volume_controls.size()==2,"packed master and effects volume controls")
+	check(app.find_children("*","OptionButton",true,false).size()==2,"packed window mode and size controls")
+	if volume_controls.size()==2: volume_controls[0].value=80
+	app._show_menu()
+	check(is_equal_approx(app._store.settings.master_volume,0.8),"packed leaving settings flushes volume")
+	check(ProjectSettings.get_setting_with_override("rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality")==3,"packed desktop shadow filter")
+	if DisplayServer.get_name()!="headless":
+		app._save_setting("window_size","1920x1080")
+		await process_frame
+		await process_frame
+		var window_id: int=app.get_window().get_window_id()
+		var usable: Rect2i=DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen(window_id))
+		check(usable.encloses(Rect2i(DisplayServer.window_get_position_with_decorations(window_id),DisplayServer.window_get_size_with_decorations(window_id))),"packed enlarged window including decorations fits usable screen")
+		app._save_setting("window_size","960x540")
+		await process_frame
 	app._open_level(0)
 	await process_frame
 	await process_frame
 	var first_page: Control = app._game
 	var first_hash: String = Rules.fingerprint(first_page._session.state)
+	var first_rect: Rect2 = first_page._board.get_global_rect()
+	var first_box: Dictionary=first_page._session.definition.boxes[0]
+	var inspected: Dictionary=first_page._board._inspection(first_box,"boxes",first_page._session.state.boxes[first_box.id])
+	check(inspected.body.contains("高度") and inspected.body.contains("图形标签") and Rules.fingerprint(first_page._session.state)==first_hash,"packed object inspection exposes runtime height and pairing read-only")
+	await _press(KEY_W,true)
+	check(Rules.fingerprint(first_page._session.state)==first_hash and first_page._modal.is_empty(),"packed CtrlW cannot move player")
 	check(first_page._lesson.text.contains("方向键"),"packed concise first-use teaching")
 	check(first_page._board._viewport.size.x >= int(first_page._board.size.x*first_page._board._render_density.x),"packed native physical board pixels")
 	first_page._preview_direction("R")
@@ -54,6 +78,7 @@ func _run() -> void:
 	check(Rules.fingerprint(first_page._session.state)==first_hash and first_page._session.history.is_empty(),"packed preview is read only")
 	await _command(first_page,{"type":"move","direction":"R"})
 	check(Rules.fingerprint(first_page._session.state)==Rules.fingerprint(first_report.final_state) and first_page._lesson.text.contains("Z"),"packed predicted push and tutorial feedback")
+	check(first_page._board.get_global_rect().is_equal_approx(first_rect),"packed first move preserves board area")
 	await _press(KEY_Z)
 	first_page._toggle_help()
 	await _press(_direction(first_page,"D"))
@@ -97,12 +122,33 @@ func _run() -> void:
 	await _spawn()
 	app._continue_game()
 	await process_frame
+	var restore_deadline: int = Time.get_ticks_msec()+15000
+	while app._page_name=="restore" and Time.get_ticks_msec()<restore_deadline: await process_frame
+	check(app._game!=null,"packed asynchronous restore reaches gameplay")
+	if app._game==null: quit(1); return
 	check(app._active_index == 9 and Rules.fingerprint(app._game._session.state) == expected and app._game._session.history.size() == 7, "packed formal resume and full undo survive App recreation")
+	check(is_equal_approx(app._store.settings.master_volume,0.8),"packed volume persists across App recreation")
 	app._show_menu()
+	app._start_game()
+	await process_frame
+	var restart_prompts: Array[Node]=app.find_children("*","ConfirmationDialog",true,false)
+	check(app._page_name=="menu" and restart_prompts.size()==1,"packed start protects existing resume")
+	if restart_prompts.size()==1: restart_prompts[0].get_cancel_button().pressed.emit()
+	await process_frame
+	check(Rules.fingerprint(app._store.restore_session().session.state)==expected,"packed cancel preserves saved progress")
 	app._open_editor()
 	await process_frame
 	var editor: Control = app._editor
 	check(editor._scroll is MarginContainer,"packed editor uses fixed workspace")
+	check(editor._basic_buttons.has(6) and editor._basic_buttons[6].is_visible_in_tree(),"packed goal brush directly visible")
+	check(editor._grid.has_signal("zoom_requested") and editor._grid.has_signal("pan_requested"),"packed canvas navigation available")
+	var overview_before: String=Codec.canonical(editor.document.export_definition())
+	editor._fit_canvas()
+	await process_frame
+	check(Codec.canonical(editor.document.export_definition())==overview_before,"packed overview leaves draft unchanged")
+	editor._reset_canvas_view()
+	await process_frame
+	check(editor._zoom.value==32,"packed 100 percent view returns exactly to standard scale")
 	var stroke_before: String = Codec.canonical(editor.document.export_definition())
 	editor.document.begin_stroke()
 	editor.document.place(Vector3i(6,3,0),"wall")
@@ -113,6 +159,15 @@ func _run() -> void:
 	editor._view._inspect_at(Vector2(20,20))
 	check(editor.document.definition.actors.is_empty() and not editor.document.validate().ok,"packed incomplete actor draft preview safe")
 	editor._load_level(JSON.parse_string(stroke_before))
+	editor.document.place(Vector3i(6,3,0),"wall")
+	editor._refresh()
+	var edited_draft: String=Codec.canonical(editor.document.export_definition())
+	await _press(KEY_Z,true)
+	check(Codec.canonical(editor.document.export_definition())==stroke_before,"packed editor CtrlZ")
+	await _press(KEY_Y,true)
+	check(Codec.canonical(editor.document.export_definition())==edited_draft,"packed editor CtrlY")
+	await _press(KEY_S,true)
+	check(editor.repository.load_draft().ok and not editor.document.is_dirty(),"packed editor CtrlS")
 
 
 	editor._import_path("res://data/demos/tagged_goals_demo.json")
@@ -132,6 +187,21 @@ func _run() -> void:
 	if args.has("--capture"):
 		await RenderingServer.frame_post_draw
 		check(root.get_texture().get_image().save_png(directory.path_join("packed-editor.png")) == OK, "packed screenshot")
+	app._show_menu()
+	app._open_height_demo("glue_demo")
+	await process_frame
+	# 胶合演示见证前7步确实创建组合；普通自动演示的解法未经过胶合。
+	var glue_initial: String = Rules.fingerprint(app._game._session.state)
+	for direction: String in "DRRUUU": await _command(app._game,{"type":"move","direction":direction})
+	await _command(app._game,{"type":"glue","direction":"L"})
+	check(not app._game._session.state.glue_groups.is_empty(),"packed witness exercises bonded inspection")
+	if not app._game._session.state.glue_groups.is_empty():
+		var cargo: Dictionary = app._game._session.definition.boxes[0]
+		var before_inspection: String = Rules.fingerprint(app._game._session.state)
+		var details: Dictionary = app._game._board._inspection(cargo,"boxes",app._game._session.state.boxes[cargo.id])
+		check(details.body.contains("粘合组合：2 箱 · 总重量 2") and Rules.fingerprint(app._game._session.state)==before_inspection,"packed real glue inspection is read-only")
+	for turn: int in range(7): await _press(KEY_Z)
+	check(Rules.fingerprint(app._game._session.state)==glue_initial,"packed glue inspection witness fully undoes")
 	app._show_menu()
 	app._open_height_demo("weighted_boxes_demo")
 	await process_frame
@@ -250,7 +320,7 @@ func _run() -> void:
 		await process_frame
 		var id: String = "c05_%02d" % n
 		var fifth: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[args.find("--chapter05-reports")+1].path_join(id+"-witness.json") if args.has("--chapter05-reports") else "res://docs/chapter05/"+id+"-witness.json"))
-		check(app._game._rules_intro.visible,"packed fifth rules "+id)
+		check(not app._game._rule_card.visible and not app._game._lesson_details.text.is_empty(),"packed fifth rules available without forced opening "+id)
 		for action: Dictionary in fifth.commands: await _command(app._game,action)
 		check(app._game._session.state.completed and app._store.is_completed(n+11),"packed fifth completion "+id)
 	app._show_finished("c05")
@@ -276,21 +346,43 @@ func _run() -> void:
 		while app._background_save.is_busy(): await process_frame
 	check(app._store.restore_session().session.commands.size()==600,"packed background save resumes all commands")
 	check(app._active_session.perform({"type":"move","direction":"U"}).accepted,"packed last movement before exit")
-	check(app._persist_active() and app._store.restore_session().session.commands.size()==601,"packed exit barrier keeps latest movement")
+	var sync_started: int = Time.get_ticks_usec()
+	var sync_saved: bool = app._persist_active()
+	var sync_msec: float = (Time.get_ticks_usec()-sync_started)/1000.0
+	check(sync_saved and app._store.restore_session().session.commands.size()==601,"packed exit barrier keeps latest movement")
+	print("PACKED_SYNC_SAVE_MS ",sync_msec)
+	var resume_path: String = directory.path_join("resume.json")
+	var saved_text: String = FileAccess.get_file_as_string(resume_path)
+	var blocked_temp: String = resume_path + ".tmp"
+	check(DirAccess.make_dir_recursive_absolute(blocked_temp)==OK,"packed prepare atomic write fault")
+	app._on_close_requested()
+	await process_frame
+	var quit_prompt: ConfirmationDialog = app._quit_dialog
+	check(is_instance_valid(quit_prompt) and quit_prompt.visible,"packed failed quit offers explicit choices")
+	if is_instance_valid(quit_prompt):
+		check(not app._screen.can_process() and quit_prompt.get_cancel_button().has_focus(),"packed safe default and underlying input shield")
+		check(FileAccess.get_file_as_string(resume_path)==saved_text,"packed failure preserves valid disk record")
+		quit_prompt.canceled.emit()
+		await process_frame
+		check(app._quit_dialog==null and app._screen.can_process(),"packed cancel restores gameplay")
+	check(DirAccess.remove_absolute(blocked_temp)==OK,"packed clear test fault")
+	check(app._persist_active(),"packed save retry after fault removed")
 	print("PACKED_BACKGROUND_DISPATCH_MS ",dispatch)
 	app.queue_free()
 	await process_frame
 	print("PACKED_BUILD: %d checks, %d failures; isolated=%s" % [checks, failures, directory])
 	quit(1 if failures else 0)
 
-func _press(code: Key) -> void:
+func _press(code: Key, control: bool = false) -> void:
 	var event := InputEventKey.new()
 	event.physical_keycode = code
+	event.ctrl_pressed = control
 	event.pressed = true
 	Input.parse_input_event(event)
 	await process_frame
 	event = InputEventKey.new()
 	event.physical_keycode = code
+	event.ctrl_pressed = control
 	Input.parse_input_event(event)
 	await process_frame
 

@@ -98,5 +98,12 @@ func _initialize() -> void:
 			var id: String = "c%02d_%02d" % [chapter,number]
 			var lesson: Dictionary = Loader.load_file("res://data/levels/"+id+".json")
 			check(lesson.ok and not Guide.rules_for(lesson.definition).is_empty(), id+" has explicit rules")
+	for id: String in Guide.LEVEL_RULES:
+		var item: Dictionary = {"id": id}
+		var opening: String = Guide.opening_for(item)
+		check(opening.is_empty() == Guide.REVIEW_LEVELS.has(id), id + " opening follows teaching sequence")
+		for line: String in Guide.rules_for(item):
+			check(not line.contains("没有新规则"), id + " player wording")
+	check(Guide.opening_for({"id":"custom"}).is_empty(), "custom has no invented lesson")
 	print("TutorialGuide: %d checks, %d failures" % [checks,failures])
 	quit(0 if failures == 0 else 1)

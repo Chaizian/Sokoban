@@ -1,5 +1,11 @@
 # 统一技术架构
 
+2026-11-30当前恢复流程：App显式load_all(false)只读结构/版本/备份，resume_presence区分存在与证明；点击继续才由RestoreJob分帧完整重放，成功前不建立GamePage。默认Store.load_all()仍同步完整验证。已恢复会话移交不立即重复保存/重放；错误页返回不执行无会话空flush。0.5.1源码687文件/204脚本独立复现通过，见ADR-0010及verification/deferred-resume.md。下方旧启动同步描述为历史。
+
+2026-11-29空闲历史释放（已实现并验证）：后台线程结束，空槽或零命令局面已同步保存成功后，协调器释放worker旧增量Session与旧恢复文档。非空历史继续保留前缀缓存；不修改RuntimeState或历史。后台专项234/0、一万步全撤销19/0；细节见verification/long-session-soak.md最新追加。
+
+2026-11-29继续摘要（已实现、专项验证）：CampaignStore.resume_summary只返回已验证的ok/error/index副本，以完整恢复文档摘要和当前关卡玩法身份/目录索引为缓存键；不保留可变Session。加载重置，后台join后内容变化会重新公共重放；真实restore_session始终完整恢复。主菜单仅显示继续信息时使用摘要，详见verification/resume-summary.md。
+
 2026-11-29自动保存转为后台单写入事务，活跃/待处理快照各最多1；切关/退出/同步存档入口有等待屏障，失败脏快照可重试。文件协议仍为原版本，完整恢复和撤销不变。见[ADR-0008](decisions/0008-background-autosave.md)及[验证记录](verification/background-save.md)。
 
 
@@ -101,3 +107,11 @@ AppRoot包含页面与覆盖层。GamePage组合BoardView3D/HUD/Input：Control�
 ## 2026-11-26 材质事务增补
 
 IceRules/PortalRules按glue_groups整体试算，GlueTimer在成功动作表面解析后、重力前递减并解组。ImpactRules仅提供破坏/飞行纯复制工具，不独立扣库存、计数、重力或胜利；HeightRules提交boxes与cell_overrides后刷新VoxelWorld，再完成统一重力和危险。所有后果仍归属于apply_command一次事务，失败不提交；完整规则见materials-integration.md。
+
+2026-11-30 D1：同步_replay与begin_restore分帧任务共享RestoreJob，同步接口仍完整循环同一任务。AppRoot以屏幕弱引用和任务实例守卫移交，切页/取消/退出清任务；Esc由恢复页显式输入处理。任务按64命令/2ms软预算推进，约100ms更新进度，完整终校验与身份一致后才创建GamePage。启动load_all仍保持同步，D2未实现。后端45/0、实际图形1009/0；最终回归/导出状态见test-plan最新追加。
+
+
+2026-11-30缓存移交（已实现、专项verified）：后台线程开始前owner将验证Session/身份键独占移交给worker，join后移回，包括写盘失败分支。运行期间owner为空，退出/切关原屏障不变。同步保存继续使用同一公共规则、命令前缀、最终状态指纹及计数；仅复用已验证的前缀，不跳过验证。重开/完整撤销同步成功后释放缓存。详见verification/save-cache-handoff.md。
+## 2026-11-30 经典模式
+
+AppRoot在主线Store和按需加载的Classic Store之间切换；两个目录共用CampaignStore、GameSession和GamePage，无第二套运行规则。经典Store使用独立user://classic_boxworld命名空间，主线目录维持17关。AppRoot切换前同步保存并等待后台线程，随后为当前Store建立独占后台保存协调器；全局设置始终由主线Store负责，保存失败也受导航/退出屏障保护。经典目录每页20关、5页，显示与导航由AppRoot负责。公共schema3箱子上限增至64以覆盖历史46箱地图，仍受文件、地图、坐标及合法占用校验约束。
