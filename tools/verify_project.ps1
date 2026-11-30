@@ -129,6 +129,8 @@ if ($Graphics) { $checks += 'tests/deferred_resume_ui.gd'; $graphicsOnly += 'tes
 if ($Graphics) { $checks += 'tests/quit_save_failure_ui.gd'; $graphicsOnly += 'tests/quit_save_failure_ui.gd' }
 if ($Graphics) { $checks += 'tests/hud_visual_polish_ui.gd'; $graphicsOnly += 'tests/hud_visual_polish_ui.gd' }
 if ($Graphics) { $checks += 'tests/boxworld_ui.gd'; $graphicsOnly += 'tests/boxworld_ui.gd' }
+if ($Graphics) { $checks += 'tests/classic_selection_polish_ui.gd'; $graphicsOnly += 'tests/classic_selection_polish_ui.gd' }
+if ($Graphics) { $checks += 'tests/onboarding_result_feedback_ui.gd'; $graphicsOnly += 'tests/onboarding_result_feedback_ui.gd' }
 if ($FromScript -ne '') {
     $startIndex = [array]::IndexOf($checks, $FromScript)
     if ($startIndex -lt 0) { throw "Unknown check for this invocation: $FromScript" }

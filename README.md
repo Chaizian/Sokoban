@@ -1,64 +1,158 @@
-# 库洛推箱子 · Demo 0.6.0 体验预览
+# 库洛推箱子
 
-本版整理游玩HUD与菜单插画，增强体素顶面/侧面的高差、禁行区域和目标点明暗对比。短规则卡更紧凑，教程显隐和首步不改变棋盘尺寸。设计与实际验证见[画面优化](docs/visual-polish-plan.md)及[HUD验证](docs/verification/hud-visual-polish.md)。
+一款面向 Windows 的离线单机解谜游戏。在传统推箱子的基础上，加入体素高度、自动机关与元素反应，并提供可直接使用的图形关卡编辑器。
 
-继续游戏显示恢复进度并可取消；保存失败退出提供明确选择。既有存档与规则兼容，未新增交互键。发布包VERSION.json和SOURCE-SNAPSHOT.json记录实际版本及运行源摘要；当前为未提交工作树预览，不代表新的Git冻结。
+**GitHub 仓库：[Chaizian/Sokoban](https://github.com/Chaizian/Sokoban)**
 
-Windows x64、离线单机、单用户的3D体素解谜游戏。主线5章17关，包含传统推箱、高度、自动机关、水火冰反应和综合运输；内置图形关卡编辑器。本版本为可玩Demo，真人首次体验与其他电脑验证由项目所有者安排，不标记正式产品完成。
+## 游戏内容
 
-## 运行源码
+| 模式 | 内容 |
+| --- | --- |
+| 主线挑战 | 五章共17关，从传统推箱子逐步引入高度、机关、元素与综合解谜；按进度解锁，支持提示、撤销和重开。 |
+| 经典模式 | 收录 BoxWorld 100关，保留原编号；每页20关，可自由选关，查看地图预览、完成状态和最佳成绩。 |
+| 关卡编辑器 | 图形化放置地板、墙、目标、角色、箱子和机关，支持拖动绘制、编辑撤销、布局检查、保存、试玩及 JSON 导入导出。 |
 
-精确版本：Godot **4.7.2.stable.official.ed1daf0bf**，GDScript，Mobile渲染器/Windows D3D12。安装同版本编辑器，导入本目录的project.godot，等待资源导入完成后按F5。游戏不需要Python、Skill或本机绝对路径。中文Noto字体及许可随源码提供。
+主线章节：
 
-首次或干净检出可用PowerShell执行（把引擎路径替换为实际安装位置）：
+1. **仓库作业**：传统推箱子，练习绕位、推动顺序和目标附近的空间安排。
+2. **层叠遗迹**：利用箱顶、梯面、高低差、落石与喷流改变路线。
+3. **机关工坊**：结合弹簧、冰面、传送、粘合与拆胶运输货箱。
+4. **元素回廊**：通过水、火、冰与磁力改变场景和箱子的运输方式。
+5. **归途工场**：综合前面学到的规则完成五个解谜关卡。
+
+主线与经典模式分别记录进度和继续局面。游戏自动保存成绩与设置，也可以保存、试玩自己制作的关卡。
+
+## 游玩方式
+
+把货箱推到对应的目标框中。箱子通常只能推动、不能拉动；推错后可随时撤销。
+
+| 操作 | 按键 |
+| --- | --- |
+| 移动、推动箱子 | 方向键 / WASD |
+| 撤销一步 | Z |
+| 回退到上一次关键动作 | X |
+| 重开本关 | R，随后确认 |
+| 查看关卡提示 | H |
+| 暂停、返回 | Esc |
+| 在标记的爆破点引爆 | E |
+| 左右旋转视角 | `[` / `]` |
+| 切换俯视 / 复位视角 | V / C |
+| 查看物块、机关的说明 | 鼠标指向对应对象 |
+
+高度关中，箱后有固定挡块、无法推动且上方有空间时，可朝箱子的方向登上箱顶；墙体需要梯子面才能攀登。弹簧、粘合、拆胶和磁力按场景条件自动触发，具体规则会在首次出现时说明，也可在游戏内重看。
+
+## 使用关卡编辑器
+
+从主菜单进入 **关卡编辑器**：
+
+1. 新建关卡，设置名称、尺寸和编辑高度。
+2. 从工具栏选择地形、物块或机关，点击或拖动进行布置。基础关卡需要地面、角色、箱子和目标点。
+3. 使用 **检查布局** 查看结构问题；需要时再检查可解性。
+4. 使用 **保存草稿** 保留未完成的设计；布局有效后可 **加入自定义关卡** 并 **试玩**。
+5. 退出试玩会返回原草稿，继续编辑。通过 **文件 / 高级** 导入或导出 JSON 关卡文件。
+
+编辑快捷键：`Ctrl+S` 保存草稿，`Ctrl+Z` 撤销，`Ctrl+Y` 或 `Ctrl+Shift+Z` 重做。可解性检查受搜索预算限制，显示“未知”不代表关卡无解。
+
+## 获取与运行源码
+
+### 环境要求
+
+- **Godot 标准版 4.7.2**，本工程使用的精确版本为 `4.7.2.stable.official.ed1daf0bf`。
+- 当前目标平台为 **Windows x64**，使用 GDScript、Mobile 渲染器及 Windows Direct3D 12 后端。
+- 导出游戏时，需要安装与编辑器版本一致的 **Godot 导出模板**。
+
+从 [Godot 官方网站](https://godotengine.org/download/archive/)获取对应版本。源码运行仅依赖 Godot，字体、关卡和游戏资源均随工程提供。
+
+### 获取工程
+
+```powershell
+git clone https://github.com/Chaizian/Sokoban.git
+Set-Location ./Sokoban
+```
+
+也可以从 GitHub 下载源码 ZIP 后解压。工程根目录应包含 `project.godot`、`scenes/`、`scripts/`、`assets/` 和 `data/`。
+
+### 在 Godot 中运行
+
+1. 打开 Godot 项目管理器，选择 **导入**。
+2. 选择仓库根目录的 `project.godot`，等待资源导入完成。
+3. 打开项目后按 **F5**，运行主场景 `scenes/main.tscn`。
+
+### 从命令行导入、检查并运行
+
+在工程根目录打开 PowerShell，将下方 `$Godot` 替换为本机实际安装路径：
 
 ```powershell
 $Godot = 'C:/Tools/Godot/Godot_v4.7.2-stable_win64_console.exe'
+
+# 首次获取源码后，导入字体、材质等资源。
 & $Godot --headless --path . --import
+
+# 检查所有 GDScript 文件是否可以解析、加载。
+& $Godot --headless --path . --script res://tools/check_scripts_compile.gd
+
+# 启动游戏。
 & $Godot --path .
 ```
 
-## 操作与试玩
+本工程为 GDScript 项目，源码构建流程是 **资源导入 → 脚本解析检查 → 运行或导出**。请先完成首次导入，再执行脚本检查。
 
-方向键/WASD移动、推单箱及条件攀登；箱后被固定墙体挡住时可朝箱方向爬上箱顶，墙只允许梯子面攀登。弹簧、双槽一次胶合/拆胶及磁力自动结算。E仅用于标记爆破点，直接触发，无Enter行动确认。
+## 导出 Windows 游戏
 
-Z撤销，X回退关键动作，R请求重开，H逐级提示，Esc暂停/返回；[和]转镜头，V俯视，C复位。危险动作整步拒绝。详细规则随关卡出现，可在“操作与图例”重看。
+### 使用编辑器
 
-主菜单含继续、开始、选关、编辑器、设置与退出。正常按章节解锁；展示者可在设置开启自由选关。开发预览/机制实验默认不出现在玩家菜单中，仅源码测试显式设置developer_tools=true后可进入。
+1. 在 Godot 中通过 **编辑器 → 管理导出模板** 安装同版本模板。
+2. 打开 **项目 → 导出**，选择工程附带的 **Windows Desktop** 预设。
+3. 导出到 `build/windows/KuroSokoban.exe`。
 
-编辑器：新建→选择种类/体素→拖动绘制→检查布局→保存/试玩→返回继续编辑。“文件/高级”可导出/导入JSON及管理附带解法。草稿可未完成，可玩关卡必须通过布局检查；求解有预算，未知不代表无解。更多见[编辑器说明](docs/editor.md)。
+### 使用命令行
 
-## 验证与导出
+确认已安装同版本导出模板，在工程根目录执行：
+
+```powershell
+New-Item -ItemType Directory -Force ./build/windows | Out-Null
+& $Godot --headless --path . --import
+& $Godot --headless --path . --export-release 'Windows Desktop' ./build/windows/KuroSokoban.exe
+```
+
+导出后，将 `KuroSokoban.exe` 与同目录的 `KuroSokoban.pck` 放在一起运行。分发时同时附带所用引擎、字体及其他第三方内容所需的许可说明。导出文件不需要放入源码仓库。
+
+## 源码验证
+
+基础规则检查：
+
+```powershell
+& $Godot --headless --path . --script res://tests/run_all.gd
+```
+
+需要完整检查时，项目还提供规则、数据、存档、编辑器与图形交互测试：
 
 ```powershell
 ./tools/verify_project.ps1 -Godot $Godot -Graphics -TimeoutSeconds 300
-./tools/verify_packed_build.ps1 -Godot $Godot -Graphics -Minimum
-./tools/verify_windows_build.ps1 -Godot $Godot -ReleaseTemplate 'C:/Tools/Godot/windows_release_x86_64.exe' -Graphics
 ```
 
-编辑器与导出模板必须同版本。工具在工程外隔离副本运行，不修改原工程或个人存档。安装同版本模板后，也可在Godot原生“项目→导出”选择Windows Desktop。必须一起分发KuroSokoban.exe和KuroSokoban.pck，保留引擎和字体许可；不要分发QA程序或把开发日志当试玩资源。
+图形检查需要可用的桌面与图形设备，执行过程中会启动测试窗口。部分历史关卡见证检查依赖本地开发文档，不属于精简源码仓库的独立验收入口；源码导入、脚本解析和游戏运行请使用上文命令。
 
-工作树预览可用`tools/package_demo.ps1 -BuildDirectory <验证输出目录> -Destination <发布目录> -Version <版本-preview> -Preview`封装。随后运行`tools/package_source.ps1 -RuntimeDirectory <对应Demo文件夹> -Destination <发布目录>`生成匹配源码ZIP；它核对完整运行摘要，发现源码已变化会拒绝。源码包包含必要UID、测试和文档，排除缓存/二进制/存档，仍须独立解压验证；打包不提交或推送Git。
+## 工程结构
 
-## 数据与版本
+```text
+project.godot          工程配置与启动入口
+export_presets.cfg    Windows 导出预设
+scenes/               场景文件
+scripts/              游戏规则、流程、界面、编辑器与存档代码
+assets/               字体、材质等源资源及许可
+data/                 内置关卡、章节目录与机制演示数据
+tests/                自动化验证脚本
+tools/                检查、导出和源码整理工具
+```
 
-内置关卡位于data/levels；存档/设置/自定义关卡位于user://，Windows通常为%APPDATA%/Godot/app_userdata/库洛推箱子。删除存档会丢失个人进度，正常升级无需手工清理。自动保存后台执行，切关和退出等待最新保存；保存失败有重试提示。
+源码仓库包含可复现工程所需的代码、源资源、关卡数据、配置、必要的 `.uid` / `.import` 文件及说明文档。Godot 缓存、构建目录、日志和本地测试输出由 `.gitignore` 排除。
 
-[文档索引](docs/README.md) · [玩家说明](docs/demo-play.md) · [试玩反馈表](docs/demo-playtest.md) · [本轮Demo验证](docs/verification/demo-readability-v4.md)。早期README及相互冲突的历史操作仅供开发考证，保存在docs/history/，不代表当前规则。
+导出的 `.exe` / `.pck` 属于运行包，保存在 `build/windows/`，不随源码提交。导出模板由使用者通过 Godot 安装；个人进度保存在下述用户数据目录中。
 
-## 资源和已知限制
+## 存档、资源与兼容性
 
-场景/箱体/图标为项目原创程序化几何，音效为合成PCM。字体来源和固定摘要见assets/fonts/source.json，完整OFL见assets/fonts/OFL.txt；[资源来源](docs/assets-sources.md)。随发布包保留ENGINE-LICENSES.txt与OFL字体许可。
-
-当前只验证本机Windows/RTX3050Ti；其他Windows设备、真人教学理解、最终音画/难度与多关长期压力仍待验证。没有音乐，使用临时美术和基础反馈。原完整产品范围中的未完成扩展保持待实现/待验收，不以Demo代替全部产品验收。当前工作树尚未冻结提交，不自动推送GitHub。
-
-源码ZIP复现检查：`./tools/verify_source_archive.ps1 -Archive <源码ZIP绝对路径> -Godot $Godot -Graphics`。结果保留在工程外.dev-checks/source_*；该检查核对源文件摘要和无缓存导入，不替代完整GPU流程、换机及真人试玩。
-
-可选长局压力：使用独立APPDATA运行`& $Godot --path . -s res://tests/long_session_soak.gd`，内部180秒超时。验证一万动作保存、历史上限及全撤销；不属于普通回归，也不代表一万次真实按键或所有关卡性能。[实际样本与边界](docs/verification/long-session-soak.md)。
-
-主菜单只读取继续记录状态；选择继续后分帧完整验证恢复，成功前不创建棋盘。后台保存与同步入口独占移交已验证历史缓存，仍检查命令、状态与计数。[验证与边界](docs/verification/resume-summary.md)。
-# 经典模式（2026-11-30源工程增补）
-
-主菜单进入“经典模式”，可按原编号选择BoxWorld的100关；每页20关，共5页。页签可直接跳页，返回选关保留页码；显示通关状态与最佳步数/推动数。经典继续记录与五章主线独立，所有经典关均可直接选择。当前固定0.6.0预览包尚不包含该增补，请运行本源工程。
-
-验证命令：Godot --headless --path . --script res://tests/test_boxworld.gd；图形验证：Godot --path . --script res://tests/boxworld_ui.gd（追加 -- --minimum 验证960×540）。Godot须使用下文固定精确版本及实际可执行路径。来源、差异、分发许可待核对项与实际记录见[经典模式验证](docs/verification/boxworld.md)。
+- 存档、设置、自定义关卡保存在 Godot 的 `user://` 目录。Windows 通常为 `%APPDATA%/Godot/app_userdata/库洛推箱子/`；经典进度保存在其 `classic_boxworld/` 子目录。
+- 场景模型、箱顶图标和音效使用项目中的程序化资源；中文字体为 Noto Sans CJK，随资源附带 [OFL 许可](assets/fonts/OFL.txt)。
+- BoxWorld 经典关卡来源于 Softinnov 的 Rebox 历史关卡包，并与 Sokoban.cn 的 BoxWorld 关卡交叉核对；第三方关卡的再分发许可尚未确认。
+- 当前为可玩演示项目。首次加载3D场景或恢复较长的操作历史时可能短暂等待；其他设备及平台的兼容性尚未完整验证。

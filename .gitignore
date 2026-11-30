@@ -11,3 +11,28 @@
 
 # Local verification screenshots and isolated test saves
 /.dev-logs/
+
+# Local development documents (keep the user-facing README and asset licenses)
+/docs/
+/AGENTS.md
+/agent.md
+/AGENT.md
+/.agents/
+/.codex/
+/.vscode/
+/.idea/
+
+# Exported packages, temporary files and credentials
+*.exe
+*.pck
+*.zip
+*.tmp
+*.bak
+*.dmp
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+/export_credentials.cfg
+/.env
+/.env.*

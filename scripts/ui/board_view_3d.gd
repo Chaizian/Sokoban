@@ -668,10 +668,11 @@ func display(definition: Dictionary, state: Dictionary) -> void:
 		label.font_size = 40
 		holder.add_child(label)
 	if definition.required_features.has("contextual_climbing") and state.actors.has(state.active_actor_id) and not state.completed and not state.get("failed", false):
+		# 四方向提示读取同一局面；复用本次display的查询，避免反复铺设相同体素索引。
+		var climb_world: RefCounted = load("res://scripts/core/voxel_world.gd").new(definition, state)
 		for direction: String in ["U", "D", "L", "R"]:
 			var target: Vector3i = state.actors[state.active_actor_id] + Space.DIRECTIONS[direction]
-			var world: RefCounted = load("res://scripts/core/voxel_world.gd").new(definition, state)
-			if world.box_at(state.active_map_id, target).is_empty(): continue
+			if climb_world.box_at(state.active_map_id, target).is_empty(): continue
 			var trial: Dictionary = load("res://scripts/core/rule_engine.gd").apply_command(definition, state, {"type":"move", "direction":direction})
 			if not trial.accepted or trial.state.actors[state.active_actor_id].z != target.z + 1: continue
 			var hint := Label3D.new()
@@ -982,12 +983,13 @@ func _show_springs(definition: Dictionary, state: Dictionary) -> void:
 			var label := Label3D.new()
 			label.font = DISPLAY_FONT
 			label.text = "组合胶台" if spring.mode == "bond" else ("拆胶面" if spring.mode == "split" else "固定粘胶")
+			var exhausted: bool = state.get("automatic_consumed",[]).has(spring.id)
 			if definition.required_features.has("automatic_mechanisms"):
-				var exhausted: bool = state.get("automatic_consumed",[]).has(spring.id)
 				label.text = "×" if exhausted else ("合" if spring.mode == "bond" else "拆")
 				for slot: Vector3i in load("res://scripts/core/automatic_rules.gd").slots(spring):
 					_part(_spring_display,"glue_slot",Vector3(0.85,0.04,0.85),_world_position(Vector3i(slot.x,slot.y,slot.z))+Vector3(0,-0.43,0),Color("72767e") if exhausted else color)
-			if int(spring.get("turns", 0)) > 0: label.text += " · %d回合" % int(spring.turns)
+			# 胶面消耗后只标不可用；定义中的持续时长不是剩余次数/剩余回合。
+			if not exhausted and int(spring.get("turns", 0)) > 0: label.text += " · %d回合" % int(spring.turns)
 			label.font_size = 48
 			label.pixel_size = 0.009
 			label.billboard = BaseMaterial3D.BILLBOARD_ENABLED

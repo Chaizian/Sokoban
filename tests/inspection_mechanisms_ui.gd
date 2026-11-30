@@ -93,6 +93,12 @@ func run() -> void:
 		await Harness.command(self,page,command)
 		if not page._session.state.automatic_consumed.is_empty(): break
 	check(not page._session.state.automatic_consumed.is_empty(),"real moves consume one-shot glue")
+	var spent_labels: int = 0
+	for label: Node in page._board._spring_display.find_children("*","Label3D",true,false):
+		if label.text.begins_with("×"):
+			spent_labels += 1
+			check(label.text=="×","spent mechanism does not display configured duration as remaining uses")
+	check(spent_labels>0,"consumed face has visible crossed-out state")
 	for feature: Dictionary in glue_features:
 		if not page._session.state.automatic_consumed.has(feature.id): continue
 		text=await hover(page,Space.from_array(feature.position))

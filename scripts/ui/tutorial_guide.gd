@@ -22,6 +22,7 @@ const REASONS: Dictionary = {
 	"automatic_command_required": "此机关自动运行，无需操作"}
 # 逐关首次规则清单：不包含解法，所有说明均可在操作与图例重看。
 const LEVEL_RULES: Dictionary = {
+	"boxworld_001": ["方向键/WASD移动，站到箱后推动；箱子只能推，不能拉。", "把所有箱子推到目标框；Z撤销，R重开，Esc暂停。"],
 	"c05_01": ["水箱接触岩浆会冷却成石路；箱子接触弹簧会弹射，进入冰面会滑行。", "所有带目标的货箱都要归位，包括用于铺路和运输的工具箱。"],
 	"c05_02": ["E爆破支撑，落石会占住旧路；火箱接触冰障后将它融化。", "同高箱体可挡喷流，不能直接走进危险区；作为挡板的货箱也需要归位。"],
 	"c05_03": ["胶合与拆胶双槽各一次，组合靠弹簧运输；拆开后再用磁力与传送。", "磁体持续吸引金属，木箱可以挡磁；留出侧向取货站位。"],
@@ -49,6 +50,7 @@ static func rules_for(definition: Dictionary) -> PackedStringArray:
 const REVIEW_LEVELS: PackedStringArray = ["c01_02", "c01_03", "c03_03", "c05_01", "c05_02", "c05_03", "c05_04", "c05_05"]
 
 const OPENING_TIPS: Dictionary = {
+	"boxworld_001": "方向键 / WASD 移动、推箱。\n箱子只能推，不能拉。\n把所有箱子推到目标框。\nZ 撤销 · R 重开",
 	"c01_01": "方向键 / WASD 移动、推箱。\n箱子只能推，不能拉。\n把所有箱子推到目标框。\nZ 撤销 · R 重开",
 	"c02_01": "箱后有固定挡块时，朝箱子方向走可登顶；墙需梯面。\n箱子可以垫脚或推落；箱顶有物体时不能推底箱。",
 	"c02_02": "站在爆破点按 E 直接引爆，消耗一次爆破。\n支撑消失后石块会下落占位；危险动作会取消，Z 可撤销。",
@@ -61,6 +63,7 @@ const OPENING_TIPS: Dictionary = {
 }
 
 const TOPIC_TITLES: Dictionary = {
+	"boxworld_001":"经典推箱入门",
 	"c01_01":"推箱入门", "c02_01":"箱顶与梯面", "c02_02":"爆破与落石",
 	"c02_03":"同高挡喷流", "c03_01":"弹簧·冰面·传送", "c03_02":"粘合与拆胶",
 	"c04_01":"水火与冰障", "c04_02":"结冰与磁力", "c04_03":"冷热抵消"
@@ -101,7 +104,7 @@ func present(definition: Dictionary, state: Dictionary, result: Dictionary = {},
 	if result.has("accepted") and not result.accepted:
 		var reason: String = str(result.get("reason", ""))
 		return _card(str(REASONS.get(reason, "前方受阻，请换个方向尝试")), "blocked", null)
-	if definition.get("id") == "c01_01":
+	if definition.get("id") in ["c01_01","boxworld_001"]:
 		if pushes > 0 and not _pushed:
 			_pushed = true
 			_undo_at = moves

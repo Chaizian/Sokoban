@@ -8,6 +8,7 @@ const BackgroundSave = preload("res://scripts/services/background_session_save.g
 const Session = preload("res://scripts/game/game_session.gd")
 const GamePage = preload("res://scripts/ui/game_page.gd")
 const EditorPage = preload("res://scripts/editor/editor_page.gd")
+const LevelPreview = preload("res://scripts/ui/level_preview.gd")
 
 @export var developer_tools: bool = false
 @export var save_directory: String = "user://"
@@ -17,6 +18,7 @@ var _main_store: Store
 var _classic_store: Store
 var _classic_mode: bool = false
 var _classic_page: int = 0
+var _classic_selected_index: int = -1
 const CLASSIC_PAGE_SIZE: int = 20
 var _screen: Control
 var _game: GamePage
@@ -29,6 +31,10 @@ var _settings_back: String = "menu"
 var _page_name: String = ""
 var _background_save: RefCounted
 var _selection_grid: GridContainer
+var _classic_preview: Control
+var _classic_preview_title: Label
+var _classic_preview_facts: Label
+var _classic_preview_best: Label
 var _save_timer: Timer
 var _volume_timer: Timer
 var _pending_volume: Dictionary = {}
@@ -78,9 +84,11 @@ func _apply_ui_scale() -> void:
 	var logical := Vector2i(roundi(physical.x/scale),roundi(physical.y/scale))
 	if get_window().content_scale_size != logical: get_window().content_scale_size = logical
 	if is_instance_valid(_selection_grid):
-		_selection_grid.columns = (5 if logical.x>=1120 else 4) if _classic_mode else (3 if logical.x>=1120 else 2)
+		_selection_grid.columns = 5 if _classic_mode else (3 if logical.x>=1120 else 2)
 	if is_instance_valid(_screen):
 		for content: Node in _screen.find_children("PageContent","VBoxContainer",true,false): content.custom_minimum_size.x=minf(900.0,maxf(320.0,logical.x-64.0))
+		var classic_body: Control = _screen.find_child("ClassicSelectionBody",true,false)
+		if classic_body != null: classic_body.custom_minimum_size.y = clampf(logical.y-280.0,248.0,400.0)
 	_update_settings_status()
 
 func _build_theme() -> void:
@@ -106,6 +114,10 @@ func _clear_screen() -> void:
 	_game = null
 	_editor = null
 	_selection_grid = null
+	_classic_preview = null
+	_classic_preview_title = null
+	_classic_preview_facts = null
+	_classic_preview_best = null
 	_settings_status = null
 	_settings_retry = null
 	_active_session = null
@@ -121,7 +133,7 @@ func _panel(title: String, subtitle: String, page_name: String) -> VBoxContainer
 	_screen.add_child(margin)
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side: String in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 32)
+		margin.add_theme_constant_override("margin_" + side, 16 if page_name == "classic_select" else 32)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
@@ -129,14 +141,14 @@ func _panel(title: String, subtitle: String, page_name: String) -> VBoxContainer
 	var column := VBoxContainer.new()
 	column.name="PageContent"
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_theme_constant_override("separation", 12)
+	column.add_theme_constant_override("separation", 8 if page_name == "classic_select" else 12)
 	var center := CenterContainer.new()
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(center)
 	column.custom_minimum_size.x = minf(900.0,maxf(320.0,size.x-64.0))
 	column.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	center.add_child(column)
-	_label(column, "库洛推箱子", 14, Color("efba62"))
+	if page_name != "classic_select": _label(column, "库洛推箱子", 14, Color("efba62"))
 	_label(column, title, 28)
 	_label(column, subtitle, 18)
 	if not _warning.is_empty() and page_name != "settings":
@@ -321,6 +333,10 @@ func _enter_classic() -> void:
 			_classic_store = null
 			_show_menu()
 			return
+		var presence: Dictionary = _classic_store.resume_presence()
+		if presence.exists and presence.index >= 0 and presence.status != "invalid":
+			_classic_page = presence.index / CLASSIC_PAGE_SIZE
+			_classic_selected_index = presence.index
 	_clear_screen()
 	_switch_store(_classic_store, true)
 	_warning = _classic_store.last_warning
@@ -332,8 +348,6 @@ func _show_classic_select(page: int = -1) -> void:
 	if page >= 0: _classic_page = clampi(page,0,page_count-1)
 	var column: VBoxContainer = _panel("经典模式 · BoxWorld", "100关原顺序收录 · 已完成 %d / 100" % _completed_count(), "classic_select")
 	var presence: Dictionary = _store.resume_presence()
-	if presence.exists and presence.index >= 0 and presence.status != "invalid":
-		_button(column,"继续经典关卡 · %03d" % (presence.index+1),_continue_game)
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation",8)
 	column.add_child(tabs)
@@ -343,32 +357,75 @@ func _show_classic_select(page: int = -1) -> void:
 		tab.toggle_mode = true
 		tab.button_pressed = number == _classic_page
 		tab.theme_type_variation = "PrimaryButton" if number == _classic_page else "Button"
+	var body := HBoxContainer.new()
+	body.name = "ClassicSelectionBody"
+	body.custom_minimum_size.y = clampf(size.y-280.0,248.0,400.0)
+	body.add_theme_constant_override("separation",16)
+	column.add_child(body)
 	_selection_grid = GridContainer.new()
-	_selection_grid.columns = 5 if size.x>=1120 else 4
-	_selection_grid.add_theme_constant_override("h_separation",12)
-	_selection_grid.add_theme_constant_override("v_separation",10)
-	column.add_child(_selection_grid)
+	_selection_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_selection_grid.columns = 5
+	_selection_grid.add_theme_constant_override("h_separation",8)
+	_selection_grid.add_theme_constant_override("v_separation",8)
+	body.add_child(_selection_grid)
+	var preview_card := PanelContainer.new()
+	preview_card.custom_minimum_size.x = 240
+	preview_card.tooltip_text = "带叉方块是箱子，空框是目标，小圆点是搬运员。"
+	body.add_child(preview_card)
+	var preview_body := VBoxContainer.new()
+	preview_body.add_theme_constant_override("separation",4)
+	preview_card.add_child(preview_body)
+	_classic_preview_title = _label(preview_body,"",20,Color("efc98d"))
+	_classic_preview_facts = _label(preview_body,"",14,Color("a8bfc4"))
+	_classic_preview = LevelPreview.new()
+	_classic_preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	preview_body.add_child(_classic_preview)
+	_classic_preview_best = _label(preview_body,"",14,Color("83cdb8"))
+	_classic_preview_best.custom_minimum_size.y = 22
 	var preferred: Button
 	for index: int in range(_classic_page*CLASSIC_PAGE_SIZE,mini((_classic_page+1)*CLASSIC_PAGE_SIZE,_store.entries.size())):
 		var status: String = "已完成" if _store.is_completed(index) else "未完成"
 		var best: String = _store.best_label(index)
 		var text: String = "%03d\n%s" % [index+1,status]
-		if not best.is_empty(): text += "\n" + best
 		var button: Button = _button(_selection_grid,text,_open_level.bind(index))
 		button.name = "ClassicLevel%03d" % (index+1)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.custom_minimum_size.y = 70
+		button.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		button.custom_minimum_size.y = 56
 		button.add_theme_font_size_override("font_size",15)
+		if _store.is_completed(index): button.add_theme_color_override("font_color",Color("83ddc2"))
+		for state: String in ["normal","hover","pressed","disabled","focus"]:
+			var style: StyleBox = button.get_theme_stylebox(state).duplicate()
+			style.content_margin_top = 6
+			style.content_margin_bottom = 6
+			style.content_margin_left = 8
+			style.content_margin_right = 8
+			button.add_theme_stylebox_override(state,style)
 		button.clip_text = true
-		button.tooltip_text = text
-		if preferred == null or index == _last_selected_index: preferred = button
+		button.tooltip_text = text + ("\n"+best if not best.is_empty() else "")
+		button.mouse_entered.connect(_preview_classic.bind(index))
+		button.focus_entered.connect(_preview_classic.bind(index))
+		if preferred == null or index == _classic_selected_index: preferred = button
 	var navigation := HBoxContainer.new()
+	navigation.add_theme_constant_override("separation",8)
 	column.add_child(navigation)
+	_button(navigation,"返回主菜单",_show_menu)
 	_button(navigation,"上一页",_show_classic_select.bind(_classic_page-1),_classic_page==0)
 	_label(navigation,"第 %d / %d 页" % [_classic_page+1,page_count],16).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_button(navigation,"下一页",_show_classic_select.bind(_classic_page+1),_classic_page==page_count-1)
-	_button(column,"返回主菜单",_show_menu)
+	if presence.exists and presence.index >= 0 and presence.status != "invalid":
+		_button(navigation,"继续经典关卡 · %03d" % (presence.index+1),_continue_game)
+	_preview_classic(_classic_page*CLASSIC_PAGE_SIZE)
 	_focus_later(preferred)
+
+func _preview_classic(index: int) -> void:
+	if not is_instance_valid(_classic_preview) or index < 0 or index >= _store.entries.size(): return
+	var definition: Dictionary = _store.entries[index].definition
+	_classic_preview.show_definition(definition)
+	_classic_preview_title.text = "第 %03d 关" % (index+1)
+	_classic_preview_facts.text = "%d只箱子 · %d个目标" % [definition.boxes.size(),definition.goals.size()]
+	var best: String = _store.best_label(index)
+	_classic_preview_best.text = best if not best.is_empty() else "点击关卡即可开始"
 
 func _start_game() -> void:
 	var index: int = _store.first_unfinished()
@@ -484,8 +541,11 @@ func _open_level(index: int, restored: RefCounted = null) -> void:
 	_clear_screen()
 	_page_name = "game"
 	_active_index = index
-	_last_selected_index = index
-	if _classic_mode: _classic_page = index / CLASSIC_PAGE_SIZE
+	if _classic_mode:
+		_classic_page = index / CLASSIC_PAGE_SIZE
+		_classic_selected_index = index
+	else:
+		_last_selected_index = index
 	var entry: Dictionary = _store.entries[index]
 	_active_session = restored as Session
 	if _active_session == null:

@@ -28,16 +28,17 @@ func run() -> void:
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/levels/catalog.json"))
 	for id: String in Guide.LEVEL_RULES:
 		var page: Control = Page.new()
-		page.level_definition = Loader.load_file("res://data/levels/" + id + ".json").definition
+		var classic: bool = id.begins_with("boxworld_")
+		page.level_definition = Loader.load_file("res://data/levels/" + ("boxworld/" if classic else "") + id + ".json").definition
 		page.campaign_mode = true
-		page.chapter_title = catalog.chapters[int(id.substr(1,2))-1].title
-		page.level_number = int(id.substr(4,2))
+		page.chapter_title = "经典模式 · BoxWorld" if classic else catalog.chapters[int(id.substr(1,2))-1].title
+		page.level_number = 1 if classic else int(id.substr(4,2))
 		root.add_child(page)
 		page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		await settle()
 		check(page._loaded, id + " loaded")
 		var initial: Rect2 = page._board.get_global_rect()
-		check(page._rule_card.visible == not Guide.opening_for(page._session.definition).is_empty(), id + " only first encounters open")
+		check(page._rule_card.visible == (not classic and not Guide.opening_for(page._session.definition).is_empty()), id + " chapter encounters open; classic uses contextual instruction")
 		check(initial.size.y > root.size.y * 0.45, id + " board retains space")
 		if page._session.definition.required_features.has("automatic_mechanisms"):
 			check(not page._controls_hint.text.contains("Enter") and not page._quick_controls.text.contains("Enter"), id + " automatic help has no action confirmation")

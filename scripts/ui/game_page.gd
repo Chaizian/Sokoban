@@ -409,6 +409,8 @@ func _load_level() -> void:
 	var rules: PackedStringArray = Guide.rules_for(_session.definition)
 	_lesson_details.text = "把所有货箱送到对应目标。" if rules.is_empty() else "本关规则（随时重看）\n• " + "\n• ".join(rules)
 	_rules_review = not Guide.opening_for(_session.definition).is_empty() and int(_session.state.action_count) == 0
+	# 经典首关用底部逐步提示入门，完整说明仍可手动重看，不占住小棋盘。
+	if _session.definition.id == "boxworld_001": _rules_review = false
 	_controls_hint.text = "方向键 / WASD 移动\nZ 撤销 · X 回退 · H 提示"
 	if _session.definition.required_features.has("tagged_goals"):
 		_controls_hint.text += "\n箱顶与目标图形相同才能归位\n错配可继续推，不会锁住箱子"
@@ -444,6 +446,7 @@ func _load_level() -> void:
 	if _session.definition.required_features.has("hazard_jets"):
 		_controls_hint.text += "\n危险动作自动预览"
 	_title.text = "%02d  /  %s" % [level_number, str(_session.definition.get("title", "第一份货"))]
+	if str(_session.definition.id).begins_with("boxworld_"): _title.text = str(_session.definition.title)
 	_quick_controls.text = "方向移动 / 推箱 · Z 撤销\n操作位 E · 预览确认 Enter" if _session.definition.required_features.has("explicit_controls") else "方向移动 / 推箱 · Z 撤销\nR 重开 · Esc 暂停"
 	if _session.definition.required_features.has("automatic_mechanisms"):
 		var has_bomb_point: bool = _session.definition.get("stations", []).any(func(station: Dictionary) -> bool: return station.action == "wall_bomb")
@@ -592,8 +595,8 @@ func _attempt(command: Dictionary) -> void:
 	if trial.accepted and trial.state.failed:
 		_preview_action(command)
 		return
+	var before: Dictionary = _session.state
 	var result: Dictionary = _session.perform(command)
-	_sound.play_result(result)
 	var messages: Dictionary = {"insufficient_strength": "箱子重量超过搬运力量，请借助机关或换运输路线。", "group_requires_transport": "胶组合需要整体运输，请解胶或使用足够承载的弹簧。", "history_full": "本局操作已达上限，请撤销或重开。", "group_too_heavy": "组合总重量超过搬运力量，先解胶或使用足够承载的弹簧。", "glued_box": "箱子已固定，请先使用拆胶面。", "blocked_portal_exit": "传送出口被占用，先清出落点；这次动作未执行。", "blocked_box": "箱后空间不足，无法推动。", "loaded_box": "箱上有物体，请先移开上方对象。", "unclimbable_wall": "墙不能登顶，请使用台地、箱子或落石。", "blocked_climb": "攀爬路径或落脚格被阻挡。"}
 	for reason: String in ["fell_out", "crushed", "lava_contact", "hazard_contact", "invalid_landing", "automatic_cycle", "automatic_budget"]:
 		messages[reason] = "前方无法安全通过；本步未执行。"
@@ -601,10 +604,16 @@ func _attempt(command: Dictionary) -> void:
 		messages["blocked_box"] = "箱后只有固定实心挡块才可登顶；请检查净空。"
 		messages["unclimbable_wall"] = "墙顶需要明确梯面，沿梯面方向进入。"
 	_status.text = "动作已完成，随时可以撤销。" if result.accepted else str(messages.get(result.reason, "此方向无法通行；箱后有固定挡块时可登顶，墙需梯面。" if _session.definition.required_features.has("contextual_climbing") else "此方向无法通行，请换个方向。"))
-	if result.accepted and result.get("events", []).any(func(e: Dictionary) -> bool: return e.get("type") == "element_conflict"):
-		_status.text = "火冰同时作用，热冷相消：对应格保持原状。先移开一方。"
+	_present_result(before,result)
 	_refresh(result,command)
 	if result.accepted: session_updated.emit(_session)
+
+func _present_result(before: Dictionary, result: Dictionary) -> void:
+	var arrivals: int = Feedback.goal_arrivals(_session.definition,before,_session.state) if result.get("accepted",false) else 0
+	_sound.play_result(result,arrivals)
+	var matched: int = GoalRules.matched_count(_session.definition,_session.state) if arrivals > 0 else 0
+	var message: String = Feedback.result_message(result,arrivals,matched,_session.definition.goals.size())
+	if not message.is_empty(): _status.text = message
 
 func _refresh_context() -> void:
 	_board.face_actor(_session.state.active_actor_id, _facing)
@@ -824,11 +833,10 @@ func _modal_primary() -> void:
 				_refresh()
 				return
 			_close_modal()
+			var before: Dictionary = _session.state
 			var result: Dictionary = _session.perform(command)
-			_sound.play_result(result)
 			_status.text = "动作已完成，落下与危险已结算，可撤销。" if result.accepted else "动作未执行，请重新选择。"
-			if result.accepted and result.get("events", []).any(func(e: Dictionary) -> bool: return e.get("type") == "element_conflict"):
-				_status.text = "火冰同时作用，热冷相消：对应格保持原状。先移开一方。"
+			_present_result(before,result)
 			_refresh()
 			session_updated.emit(_session)
 		"failed": _undo()

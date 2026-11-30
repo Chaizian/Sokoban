@@ -359,6 +359,7 @@ static func _validate_voxel(data: Dictionary) -> Dictionary:
 		if inventory is Dictionary and inventory.get(actor_id) is Dictionary:
 			for item: String in totals:
 				if _int_range(inventory[actor_id].get(item), 0, 9) and int(inventory[actor_id][item]) + totals[item] > 9: errors.append("库存加拾取总量超过9")
+	var initial: Dictionary = {}
 	if errors.is_empty():
 		for tag: String in Goals.TAGS:
 			var boxes_count: int = 0
@@ -368,21 +369,22 @@ static func _validate_voxel(data: Dictionary) -> Dictionary:
 			for goal: Dictionary in data.goals:
 				if goal.accept_tag == tag: goals_count += 1
 			if boxes_count != goals_count: errors.append("标签箱目标数量不等：" + tag)
-		if Goals.all_matched(data, Rules.build_initial_state(data)):
+		# 同一次校验中复用纯规则生成的初态，不重复执行整套自动机关归一化。
+		# 只保留本调用局部值；外部修改/下一次校验仍完整重建，不建立跨调用信任缓存。
+		initial = Rules.build_initial_state(data)
+		if Goals.all_matched(data, initial):
 			errors.append("关卡不能初始全部完成")
 	if data.has("metadata") and not data.metadata is Dictionary:
 		errors.append("metadata必须为对象")
 	if (water or freeze) and errors.is_empty():
-		if not load("res://scripts/core/element_rules.gd").lava_contacts(data, Rules.build_initial_state(data)).is_empty():
+		if not load("res://scripts/core/element_rules.gd").lava_contacts(data, initial).is_empty():
 			errors.append("角色或箱子初始接触岩浆")
 	if jets and errors.is_empty():
-		var initial: Dictionary = Rules.build_initial_state(data)
 		for actor: Dictionary in data.actors:
 			if Hazard.cells(data, initial, actor.map_id).has(initial.actors[actor.id]):
 				errors.append("角色初始接触危险喷流")
 	_validate_stations(data, ids, errors)
 	if automatic and errors.is_empty():
-		var initial: Dictionary = load("res://scripts/core/rule_engine.gd").build_initial_state(data)
 		if initial.has("initial_error"): errors.append("自动初态无效：" + initial.initial_error)
 	return _result(data.duplicate(true), errors)
 

@@ -1,7 +1,9 @@
 extends AudioStreamPlayer
 ## 临时合成音效可替换为资源；只响应已提交动作，预览/取消不发声。
 const SAMPLE_RATE: int = 22050
-const NOTES: Dictionary = {"glue": [349.23, 440.0], "walk": [220.0], "push": [130.81], "climb": [329.63, 440.0], "spring": [261.63, 523.25], "portal": [440.0, 880.0], "completed": [523.25, 659.25, 783.99], "failed": [196.0, 146.83], "undo": [329.63, 220.0]}
+const NOTES: Dictionary = {"goal": [392.0,523.25], "glue": [349.23, 440.0], "walk": [220.0], "push": [130.81], "climb": [329.63, 440.0], "spring": [261.63, 523.25], "portal": [440.0, 880.0], "completed": [523.25, 659.25, 783.99], "failed": [196.0, 146.83], "undo": [329.63, 220.0]}
+const Goals = preload("res://scripts/core/goal_rules.gd")
+const Space = preload("res://scripts/core/cell_space.gd")
 var _clips: Dictionary = {}
 var last_kind: String = ""
 
@@ -35,8 +37,51 @@ static func result_kind(result: Dictionary) -> String:
 		if events.any(func(event: Dictionary) -> bool: return event.get("type") == pair[0]): return pair[1]
 	return ""
 
-func play_result(result: Dictionary) -> void:
-	play_kind(result_kind(result))
+func play_result(result: Dictionary, arrivals: int = 0) -> void:
+	var kind: String = result_kind(result)
+	if result.get("accepted",false) and arrivals > 0 and kind not in ["completed","failed"]: kind = "goal"
+	play_kind(kind)
+
+## 比较事务最终态；不把途经目标当作归位，也不把同数量的目标交换漏掉。
+static func goal_arrivals(definition: Dictionary, before: Dictionary, after: Dictionary) -> int:
+	var previous: Dictionary = _matched_goals(definition,before)
+	var current: Dictionary = _matched_goals(definition,after)
+	var count: int = 0
+	for id: String in current:
+		if not previous.has(id): count += 1
+	return count
+
+static func _matched_goals(definition: Dictionary, state: Dictionary) -> Dictionary:
+	var by_map: Dictionary = {}
+	for goal: Dictionary in definition.goals:
+		if not by_map.has(goal.map_id): by_map[goal.map_id] = {}
+		by_map[goal.map_id][Space.from_array(goal.position)] = goal
+	var matched: Dictionary = {}
+	for box: Dictionary in definition.boxes:
+		var goal: Dictionary = by_map.get(box.map_id,{}).get(state.boxes.get(box.id),{})
+		if not goal.is_empty() and Goals.box_matches_goal(box,goal): matched[goal.id] = true
+	return matched
+
+static func result_message(result: Dictionary, arrivals: int = 0, matched: int = 0, total: int = 0) -> String:
+	if not result.get("accepted",false): return ""
+	var events: Dictionary = {}
+	var melted_to_water: bool = false
+	for event: Dictionary in result.get("events",[]):
+		events[event.get("type","")] = event
+		if event.get("type") == "voxel_melted" and event.get("kind") == "pond": melted_to_water = true
+	if events.has("failed"): return "搬运遇险，可撤销或重开。"
+	if events.has("completed"): return "所有货箱已归位。"
+	# 相消会保留原地形；优先解释这类容易被误认为未响应的结果。
+	if events.has("element_conflict"): return "火冰同时作用，热冷相消：对应格保持原状。先移开一方。"
+	var messages: Array[String] = []
+	if arrivals > 0: messages.append("%d只货箱归位 · 目标%d/%d" % [arrivals,matched,total])
+	for pair: Array in [["box_bonded","货箱已粘合"],["box_released","粘合已解除，可分别推动"],["box_launched","弹簧已弹射货箱"],["entity_teleported","已到达配对传送口"],["box_moved","磁力已牵引金属箱"],["voxel_cooled","岩浆已冷却成石路"],["voxel_frozen","水面已结冰，进入后会滑行"],["voxel_melted","冰障已融化"],["voxel_destroyed","可破坏方块已消失，落物已结算"],["entity_fell","物体已落到下层"]]:
+		if not events.has(pair[0]): continue
+		var text: String = pair[1]
+		if pair[0] == "voxel_melted" and melted_to_water: text = "冻面已融回水域，不能直接踏入"
+		messages.append(text)
+		if messages.size() >= 2: break
+	return "；".join(messages)
 
 func play_kind(kind: String) -> void:
 	if not NOTES.has(kind): return
