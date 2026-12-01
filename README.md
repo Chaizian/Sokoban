@@ -53,85 +53,15 @@
 
 编辑快捷键：`Ctrl+S` 保存草稿，`Ctrl+Z` 撤销，`Ctrl+Y` 或 `Ctrl+Shift+Z` 重做。可解性检查受搜索预算限制，显示“未知”不代表关卡无解。
 
-## 获取与运行源码
+## 下载源码并运行
 
-### 环境要求
+使用 **Windows x64** 和 **Godot 4.7.2 标准版**。可从 [Godot 官网](https://godotengine.org/download/archive/)下载对应版本。
 
-- **Godot 标准版 4.7.2**，本工程使用的精确版本为 `4.7.2.stable.official.ed1daf0bf`。
-- 当前目标平台为 **Windows x64**，使用 GDScript、Mobile 渲染器及 Windows Direct3D 12 后端。
-- 导出游戏时，需要安装与编辑器版本一致的 **Godot 导出模板**。
+1. 从 [GitHub 仓库](https://github.com/Chaizian/Sokoban)选择 **Code → Download ZIP** 并解压，或使用 Git 克隆仓库。
+2. 打开 Godot 项目管理器，点击 **导入**，选择解压目录中的 `project.godot`，然后打开项目。
+3. 等待首次资源导入完成，按 **F5** 即可运行游戏。
 
-从 [Godot 官方网站](https://godotengine.org/download/archive/)获取对应版本。源码运行仅依赖 Godot，字体、关卡和游戏资源均随工程提供。
-
-### 获取工程
-
-```powershell
-git clone https://github.com/Chaizian/Sokoban.git
-Set-Location ./Sokoban
-```
-
-也可以从 GitHub 下载源码 ZIP 后解压。工程根目录应包含 `project.godot`、`scenes/`、`scripts/`、`assets/` 和 `data/`。
-
-### 在 Godot 中运行
-
-1. 打开 Godot 项目管理器，选择 **导入**。
-2. 选择仓库根目录的 `project.godot`，等待资源导入完成。
-3. 打开项目后按 **F5**，运行主场景 `scenes/main.tscn`。
-
-### 从命令行导入、检查并运行
-
-在工程根目录打开 PowerShell，将下方 `$Godot` 替换为本机实际安装路径：
-
-```powershell
-$Godot = 'C:/Tools/Godot/Godot_v4.7.2-stable_win64_console.exe'
-
-# 首次获取源码后，导入字体、材质等资源。
-& $Godot --headless --path . --import
-
-# 检查所有 GDScript 文件是否可以解析、加载。
-& $Godot --headless --path . --script res://tools/check_scripts_compile.gd
-
-# 启动游戏。
-& $Godot --path .
-```
-
-本工程为 GDScript 项目，源码构建流程是 **资源导入 → 脚本解析检查 → 运行或导出**。请先完成首次导入，再执行脚本检查。
-
-## 导出 Windows 游戏
-
-### 使用编辑器
-
-1. 在 Godot 中通过 **编辑器 → 管理导出模板** 安装同版本模板。
-2. 打开 **项目 → 导出**，选择工程附带的 **Windows Desktop** 预设。
-3. 导出到 `build/windows/KuroSokoban.exe`。
-
-### 使用命令行
-
-确认已安装同版本导出模板，在工程根目录执行：
-
-```powershell
-New-Item -ItemType Directory -Force ./build/windows | Out-Null
-& $Godot --headless --path . --import
-& $Godot --headless --path . --export-release 'Windows Desktop' ./build/windows/KuroSokoban.exe
-```
-
-导出后，将 `KuroSokoban.exe` 与同目录的 `KuroSokoban.pck` 放在一起运行。分发时同时附带所用引擎、字体及其他第三方内容所需的许可说明。导出文件不需要放入源码仓库。
-
-## 源码验证
-
-基础规则检查：
-
-```powershell
-& $Godot --headless --path . --script res://tests/run_all.gd
-```
-
-需要完整检查时，项目还提供规则、数据、存档、编辑器与图形交互测试：
-
-```powershell
-./tools/verify_project.ps1 -Godot $Godot -Graphics -TimeoutSeconds 300
-```
-
-图形检查需要可用的桌面与图形设备，执行过程中会启动测试窗口。部分历史关卡见证检查依赖本地开发文档，不属于精简源码仓库的独立验收入口；源码导入、脚本解析和游戏运行请使用上文命令。
+**源码运行只需要 Godot。** 工程使用 GDScript，Godot 会自动处理脚本解析和资源导入，无需另外执行编译命令，也不需要安装 Python、.NET 或 Skill。字体、关卡与游戏资源均随工程提供。
 
 ## 工程结构
 
@@ -149,10 +79,3 @@ tools/                检查、导出和源码整理工具
 源码仓库包含可复现工程所需的代码、源资源、关卡数据、配置、必要的 `.uid` / `.import` 文件及说明文档。Godot 缓存、构建目录、日志和本地测试输出由 `.gitignore` 排除。
 
 导出的 `.exe` / `.pck` 属于运行包，保存在 `build/windows/`，不随源码提交。导出模板由使用者通过 Godot 安装；个人进度保存在下述用户数据目录中。
-
-## 存档、资源与兼容性
-
-- 存档、设置、自定义关卡保存在 Godot 的 `user://` 目录。Windows 通常为 `%APPDATA%/Godot/app_userdata/库洛推箱子/`；经典进度保存在其 `classic_boxworld/` 子目录。
-- 场景模型、箱顶图标和音效使用项目中的程序化资源；中文字体为 Noto Sans CJK，随资源附带 [OFL 许可](assets/fonts/OFL.txt)。
-- BoxWorld 经典关卡来源于 Softinnov 的 Rebox 历史关卡包，并与 Sokoban.cn 的 BoxWorld 关卡交叉核对；第三方关卡的再分发许可尚未确认。
-- 当前为可玩演示项目。首次加载3D场景或恢复较长的操作历史时可能短暂等待；其他设备及平台的兼容性尚未完整验证。
